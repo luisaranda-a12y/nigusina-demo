@@ -954,97 +954,233 @@ button {
   margin: 10px 0;
 }
 
-/* ================= ADMIN PANEL (LIGHT + GOLD) ================= */
+/* ================= ADMIN PANEL (SIDEBAR + LIGHT/GOLD) ================= */
 .admin-shell {
   display: none;
-  min-height: 100%;
+  min-height: 100vh;
   background: var(--adm-bg);
   color: var(--adm-text);
-  padding-bottom: 60px;
 }
 
 .admin-shell.active {
-  display: block;
+  display: flex;
 }
 
 .client-shell.hidden {
   display: none;
 }
 
-.admin-header {
-  background: var(--adm-surface);
-  border-bottom: 1px solid var(--adm-border);
-  position: sticky;
+.admin-sidebar {
+  position: fixed;
   top: 0;
-  z-index: 40;
+  left: 0;
+  bottom: 0;
+  width: 268px;
+  background: #141419;
+  color: #F6F1E7;
+  border-right: 1px solid rgba(200, 162, 83, 0.25);
+  display: flex;
+  flex-direction: column;
+  z-index: 60;
+  transition: transform 0.25s ease;
 }
 
-.admin-header-inner {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 14px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
+.admin-sidebar-head {
+  padding: 20px 18px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .admin-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
+  margin-bottom: 12px;
+}
+
+.admin-brand-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(200, 162, 83, 0.25), rgba(200, 162, 83, 0.08));
+  border: 1px solid rgba(200, 162, 83, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--gold);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.admin-brand-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .admin-brand h1 {
   font-family: var(--font-serif);
-  font-size: 24px;
+  font-size: 21px;
   margin: 0;
-  color: var(--adm-text);
+  color: #F6F1E7;
+  line-height: 1.1;
 }
 
 .admin-badge {
-  padding: 3px 10px;
+  display: inline-block;
+  padding: 3px 9px;
   border-radius: 999px;
   background: rgba(200, 162, 83, 0.18);
-  color: #7A5C18;
-  font-size: 11px;
+  color: var(--gold);
+  font-size: 10.5px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
 
-.admin-tabs {
-  max-width: 1180px;
-  margin: 18px auto 0;
-  padding: 0 16px;
+.admin-nav {
+  flex: 1;
+  padding: 14px 12px;
   display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
 }
 
 .admin-tab {
-  padding: 10px 16px;
+  width: 100%;
+  text-align: left;
+  padding: 11px 13px;
   border-radius: var(--radius-sm);
-  background: var(--adm-surface);
-  border: 1px solid var(--adm-border);
-  color: var(--adm-muted);
-  font-size: 13px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #C5BCAE;
+  font-size: 13.5px;
   font-weight: 600;
-  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  transition: all 0.15s ease;
+}
+
+.admin-tab:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #F6F1E7;
 }
 
 .admin-tab.active {
   background: var(--gold);
   border-color: var(--gold);
   color: #11100D;
+  font-weight: 700;
+}
+
+.nav-count-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: #D96459;
+  color: #FFFFFF;
+}
+
+.admin-tab.active .nav-count-badge {
+  background: #11100D;
+  color: var(--gold);
+}
+
+.admin-sidebar-foot {
+  padding: 14px 12px 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-sidebar-foot .btn-adm-secondary {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #F6F1E7;
+  text-align: center;
+}
+
+.admin-sidebar-foot .btn-adm-danger {
+  text-align: center;
+  background: rgba(217, 100, 89, 0.18);
+  color: #FCA5A5;
+}
+
+.admin-main {
+  flex: 1;
+  margin-left: 268px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 60px;
+}
+
+.admin-mobile-bar {
+  display: none;
+  background: #141419;
+  color: #F6F1E7;
+  padding: 12px 16px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid rgba(200, 162, 83, 0.25);
+}
+
+.btn-hamburger {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(200, 162, 83, 0.16);
+  border: 1px solid rgba(200, 162, 83, 0.4);
+  color: var(--gold);
+  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 55;
+}
+
+.admin-sidebar-backdrop.open {
+  display: block;
+}
+
+@media (max-width: 860px) {
+  .admin-sidebar {
+    transform: translateX(-100%);
+  }
+  .admin-sidebar.open {
+    transform: translateX(0);
+  }
+  .admin-main {
+    margin-left: 0;
+  }
+  .admin-mobile-bar {
+    display: flex;
+  }
 }
 
 .admin-body {
+  width: 100%;
   max-width: 1180px;
-  margin: 18px auto 0;
-  padding: 0 16px;
+  margin: 22px auto 0;
+  padding: 0 20px;
 }
 
 .admin-card {
@@ -1288,12 +1424,170 @@ button {
 .ord-status-pill.EN_COCINA { background: rgba(59, 130, 246, 0.18); color: #2563EB; }
 .ord-status-pill.LISTO { background: rgba(16, 185, 129, 0.2); color: #059669; }
 .ord-status-pill.SERVIDO { background: rgba(107, 114, 128, 0.18); color: #4B5563; }
+.ord-status-pill.PIDIO_CUENTA { background: rgba(220, 38, 38, 0.2); color: #DC2626; border: 1px solid rgba(220, 38, 38, 0.45); animation: pulseBill 1.4s infinite; }
+.ord-status-pill.CERRADA { background: rgba(16, 185, 129, 0.14); color: #065F46; }
 .ord-status-pill.RECHAZADO { background: rgba(239, 68, 68, 0.18); color: #DC2626; }
 .client-shell .ord-status-pill.PENDIENTE { color: #FBBF24; }
 .client-shell .ord-status-pill.EN_COCINA { color: #60A5FA; }
 .client-shell .ord-status-pill.LISTO { color: #34D399; }
 .client-shell .ord-status-pill.SERVIDO { color: #D1D5DB; }
+.client-shell .ord-status-pill.PIDIO_CUENTA { color: #FCA5A5; }
+.client-shell .ord-status-pill.CERRADA { color: #6EE7B7; }
 .client-shell .ord-status-pill.RECHAZADO { color: #F87171; }
+@keyframes pulseBill {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); }
+  50% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
+}
+.urgent-bill-banner {
+  background: linear-gradient(135deg, #991B1B, #DC2626);
+  color: #FFFFFF;
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  box-shadow: 0 10px 26px rgba(220, 38, 38, 0.25);
+}
+.round-chip {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(200, 162, 83, 0.16);
+  color: #8A671A;
+  font-size: 11px;
+  font-weight: 700;
+  margin-right: 4px;
+}
+.client-shell .round-chip {
+  color: var(--gold);
+}
+.fin-box {
+  background: #FAF8F3;
+  border: 1px solid var(--adm-border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.55;
+  min-width: 175px;
+}
+.fin-box .fin-total {
+  border-top: 1px dashed var(--adm-border);
+  margin-top: 4px;
+  padding-top: 4px;
+  font-weight: 800;
+  font-size: 13px;
+  color: #11100D;
+}
+.staff-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.staff-card {
+  border: 1px solid var(--adm-border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  background: #FCFBF8;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.staff-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  background: rgba(200, 162, 83, 0.2);
+  border: 1px solid var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #7A5C18;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.staff-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.client-live-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.btn-bill-request {
+  flex: 1;
+  min-width: 160px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #C8A253, #E2BE74);
+  color: #11100D;
+  font-weight: 800;
+  font-size: 13.5px;
+  text-align: center;
+}
+.btn-add-round {
+  flex: 1;
+  min-width: 160px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(200, 162, 83, 0.45);
+  color: #F6F1E7;
+  font-weight: 700;
+  font-size: 13.5px;
+  text-align: center;
+}
+.client-status-popup {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-16px);
+  z-index: 95;
+  width: min(92vw, 420px);
+  background: #17171D;
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
+  color: #F6F1E7;
+  display: none;
+  opacity: 0;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.client-status-popup.show {
+  display: block;
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.subtab-pills {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.subtab-pill {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #FAF8F3;
+  border: 1px solid var(--adm-border);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--adm-muted);
+}
+.subtab-pill.active {
+  background: #141419;
+  border-color: #141419;
+  color: var(--gold);
+}
 .cloud-pill {
   display: inline-flex;
   align-items: center;
@@ -1326,6 +1620,13 @@ button {
 <body>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="clientStatusPopup" class="client-status-popup" role="alert" aria-live="assertive">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px;">
+    <strong id="clientPopupTitle" style="color:var(--gold);font-size:15px;">Actualización de tu pedido</strong>
+    <button id="closeClientPopupBtn" type="button" style="color:var(--text-muted);font-size:18px;line-height:1;">×</button>
+  </div>
+  <p id="clientPopupBody" style="margin:0;font-size:13.5px;color:#F6F1E7;"></p>
+</div>
 
 <!-- ==================== CLIENT MENU VIEW ==================== -->
 <div id="clientShell" class="client-shell">
@@ -1471,241 +1772,375 @@ button {
   </div>
 </div>
 
-<!-- ==================== ADMIN PANEL (LIGHT THEME) ==================== -->
+<!-- ==================== ADMIN PANEL (SIDEBAR + LIGHT THEME) ==================== -->
 <div id="adminShell" class="admin-shell">
-  <header class="admin-header">
-    <div class="admin-header-inner">
+  <div id="adminSidebarBackdrop" class="admin-sidebar-backdrop"></div>
+  <aside id="adminSidebar" class="admin-sidebar" aria-label="Navegación administrativa">
+    <div class="admin-sidebar-head">
       <div class="admin-brand">
-        <h1 id="admHeaderBrand">NIGUSINA</h1>
-        <span class="admin-badge">Panel Administrativo</span>
+        <div class="admin-brand-logo" id="admSidebarLogo">N</div>
+        <div>
+          <h1 id="admHeaderBrand">NIGUSINA</h1>
+          <span class="admin-badge">Panel Admin</span>
+        </div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <span id="cloudStatusBadge" class="cloud-pill local">🟡 Conectando nube...</span>
-        <button id="exitAdminBtn" class="btn-adm-secondary" type="button">← Volver al Menú Cliente</button>
-        <button id="logoutAdminBtn" class="btn-adm-danger" type="button">Cerrar sesión</button>
-      </div>
+      <span id="cloudStatusBadge" class="cloud-pill local" style="width:100%;justify-content:center;">🟡 Conectando nube...</span>
     </div>
-  </header>
 
-  <nav class="admin-tabs" id="adminTabs">
-    <button class="admin-tab active" data-tab="settings" type="button">Marca y WhatsApp</button>
-    <button class="admin-tab" data-tab="categories" type="button">Categorías</button>
-    <button class="admin-tab" data-tab="products" type="button">Productos y Extras</button>
-    <button class="admin-tab" data-tab="tables" type="button">Mesas y Códigos QR</button>
-    <button id="admOrdersTabBtn" class="admin-tab" data-tab="orders" type="button">Pedidos en Vivo</button>
-  </nav>
+    <nav class="admin-nav" id="adminTabs">
+      <button class="admin-tab active" data-tab="tables" type="button"><span>🪑 Mesas / QR</span></button>
+      <button id="admOrdersTabBtn" class="admin-tab" data-tab="orders" type="button">
+        <span>🔔 Pedidos en Vivo</span>
+        <span id="admOrdersNavCount" class="nav-count-badge" style="display:none;">0</span>
+      </button>
+      <button class="admin-tab" data-tab="menu" type="button"><span>🍽 Menú y Productos</span></button>
+      <button class="admin-tab" data-tab="staff" type="button"><span>🧑‍🍳 Meseros y Turno</span></button>
+      <button class="admin-tab" data-tab="settings" type="button"><span>⚙️ Configuración / Drive</span></button>
+    </nav>
 
-  <main class="admin-body">
-    <!-- TAB 1: SETTINGS -->
-    <section id="admTab-settings" class="admin-card">
-      <h2>Identidad, Colores y WhatsApp</h2>
-      <div class="form-grid">
-        <div class="field">
-          <label for="setBrandName">Nombre del restaurante</label>
-          <input id="setBrandName" class="light-input" type="text">
+    <div class="admin-sidebar-foot">
+      <button id="exitAdminBtn" class="btn-adm-secondary" type="button">← Volver al Menú Cliente</button>
+      <button id="logoutAdminBtn" class="btn-adm-danger" type="button">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <div class="admin-main">
+    <div class="admin-mobile-bar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button id="admHamburgerBtn" class="btn-hamburger" type="button" aria-label="Abrir menú">☰</button>
+        <strong id="admMobileBrand" style="font-family:var(--font-serif);font-size:20px;color:var(--gold);">NIGUSINA</strong>
+      </div>
+      <span id="admMobileOrdersBadge" class="nav-count-badge" style="display:none;">0</span>
+    </div>
+
+    <main class="admin-body">
+      <!-- TAB 1: TABLES & QR -->
+      <section id="admTab-tables" class="admin-card">
+        <h2>Mesas, Estado de Cuenta y Códigos QR</h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;align-items:flex-end;">
+          <div class="field" style="flex:1;min-width:180px;">
+            <label for="newTableName">Número o nombre de mesa</label>
+            <input id="newTableName" class="light-input" type="text" placeholder="Ej. 7 o Terraza 1">
+          </div>
+          <div class="field" style="flex:2;min-width:220px;">
+            <label for="qrBaseUrl">URL base publicada (opcional; si se deja vacío usa la URL actual)</label>
+            <input id="qrBaseUrl" class="light-input" type="url" placeholder="https://nigusina-demo.vercel.app/">
+          </div>
+          <button id="addTableBtn" class="btn-adm-primary" type="button">Agregar mesa</button>
         </div>
-        <div class="field">
-          <label for="setCurrency">Símbolo de moneda</label>
-          <input id="setCurrency" class="light-input" type="text" placeholder="$">
+        <div id="admQrGrid" class="qr-grid"></div>
+      </section>
+
+      <!-- TAB 2: ORDERS & ACCOUNTS -->
+      <section id="admTab-orders" class="admin-card" style="display:none;">
+        <div id="urgentBillAlertsWrap"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0;">Cuentas Abiertas y Pedidos en Vivo</h2>
+            <p class="helper-muted">Administra rondas por mesa, asigna mesero/encargado, cobra con Tax + Propina y exporta a CSV, Google Sheets o Drive.</p>
+          </div>
+          <span id="ordersSummaryBadge" class="admin-badge" style="color:#7A5C18;">0 cuentas · $0.00</span>
         </div>
-        <div class="field">
-          <label for="setSubEs">Subtítulo (Español)</label>
-          <input id="setSubEs" class="light-input" type="text">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+          <button id="downloadOrdersCsvBtn" class="btn-adm-primary" type="button">⬇ Descargar CSV (Excel / CRM)</button>
+          <button id="downloadOrdersJsonBtn" class="btn-adm-secondary" type="button">⬇ Respaldo JSON</button>
+          <button id="copyOrdersSheetsBtn" class="btn-adm-secondary" type="button">📋 Copiar para Google Sheets</button>
+          <label class="btn-adm-secondary" style="cursor:pointer;">⬆ Cargar historial JSON<input id="importOrdersJsonInput" type="file" accept="application/json" style="display:none;"></label>
+          <a id="openDriveCrmLink" class="btn-adm-secondary" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:none;">📁 Abrir Drive / CRM</a>
+          <button id="clearOrdersBtn" class="btn-adm-danger" type="button">Limpiar historial</button>
         </div>
-        <div class="field">
-          <label for="setSubEn">Subtitle (English)</label>
-          <input id="setSubEn" class="light-input" type="text">
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead>
+              <tr>
+                <th>Cuenta #</th>
+                <th>Mesa / Rondas</th>
+                <th>Personal (Mesero / Turno)</th>
+                <th>Detalle</th>
+                <th>Desglose Financiero</th>
+                <th>Estado y Control</th>
+              </tr>
+            </thead>
+            <tbody id="admOrdersTbody"></tbody>
+          </table>
         </div>
-        <div class="field">
-          <label for="setHeroTitleEs">Título principal (ES)</label>
-          <input id="setHeroTitleEs" class="light-input" type="text">
+      </section>
+
+      <!-- TAB 3: MENU & PRODUCTS (PRODUCTS + CATEGORIES) -->
+      <section id="admTab-menu" class="admin-card" style="display:none;">
+        <div class="subtab-pills">
+          <button id="subTabProductsBtn" class="subtab-pill active" type="button">Productos y Extras</button>
+          <button id="subTabCategoriesBtn" class="subtab-pill" type="button">Categorías</button>
         </div>
-        <div class="field">
-          <label for="setHeroTitleEn">Hero Title (EN)</label>
-          <input id="setHeroTitleEn" class="light-input" type="text">
-        </div>
-        <div class="field">
-          <label for="setDispatchMode">Canal al enviar pedido</label>
-          <select id="setDispatchMode" class="light-input">
-            <option value="internal">Interno en el panel (el cliente no ve WhatsApp)</option>
-            <option value="whatsapp">WhatsApp de caja (con código de verificación)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="setPrepTime">Tiempo estimado de preparación (visible al cliente)</label>
-          <input id="setPrepTime" class="light-input" type="text" placeholder="15–20 min">
-        </div>
-        <div class="field">
-          <label for="setWhatsapp">Número de WhatsApp de caja (solo si usas canal WhatsApp)</label>
-          <input id="setWhatsapp" class="light-input" type="text" placeholder="19295550199">
-        </div>
-        <div class="field">
-          <label for="setGoldColor">Color de acento dorado</label>
-          <div style="display:flex;gap:8px;align-items:center;">
-            <input id="setGoldColor" type="color" style="width:52px;height:40px;border:1px solid var(--adm-border);border-radius:8px;cursor:pointer;">
-            <input id="setGoldHex" class="light-input" type="text">
+
+        <div id="admSub-products">
+          <h2 id="prodFormHeading">Registrar / Editar Producto</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="prodCat">Categoría</label>
+              <select id="prodCat" class="light-input"></select>
+            </div>
+            <div class="field">
+              <label for="prodPrice">Precio</label>
+              <input id="prodPrice" class="light-input" type="number" step="0.01" min="0" placeholder="18.50">
+            </div>
+            <div class="field">
+              <label for="prodNameEs">Nombre (ES)</label>
+              <input id="prodNameEs" class="light-input" type="text">
+            </div>
+            <div class="field">
+              <label for="prodNameEn">Name (EN)</label>
+              <input id="prodNameEn" class="light-input" type="text">
+            </div>
+            <div class="field">
+              <label for="prodDescEs">Descripción (ES)</label>
+              <textarea id="prodDescEs" class="light-input" rows="2"></textarea>
+            </div>
+            <div class="field">
+              <label for="prodDescEn">Description (EN)</label>
+              <textarea id="prodDescEn" class="light-input" rows="2"></textarea>
+            </div>
+            <div class="field">
+              <label for="prodImgFile">Fotografía del plato (vista previa)</label>
+              <input id="prodImgFile" class="light-input" type="file" accept="image/*">
+              <img id="prodImgPreview" class="adm-thumb" style="margin-top:8px;width:110px;height:82px;display:none;" alt="Vista previa">
+            </div>
+            <div class="field">
+              <label for="prodAvail">Disponibilidad</label>
+              <select id="prodAvail" class="light-input">
+                <option value="true">Disponible</option>
+                <option value="false">No disponible (Agotado)</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label>Complementos / Variaciones (1 por línea: <code>tipo|Nombre ES|Name EN|precio</code> — tipo: <code>single</code> o <code>multi</code>)</label>
+              <textarea id="prodAddonsText" class="light-input" rows="3" placeholder="single|Término Medio|Medium|0&#10;multi|Extra Aguacate|Extra Avocado|2.50"></textarea>
+              <p class="helper-muted">Ejemplo: <code>single|Término Tres Cuartos|Medium Well|0</code> o <code>multi|Salsa Trufa|Truffle Sauce|3.00</code></p>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin:16px 0 22px;">
+            <button id="saveProdBtn" class="btn-adm-primary" type="button">Guardar producto</button>
+            <button id="cancelProdEditBtn" class="btn-adm-secondary" type="button" style="display:none;">Cancelar edición</button>
+          </div>
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead><tr><th>Foto</th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Estado</th><th>Acciones</th></tr></thead>
+              <tbody id="admProdTbody"></tbody>
+            </table>
           </div>
         </div>
-        <div class="field">
-          <label for="setLogoFile">Subir logotipo (opcional)</label>
-          <input id="setLogoFile" class="light-input" type="file" accept="image/*">
-          <div id="setLogoPreviewWrap" style="margin-top:6px;display:flex;align-items:center;gap:10px;"></div>
-        </div>
-        <div class="field">
-          <label for="setAdminPin">Cambiar PIN administrativo</label>
-          <input id="setAdminPin" class="light-input" type="text" placeholder="2026">
-        </div>
-        <div class="field">
-          <label for="setBannerMode">Estilo del Banner Principal</label>
-          <select id="setBannerMode" class="light-input">
-            <option value="image">Con imagen de fondo (cinematográfico)</option>
-            <option value="solid">Fondo oscuro minimalista (sin imagen)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="setBannerFile">Imagen de fondo del Banner (opcional)</label>
-          <input id="setBannerFile" class="light-input" type="file" accept="image/*">
-          <div id="setBannerPreviewWrap" style="margin-top:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;"></div>
-        </div>
-        <div class="field full">
-          <label for="setDriveCrmUrl">Enlace a Carpeta de Google Drive o Hoja CRM del restaurante (opcional)</label>
-          <input id="setDriveCrmUrl" class="light-input" type="url" placeholder="https://drive.google.com/drive/folders/... o enlace a Google Sheets">
-          <p class="helper-muted">Se mostrará como botón directo en el Historial de Pedidos para archivar tus reportes CSV/JSON.</p>
-        </div>
-      </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;">
-        <button id="saveSettingsBtn" class="btn-adm-primary" type="button">Guardar cambios</button>
-        <button id="exportJsonBtn" class="btn-adm-secondary" type="button">Exportar respaldo JSON</button>
-        <label class="btn-adm-secondary" style="cursor:pointer;">Importar JSON<input id="importJsonInput" type="file" accept="application/json" style="display:none;"></label>
-        <button id="resetDemoBtn" class="btn-adm-danger" type="button">Restaurar datos demo</button>
-      </div>
-    </section>
 
-    <!-- TAB 2: CATEGORIES -->
-    <section id="admTab-categories" class="admin-card" style="display:none;">
-      <h2>Categorías del Menú</h2>
-      <div class="form-grid" style="margin-bottom:16px;">
-        <div class="field">
-          <label for="catNameEs">Nombre en Español</label>
-          <input id="catNameEs" class="light-input" type="text" placeholder="Ej. Entradas">
+        <div id="admSub-categories" style="display:none;">
+          <h2>Categorías del Menú</h2>
+          <div class="form-grid" style="margin-bottom:16px;">
+            <div class="field">
+              <label for="catNameEs">Nombre en Español</label>
+              <input id="catNameEs" class="light-input" type="text" placeholder="Ej. Entradas">
+            </div>
+            <div class="field">
+              <label for="catNameEn">Name in English</label>
+              <input id="catNameEn" class="light-input" type="text" placeholder="e.g. Starters">
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:18px;">
+            <button id="saveCatBtn" class="btn-adm-primary" type="button">Agregar categoría</button>
+            <button id="cancelCatEditBtn" class="btn-adm-secondary" type="button" style="display:none;">Cancelar edición</button>
+          </div>
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead><tr><th>Español</th><th>English</th><th>Productos</th><th>Acciones</th></tr></thead>
+              <tbody id="admCatTbody"></tbody>
+            </table>
+          </div>
         </div>
-        <div class="field">
-          <label for="catNameEn">Name in English</label>
-          <input id="catNameEn" class="light-input" type="text" placeholder="e.g. Starters">
-        </div>
-      </div>
-      <div style="display:flex;gap:8px;margin-bottom:18px;">
-        <button id="saveCatBtn" class="btn-adm-primary" type="button">Agregar categoría</button>
-        <button id="cancelCatEditBtn" class="btn-adm-secondary" type="button" style="display:none;">Cancelar edición</button>
-      </div>
-      <div class="adm-table-wrap">
-        <table class="adm-table">
-          <thead><tr><th>Español</th><th>English</th><th>Productos</th><th>Acciones</th></tr></thead>
-          <tbody id="admCatTbody"></tbody>
-        </table>
-      </div>
-    </section>
+      </section>
 
-    <!-- TAB 3: PRODUCTS -->
-    <section id="admTab-products" class="admin-card" style="display:none;">
-      <h2 id="prodFormHeading">Registrar / Editar Producto</h2>
-      <div class="form-grid">
-        <div class="field">
-          <label for="prodCat">Categoría</label>
-          <select id="prodCat" class="light-input"></select>
+      <!-- TAB 4: STAFF & SHIFT -->
+      <section id="admTab-staff" class="admin-card" style="display:none;">
+        <h2>Meseros y Encargado de Turno</h2>
+        <div class="form-grid" style="margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid var(--adm-border);">
+          <div class="field">
+            <label for="setCurrentManager">Encargado / Manager de Turno Actual</label>
+            <input id="setCurrentManager" class="light-input" type="text" placeholder="Ej. Carlos Mendoza (Gerente)">
+            <p class="helper-muted">Se registrará automáticamente en cada cuenta abierta y en los reportes de cierre.</p>
+          </div>
+          <div class="field" style="justify-content:flex-end;">
+            <button id="saveShiftManagerBtn" class="btn-adm-primary" type="button" style="align-self:flex-start;">Guardar Encargado de Turno</button>
+          </div>
         </div>
-        <div class="field">
-          <label for="prodPrice">Precio</label>
-          <input id="prodPrice" class="light-input" type="number" step="0.01" min="0" placeholder="18.50">
-        </div>
-        <div class="field">
-          <label for="prodNameEs">Nombre (ES)</label>
-          <input id="prodNameEs" class="light-input" type="text">
-        </div>
-        <div class="field">
-          <label for="prodNameEn">Name (EN)</label>
-          <input id="prodNameEn" class="light-input" type="text">
-        </div>
-        <div class="field">
-          <label for="prodDescEs">Descripción (ES)</label>
-          <textarea id="prodDescEs" class="light-input" rows="2"></textarea>
-        </div>
-        <div class="field">
-          <label for="prodDescEn">Description (EN)</label>
-          <textarea id="prodDescEn" class="light-input" rows="2"></textarea>
-        </div>
-        <div class="field">
-          <label for="prodImgFile">Fotografía del plato (vista previa)</label>
-          <input id="prodImgFile" class="light-input" type="file" accept="image/*">
-          <img id="prodImgPreview" class="adm-thumb" style="margin-top:8px;width:110px;height:82px;display:none;" alt="Vista previa">
-        </div>
-        <div class="field">
-          <label for="prodAvail">Disponibilidad</label>
-          <select id="prodAvail" class="light-input">
-            <option value="true">Disponible</option>
-            <option value="false">No disponible (Agotado)</option>
-          </select>
-        </div>
-        <div class="field full">
-          <label>Complementos / Variaciones (1 por línea: <code>tipo|Nombre ES|Name EN|precio</code> — tipo: <code>single</code> o <code>multi</code>)</label>
-          <textarea id="prodAddonsText" class="light-input" rows="3" placeholder="single|Término Medio|Medium|0&#10;multi|Extra Aguacate|Extra Avocado|2.50"></textarea>
-          <p class="helper-muted">Ejemplo: <code>single|Término Tres Cuartos|Medium Well|0</code> o <code>multi|Salsa Trufa|Truffle Sauce|3.00</code></p>
-        </div>
-      </div>
-      <div style="display:flex;gap:8px;margin:16px 0 22px;">
-        <button id="saveProdBtn" class="btn-adm-primary" type="button">Guardar producto</button>
-        <button id="cancelProdEditBtn" class="btn-adm-secondary" type="button" style="display:none;">Cancelar edición</button>
-      </div>
-      <div class="adm-table-wrap">
-        <table class="adm-table">
-          <thead><tr><th>Foto</th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Estado</th><th>Acciones</th></tr></thead>
-          <tbody id="admProdTbody"></tbody>
-        </table>
-      </div>
-    </section>
 
-    <!-- TAB 4: TABLES & QR -->
-    <section id="admTab-tables" class="admin-card" style="display:none;">
-      <h2>Mesas y Generador de Códigos QR</h2>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;align-items:flex-end;">
-        <div class="field" style="flex:1;min-width:180px;">
-          <label for="newTableName">Número o nombre de mesa</label>
-          <input id="newTableName" class="light-input" type="text" placeholder="Ej. 7 o Terraza 1">
+        <h3 style="margin:0 0 12px;font-family:var(--font-serif);font-size:21px;">Registrar Nuevo Mesero</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label for="waiterNameInput">Nombre completo del mesero</label>
+            <input id="waiterNameInput" class="light-input" type="text" placeholder="Ej. Sofía Ramírez">
+          </div>
+          <div class="field">
+            <label for="waiterPinInput">PIN / ID de Mesero</label>
+            <input id="waiterPinInput" class="light-input" type="text" placeholder="Ej. M-104 o 4580">
+          </div>
+          <div class="field full">
+            <label for="waiterPhotoInput">Foto del mesero (opcional)</label>
+            <input id="waiterPhotoInput" class="light-input" type="file" accept="image/*">
+          </div>
         </div>
-        <div class="field" style="flex:2;min-width:220px;">
-          <label for="qrBaseUrl">URL base publicada (opcional; si se deja vacío usa la URL actual)</label>
-          <input id="qrBaseUrl" class="light-input" type="url" placeholder="https://menu.nigusina.com/">
+        <div style="margin-top:12px;">
+          <button id="addWaiterBtn" class="btn-adm-primary" type="button">+ Registrar Mesero</button>
         </div>
-        <button id="addTableBtn" class="btn-adm-primary" type="button">Agregar mesa</button>
-      </div>
-      <div id="admQrGrid" class="qr-grid"></div>
-    </section>
+        <div id="admStaffGrid" class="staff-grid"></div>
+      </section>
 
-    <!-- TAB 5: ORDERS HISTORY -->
-    <section id="admTab-orders" class="admin-card" style="display:none;">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-        <div>
-          <h2 style="margin:0;">Historial de Pedidos Registrados</h2>
-          <p class="helper-muted">Descarga tus pedidos en CSV (Excel / Google Sheets / CRM) o JSON, cópialos directo a tu hoja o súbelos a tu carpeta de Google Drive.</p>
+      <!-- TAB 5: SETTINGS & DRIVE -->
+      <section id="admTab-settings" class="admin-card" style="display:none;">
+        <h2>Configuración General, Impuestos y Drive</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="setBrandName">Nombre del restaurante</label>
+            <input id="setBrandName" class="light-input" type="text">
+          </div>
+          <div class="field">
+            <label for="setCurrency">Símbolo de moneda</label>
+            <input id="setCurrency" class="light-input" type="text" placeholder="$">
+          </div>
+          <div class="field">
+            <label for="setTaxRate">Tax / Impuesto automático en Admin (%)</label>
+            <input id="setTaxRate" class="light-input" type="number" step="0.5" min="0" max="50" placeholder="15">
+          </div>
+          <div class="field">
+            <label for="setDefaultTipRate">Propina sugerida por defecto (%)</label>
+            <input id="setDefaultTipRate" class="light-input" type="number" step="1" min="0" max="50" placeholder="10">
+          </div>
+          <div class="field">
+            <label for="setSubEs">Subtítulo (Español)</label>
+            <input id="setSubEs" class="light-input" type="text">
+          </div>
+          <div class="field">
+            <label for="setSubEn">Subtitle (English)</label>
+            <input id="setSubEn" class="light-input" type="text">
+          </div>
+          <div class="field">
+            <label for="setHeroTitleEs">Título principal (ES)</label>
+            <input id="setHeroTitleEs" class="light-input" type="text">
+          </div>
+          <div class="field">
+            <label for="setHeroTitleEn">Hero Title (EN)</label>
+            <input id="setHeroTitleEn" class="light-input" type="text">
+          </div>
+          <div class="field">
+            <label for="setDispatchMode">Canal al enviar pedido</label>
+            <select id="setDispatchMode" class="light-input">
+              <option value="internal">Interno en el panel (el cliente no ve WhatsApp)</option>
+              <option value="whatsapp">WhatsApp de caja (con código de verificación)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="setPrepTime">Tiempo estimado de preparación (visible al cliente)</label>
+            <input id="setPrepTime" class="light-input" type="text" placeholder="15–20 min">
+          </div>
+          <div class="field">
+            <label for="setWhatsapp">Número de WhatsApp de caja (solo si usas canal WhatsApp)</label>
+            <input id="setWhatsapp" class="light-input" type="text" placeholder="19295550199">
+          </div>
+          <div class="field">
+            <label for="setGoldColor">Color de acento dorado</label>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input id="setGoldColor" type="color" style="width:52px;height:40px;border:1px solid var(--adm-border);border-radius:8px;cursor:pointer;">
+              <input id="setGoldHex" class="light-input" type="text">
+            </div>
+          </div>
+          <div class="field">
+            <label for="setLogoFile">Subir logotipo (opcional)</label>
+            <input id="setLogoFile" class="light-input" type="file" accept="image/*">
+            <div id="setLogoPreviewWrap" style="margin-top:6px;display:flex;align-items:center;gap:10px;"></div>
+          </div>
+          <div class="field">
+            <label for="setAdminPin">Cambiar PIN administrativo</label>
+            <input id="setAdminPin" class="light-input" type="text" placeholder="2026">
+          </div>
+          <div class="field">
+            <label for="setBannerMode">Estilo del Banner Principal</label>
+            <select id="setBannerMode" class="light-input">
+              <option value="image">Con imagen de fondo (cinematográfico)</option>
+              <option value="solid">Fondo oscuro minimalista (sin imagen)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="setBannerFile">Imagen de fondo del Banner (opcional)</label>
+            <input id="setBannerFile" class="light-input" type="file" accept="image/*">
+            <div id="setBannerPreviewWrap" style="margin-top:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;"></div>
+          </div>
+          <div class="field full">
+            <label for="setDriveCrmUrl">Enlace a Carpeta de Google Drive o Hoja CRM del restaurante (opcional)</label>
+            <input id="setDriveCrmUrl" class="light-input" type="url" placeholder="https://drive.google.com/drive/folders/... o enlace a Google Sheets">
+            <p class="helper-muted">Se mostrará como botón directo en el Historial de Pedidos para archivar tus reportes CSV/JSON.</p>
+          </div>
         </div>
-        <span id="ordersSummaryBadge" class="admin-badge">0 pedidos · $0.00</span>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;">
+          <button id="saveSettingsBtn" class="btn-adm-primary" type="button">Guardar cambios</button>
+          <button id="exportJsonBtn" class="btn-adm-secondary" type="button">Exportar respaldo JSON</button>
+          <label class="btn-adm-secondary" style="cursor:pointer;">Importar JSON<input id="importJsonInput" type="file" accept="application/json" style="display:none;"></label>
+          <button id="resetDemoBtn" class="btn-adm-danger" type="button">Restaurar datos demo</button>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== CLOSE ACCOUNT / CASHIER MODAL ==================== -->
+<div id="closeAccountModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="closeAccTitle">
+  <div class="modal-panel" style="max-width:460px;background:#FFFFFF;color:#1B1A18;border:1px solid #E5E0D5;">
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title" id="closeAccTitle" style="color:#1B1A18;">Cerrar Cuenta y Registrar Pago</h3>
+        <p id="closeAccSub" style="margin:2px 0 0;font-size:13px;color:#666055;"></p>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
-        <button id="downloadOrdersCsvBtn" class="btn-adm-primary" type="button">⬇ Descargar CSV (Excel / CRM)</button>
-        <button id="downloadOrdersJsonBtn" class="btn-adm-secondary" type="button">⬇ Descargar respaldo JSON</button>
-        <button id="copyOrdersSheetsBtn" class="btn-adm-secondary" type="button">📋 Copiar para Google Sheets</button>
-        <label class="btn-adm-secondary" style="cursor:pointer;">⬆ Cargar historial JSON<input id="importOrdersJsonInput" type="file" accept="application/json" style="display:none;"></label>
-        <a id="openDriveCrmLink" class="btn-adm-secondary" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:none;">📁 Abrir Drive / CRM</a>
-        <button id="clearOrdersBtn" class="btn-adm-danger" type="button">Limpiar historial</button>
+      <button id="closeAccCancelBtn" class="btn-close" type="button" aria-label="Cerrar" style="color:#1B1A18;border-color:#E5E0D5;">×</button>
+    </div>
+    <div class="fin-box" id="closeAccSummaryBox" style="margin-bottom:14px;"></div>
+    <div class="form-grid" style="grid-template-columns:1fr;">
+      <div class="field">
+        <label for="closeAccTipPreset">Propina</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+          <button type="button" class="btn-adm-secondary tip-preset-btn" data-pct="0">0%</button>
+          <button type="button" class="btn-adm-secondary tip-preset-btn" data-pct="10">10%</button>
+          <button type="button" class="btn-adm-secondary tip-preset-btn" data-pct="15">15%</button>
+          <button type="button" class="btn-adm-secondary tip-preset-btn" data-pct="20">20%</button>
+        </div>
+        <input id="closeAccTipAmount" class="light-input" type="number" step="0.01" min="0" placeholder="Monto de propina ($)">
       </div>
-      <div class="adm-table-wrap">
-        <table class="adm-table">
-          <thead><tr><th>Pedido #</th><th>Fecha / Hora</th><th>Mesa</th><th>Detalle</th><th>Subtotal</th><th>Estado y Control</th></tr></thead>
-          <tbody id="admOrdersTbody"></tbody>
-        </table>
+      <div class="field">
+        <label for="closeAccPayMethod">Método de pago</label>
+        <select id="closeAccPayMethod" class="light-input">
+          <option value="Efectivo">Efectivo</option>
+          <option value="Tarjeta">Tarjeta (Crédito / Débito)</option>
+          <option value="Transferencia">Transferencia / Zelle</option>
+        </select>
       </div>
-    </section>
-  </main>
+      <div class="field">
+        <label for="closeAccWaiter">Mesero que atendió</label>
+        <select id="closeAccWaiter" class="light-input"></select>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0;padding:12px;background:#141419;color:#F6F1E7;border-radius:12px;">
+      <span style="font-weight:700;">TOTAL FINAL A COBRAR</span>
+      <strong id="closeAccFinalTotal" style="font-size:20px;color:var(--gold);">$0.00</strong>
+    </div>
+    <button id="confirmCloseAccountBtn" class="btn-adm-primary" type="button" style="width:100%;padding:12px;">✅ Confirmar Pago y Liberar Mesa</button>
+  </div>
+</div>
+
+<!-- ==================== URGENT BILL REQUEST POPUP (ADMIN) ==================== -->
+<div id="billAlertModal" class="modal-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="billAlertTitle">
+  <div class="modal-panel" style="max-width:420px;background:#141419;color:#F6F1E7;border:2px solid #DC2626;">
+    <div class="modal-header">
+      <h3 class="modal-title" id="billAlertTitle" style="color:#FCA5A5;">🚨 ¡Mesa Pide la Cuenta!</h3>
+      <button id="closeBillAlertBtn" class="btn-close" type="button" aria-label="Cerrar">×</button>
+    </div>
+    <p id="billAlertBody" style="font-size:15px;line-height:1.5;margin:0 0 18px;"></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button id="goToOrdersFromAlertBtn" class="btn-gold" type="button" style="flex:1;">Ver Cuenta y Cobrar</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -1983,7 +2418,10 @@ const DEFAULT_STATE = {
     bannerImageDataUrl: DEMO_PHOTOS.ribeye,
     driveCrmUrl: "",
     adminPin: "2026",
-    qrBaseUrl: ""
+    qrBaseUrl: "",
+    taxRate: 15,
+    defaultTipRate: 10,
+    currentManager: "Encargado Principal"
   },
   categories: [
     { id: "cat-entradas", nameEs: "Entradas", nameEn: "Starters" },
@@ -2100,6 +2538,12 @@ const DEFAULT_STATE = {
     }
   ],
   tables: ["1", "2", "3", "4", "5", "6"],
+  waiters: [
+    { id: "w-1", name: "Sofía Ramírez", pin: "101", photo: "" },
+    { id: "w-2", name: "Mateo Silva", pin: "102", photo: "" }
+  ],
+  tableWaiterMap: {},
+  tableAccountSeq: {},
   orders: [],
   orderCounter: 100
 };
@@ -2114,7 +2558,13 @@ function safeLoadState() {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.settings && Array.isArray(parsed.products)) return parsed;
+      if (parsed && parsed.settings && Array.isArray(parsed.products)) {
+        parsed.settings = { ...DEFAULT_STATE.settings, ...parsed.settings };
+        if (!Array.isArray(parsed.waiters)) parsed.waiters = JSON.parse(JSON.stringify(DEFAULT_STATE.waiters));
+        if (!parsed.tableWaiterMap || typeof parsed.tableWaiterMap !== "object") parsed.tableWaiterMap = {};
+        if (!parsed.tableAccountSeq || typeof parsed.tableAccountSeq !== "object") parsed.tableAccountSeq = {};
+        return parsed;
+      }
     }
   } catch (e) {}
   return JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -2160,6 +2610,14 @@ const OrderEngine = {
     }
     return this.round2(total);
   },
+  calcFinancials(order, defaultTaxRate = 15) {
+    const subtotal = this.round2(Number(order.subtotal || 0));
+    const taxRate = Number.isFinite(Number(order.taxRate)) ? Number(order.taxRate) : Number(defaultTaxRate || 15);
+    const taxAmount = this.round2(subtotal * (taxRate / 100));
+    const tipAmount = this.round2(Number(order.tipAmount || 0));
+    const finalTotal = this.round2(subtotal + taxAmount + tipAmount);
+    return { subtotal, taxRate, taxAmount, tipAmount, finalTotal };
+  },
   validateAndCreateOrder({ table, cartItems, kitchenNotes, state }) {
     if (!table || !String(table).trim()) {
       return { ok: false, error: "Debes seleccionar una mesa antes de enviar el pedido." };
@@ -2167,6 +2625,7 @@ const OrderEngine = {
     if (!Array.isArray(cartItems) || cartItems.length === 0) {
       return { ok: false, error: "Tu pedido está vacío." };
     }
+    const tableKey = String(table).trim();
     const prodMap = new Map(state.products.map(p => [p.id, p]));
     const validatedItems = [];
     for (const ci of cartItems) {
@@ -2194,24 +2653,86 @@ const OrderEngine = {
         note: (ci.note || "").trim()
       });
     }
-    const subtotal = this.round2(validatedItems.reduce((s, it) => s + it.lineTotal, 0));
-    const orderNumber = `PED-${String(state.orderCounter + 1).padStart(4, "0")}`;
+    const roundSubtotal = this.round2(validatedItems.reduce((s, it) => s + it.lineTotal, 0));
+    const nowIso = new Date().toISOString();
+    const prepTime = (state.settings && state.settings.prepTime) ? state.settings.prepTime : "15–20 min";
+
+    // Check for existing active account for this table
+    const existing = (state.orders || []).find(o =>
+      String(o.table) === tableKey && o.status !== "CERRADA" && o.status !== "RECHAZADO"
+    );
+
+    if (existing) {
+      if (!Array.isArray(existing.rounds) || existing.rounds.length === 0) {
+        existing.rounds = [{
+          roundNumber: 1,
+          createdAt: existing.createdAt || nowIso,
+          status: existing.status || "PENDIENTE",
+          kitchenNotes: existing.kitchenNotes || "",
+          items: existing.items || [],
+          subtotal: Number(existing.subtotal || 0)
+        }];
+      }
+      const nextRoundNum = existing.rounds.length + 1;
+      const taggedItems = validatedItems.map(it => ({ ...it, round: nextRoundNum }));
+      existing.rounds.push({
+        roundNumber: nextRoundNum,
+        createdAt: nowIso,
+        status: "PENDIENTE",
+        kitchenNotes: (kitchenNotes || "").trim(),
+        items: taggedItems,
+        subtotal: roundSubtotal
+      });
+      existing.items = existing.rounds.flatMap(r => (r.items || []).map(it => ({ ...it, round: r.roundNumber })));
+      existing.subtotal = this.round2(existing.rounds.reduce((s, r) => s + Number(r.subtotal || 0), 0));
+      if ((kitchenNotes || "").trim()) {
+        existing.kitchenNotes = [existing.kitchenNotes, `R${nextRoundNum}: ${(kitchenNotes || "").trim()}`].filter(Boolean).join(" | ");
+      }
+      existing.status = "PENDIENTE";
+      return { ok: true, order: existing, isNewRound: true, roundNumber: nextRoundNum };
+    }
+
+    if (!state.tableAccountSeq || typeof state.tableAccountSeq !== "object") state.tableAccountSeq = {};
+    const nextSeq = (state.tableAccountSeq[tableKey] || 0) + 1;
+    state.tableAccountSeq[tableKey] = nextSeq;
+    const cleanTbl = tableKey.replace(/[^A-Za-z0-9]/g, "").toUpperCase() || "X";
+    const orderNumber = `CTA-M${cleanTbl}-${String(nextSeq).padStart(2, "0")}`;
+
     const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     let code = "";
     for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
     const verifyCode = `NG-${code}`;
-    const prepTime = (state.settings && state.settings.prepTime) ? state.settings.prepTime : "15–20 min";
+
+    const assignedWaiterId = (state.tableWaiterMap && state.tableWaiterMap[tableKey]) || "";
+    const assignedWaiter = (state.waiters || []).find(w => w.id === assignedWaiterId);
+    const taggedItems = validatedItems.map(it => ({ ...it, round: 1 }));
+
     const order = {
       orderNumber,
       verifyCode,
       prepTime,
-      table: String(table).trim(),
-      createdAt: new Date().toISOString(),
-      items: validatedItems,
+      table: tableKey,
+      createdAt: nowIso,
+      items: taggedItems,
+      rounds: [{
+        roundNumber: 1,
+        createdAt: nowIso,
+        status: "PENDIENTE",
+        kitchenNotes: (kitchenNotes || "").trim(),
+        items: taggedItems,
+        subtotal: roundSubtotal
+      }],
       kitchenNotes: (kitchenNotes || "").trim(),
-      subtotal
+      subtotal: roundSubtotal,
+      taxRate: Number(state.settings?.taxRate ?? 15),
+      tipAmount: 0,
+      paymentMethod: "",
+      closedAt: null,
+      waiterId: assignedWaiter ? assignedWaiter.id : "",
+      waiterName: assignedWaiter ? assignedWaiter.name : "Sin asignar",
+      managerName: (state.settings && state.settings.currentManager) ? state.settings.currentManager : "Encargado Principal"
     };
-    return { ok: true, order };
+    return { ok: true, order, isNewRound: false, roundNumber: 1 };
   },
   buildWhatsAppMessage(order, settings, lang = "es") {
     const cur = settings.currency || "$";
@@ -2243,12 +2764,18 @@ const OrderEngine = {
     lines.push(`(Pago en caja)`);
     return lines.join("\n");
   },
-  exportOrdersToCsv(orders, currency = "$") {
+  exportOrdersToCsv(orders, currency = "$", defaultTaxRate = 15) {
     const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const headers = ["Pedido #", "Fecha y Hora", "Mesa", "Productos", "Extras y Notas", "Indicaciones Cocina", "Subtotal"];
+    const headers = [
+      "Cuenta #", "Fecha y Hora", "Mesa", "Rondas", "Mesero", "Encargado de Turno",
+      "Productos", "Extras y Notas", "Indicaciones Cocina",
+      "Subtotal", "Tax (%)", "Tax ($)", "Propina ($)", "Total Final", "Método de Pago", "Estado"
+    ];
     const rows = [headers.map(esc).join(",")];
     for (const o of (orders || [])) {
-      const prods = (o.items || []).map(i => `${i.qty}x ${i.nameEs} (${currency}${Number(i.basePrice).toFixed(2)})`).join(" | ");
+      const fin = this.calcFinancials(o, defaultTaxRate);
+      const roundsCount = Array.isArray(o.rounds) && o.rounds.length ? o.rounds.length : 1;
+      const prods = (o.items || []).map(i => `${i.round ? `[R${i.round}] ` : ""}${i.qty}x ${i.nameEs} (${currency}${Number(i.basePrice).toFixed(2)})`).join(" | ");
       const extras = (o.items || []).map(i => {
         const ads = (i.addons || []).map(a => a.nameEs).join(", ");
         const nt = i.note ? `Nota: ${i.note}` : "";
@@ -2258,20 +2785,35 @@ const OrderEngine = {
         o.orderNumber,
         o.createdAt,
         `Mesa ${o.table}`,
+        roundsCount,
+        o.waiterName || "Sin asignar",
+        o.managerName || "",
         prods,
         extras,
         o.kitchenNotes || "",
-        Number(o.subtotal || 0).toFixed(2)
+        fin.subtotal.toFixed(2),
+        fin.taxRate,
+        fin.taxAmount.toFixed(2),
+        fin.tipAmount.toFixed(2),
+        fin.finalTotal.toFixed(2),
+        o.paymentMethod || "",
+        o.status || "PENDIENTE"
       ].map(esc).join(","));
     }
     return "\uFEFF" + rows.join("\n");
   },
-  exportOrdersToTsv(orders, currency = "$") {
+  exportOrdersToTsv(orders, currency = "$", defaultTaxRate = 15) {
     const clean = v => String(v ?? "").replace(/[\t\r\n]+/g, " ");
-    const headers = ["Pedido #", "Fecha y Hora", "Mesa", "Productos", "Extras y Notas", "Indicaciones Cocina", "Subtotal"];
+    const headers = [
+      "Cuenta #", "Fecha y Hora", "Mesa", "Rondas", "Mesero", "Encargado de Turno",
+      "Productos", "Extras y Notas", "Indicaciones Cocina",
+      "Subtotal", "Tax (%)", "Tax ($)", "Propina ($)", "Total Final", "Método de Pago", "Estado"
+    ];
     const rows = [headers.join("\t")];
     for (const o of (orders || [])) {
-      const prods = (o.items || []).map(i => `${i.qty}x ${i.nameEs} (${currency}${Number(i.basePrice).toFixed(2)})`).join(" | ");
+      const fin = this.calcFinancials(o, defaultTaxRate);
+      const roundsCount = Array.isArray(o.rounds) && o.rounds.length ? o.rounds.length : 1;
+      const prods = (o.items || []).map(i => `${i.round ? `[R${i.round}] ` : ""}${i.qty}x ${i.nameEs} (${currency}${Number(i.basePrice).toFixed(2)})`).join(" | ");
       const extras = (o.items || []).map(i => {
         const ads = (i.addons || []).map(a => a.nameEs).join(", ");
         const nt = i.note ? `Nota: ${i.note}` : "";
@@ -2281,10 +2823,19 @@ const OrderEngine = {
         o.orderNumber,
         o.createdAt,
         `Mesa ${o.table}`,
+        roundsCount,
+        o.waiterName || "Sin asignar",
+        o.managerName || "",
         prods,
         extras,
         o.kitchenNotes || "",
-        Number(o.subtotal || 0).toFixed(2)
+        fin.subtotal.toFixed(2),
+        fin.taxRate,
+        fin.taxAmount.toFixed(2),
+        fin.tipAmount.toFixed(2),
+        fin.finalTotal.toFixed(2),
+        o.paymentMethod || "",
+        o.status || "PENDIENTE"
       ].map(clean).join("\t"));
     }
     return rows.join("\n");
@@ -2821,9 +3372,11 @@ function handleSendWhatsApp() {
     showToast(res.error);
     return;
   }
-  res.order.status = "PENDIENTE";
-  appState.orderCounter += 1;
-  appState.orders.unshift(res.order);
+  if (!res.isNewRound) {
+    res.order.status = "PENDIENTE";
+    appState.orderCounter += 1;
+    appState.orders.unshift(res.order);
+  }
   rememberClientOrder(res.order.orderNumber);
   safeSaveState(appState, false);
   if (typeof CloudSync !== "undefined") {
@@ -2834,7 +3387,13 @@ function handleSendWhatsApp() {
   const phone = String(appState.settings.whatsappNumber || "").replace(/\D/g, "");
   const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
 
-  document.getElementById("waSuccessTitle").textContent = I18N[currentLang].waReady(res.order.orderNumber, res.order.prepTime, res.order.verifyCode);
+  const readyTxt = res.isNewRound
+    ? (currentLang === "en"
+        ? `Round ${res.roundNumber} added to account ${res.order.orderNumber}!`
+        : `¡Ronda ${res.roundNumber} agregada a tu cuenta ${res.order.orderNumber}!`)
+    : I18N[currentLang].waReady(res.order.orderNumber, res.order.prepTime, res.order.verifyCode);
+
+  document.getElementById("waSuccessTitle").textContent = readyTxt;
   document.getElementById("waPreviewBox").textContent = msg;
   const directLink = document.getElementById("waDirectLink");
   directLink.href = waUrl;
@@ -2854,11 +3413,21 @@ function handleSendWhatsApp() {
   renderStickyBar();
   renderCartModal();
   renderClientLiveOrders();
-  if (document.getElementById("adminShell").classList.contains("active")) renderAdminOrders();
+  if (document.getElementById("adminShell").classList.contains("active")) {
+    renderAdminOrders();
+    renderAdminTables();
+  }
   document.getElementById("waSuccessBox").style.display = "block";
 }
 
 /* ==================== ADMIN PANEL ==================== */
+function closeAdminMobileDrawer() {
+  const sb = document.getElementById("adminSidebar");
+  const bd = document.getElementById("adminSidebarBackdrop");
+  if (sb) sb.classList.remove("open");
+  if (bd) bd.classList.remove("open");
+}
+
 function openAdminPanel() {
   document.getElementById("clientShell").classList.add("hidden");
   document.getElementById("adminShell").classList.add("active");
@@ -2866,6 +3435,7 @@ function openAdminPanel() {
 }
 
 function closeAdminPanel() {
+  closeAdminMobileDrawer();
   document.getElementById("adminShell").classList.remove("active");
   document.getElementById("clientShell").classList.remove("hidden");
   applyThemeTokens();
@@ -2873,22 +3443,43 @@ function closeAdminPanel() {
   renderCategories();
   renderMenu();
   renderStickyBar();
+  renderClientLiveOrders();
 }
 
 function switchAdminTab(tabName) {
   document.querySelectorAll(".admin-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
-  ["settings", "categories", "products", "tables", "orders"].forEach(t => {
-    document.getElementById(`admTab-${t}`).style.display = t === tabName ? "block" : "none";
+  ["tables", "orders", "menu", "staff", "settings"].forEach(t => {
+    const sec = document.getElementById(`admTab-${t}`);
+    if (sec) sec.style.display = t === tabName ? "block" : "none";
   });
+  closeAdminMobileDrawer();
   if (tabName === "tables") renderAdminTables();
   if (tabName === "orders") renderAdminOrders();
+  if (tabName === "staff") renderAdminStaff();
 }
 
 function renderAdminAll() {
   const s = appState.settings;
   document.getElementById("admHeaderBrand").textContent = s.brandName;
+  const mobBrand = document.getElementById("admMobileBrand");
+  if (mobBrand) mobBrand.textContent = s.brandName;
+  const sbLogo = document.getElementById("admSidebarLogo");
+  if (sbLogo) {
+    sbLogo.innerHTML = "";
+    if (s.logoDataUrl) {
+      const im = document.createElement("img");
+      im.src = s.logoDataUrl;
+      im.alt = s.brandName;
+      sbLogo.appendChild(im);
+    } else {
+      sbLogo.textContent = (s.brandName || "N").slice(0, 1).toUpperCase();
+    }
+  }
   document.getElementById("setBrandName").value = s.brandName;
   document.getElementById("setCurrency").value = s.currency;
+  document.getElementById("setTaxRate").value = s.taxRate ?? 15;
+  document.getElementById("setDefaultTipRate").value = s.defaultTipRate ?? 10;
+  document.getElementById("setCurrentManager").value = s.currentManager || "Encargado Principal";
   document.getElementById("setSubEs").value = s.subtitleEs;
   document.getElementById("setSubEn").value = s.subtitleEn;
   document.getElementById("setHeroTitleEs").value = s.heroTitleEs;
@@ -2908,6 +3499,7 @@ function renderAdminAll() {
   renderAdminProducts();
   renderAdminTables();
   renderAdminOrders();
+  renderAdminStaff();
 }
 
 function renderLogoPreview() {
@@ -3143,12 +3735,31 @@ function downloadTableQrPng(table) {
 function renderAdminTables() {
   const grid = document.getElementById("admQrGrid");
   grid.innerHTML = "";
+  const waiters = appState.waiters || [];
+  if (!appState.tableWaiterMap) appState.tableWaiterMap = {};
   for (const tbl of appState.tables) {
+    const activeAcc = (appState.orders || []).find(o =>
+      String(o.table) === String(tbl) && o.status !== "CERRADA" && o.status !== "RECHAZADO"
+    );
     const card = document.createElement("div");
     card.className = "qr-card";
+    if (activeAcc && activeAcc.status === "PIDIO_CUENTA") {
+      card.style.borderColor = "#DC2626";
+      card.style.background = "#FEF2F2";
+    }
+
     const h = document.createElement("strong");
     h.style.fontSize = "16px";
     h.textContent = `Mesa ${tbl}`;
+
+    const occBadge = document.createElement("span");
+    if (activeAcc) {
+      occBadge.className = `ord-status-pill ${activeAcc.status || "PENDIENTE"}`;
+      occBadge.textContent = `${activeAcc.orderNumber} · ${getOrderStatusLabel(activeAcc.status || "PENDIENTE", "es")}`;
+    } else {
+      occBadge.className = "status-pill ok";
+      occBadge.textContent = "🟢 Mesa Libre";
+    }
 
     const canvas = document.createElement("canvas");
     const url = buildTableUrl(tbl);
@@ -3159,6 +3770,36 @@ function renderAdminTables() {
     linkTxt.style.color = "var(--adm-muted)";
     linkTxt.style.wordBreak = "break-all";
     linkTxt.textContent = url;
+
+    const waiterWrap = document.createElement("div");
+    waiterWrap.style.width = "100%";
+    const wSel = document.createElement("select");
+    wSel.className = "light-input";
+    wSel.style.fontSize = "12px";
+    wSel.style.padding = "6px 8px";
+    const optEmpty = document.createElement("option");
+    optEmpty.value = "";
+    optEmpty.textContent = "Mesero asignado: Sin asignar";
+    wSel.appendChild(optEmpty);
+    for (const w of waiters) {
+      const opt = document.createElement("option");
+      opt.value = w.id;
+      opt.textContent = `Mesero: ${w.name}`;
+      if (appState.tableWaiterMap[tbl] === w.id) opt.selected = true;
+      wSel.appendChild(opt);
+    }
+    wSel.addEventListener("change", () => {
+      appState.tableWaiterMap[tbl] = wSel.value;
+      if (activeAcc) {
+        const w = waiters.find(x => x.id === wSel.value);
+        activeAcc.waiterId = w ? w.id : "";
+        activeAcc.waiterName = w ? w.name : "Sin asignar";
+        if (typeof CloudSync !== "undefined") CloudSync.pushOrder(activeAcc);
+      }
+      safeSaveState(appState);
+      showToast(`Mesero actualizado para Mesa ${tbl}`);
+    });
+    waiterWrap.appendChild(wSel);
 
     const actions = document.createElement("div");
     actions.style.display = "flex"; actions.style.gap = "6px"; actions.style.flexWrap = "wrap"; actions.style.justifyContent = "center";
@@ -3178,7 +3819,7 @@ function renderAdminTables() {
     });
 
     actions.append(dlBtn, rmBtn);
-    card.append(h, canvas, linkTxt, actions);
+    card.append(h, occBadge, canvas, linkTxt, waiterWrap, actions);
     grid.appendChild(card);
   }
 }
@@ -3188,12 +3829,71 @@ const ORDER_STATUS_META = {
   EN_COCINA: { es: "👨‍🍳 En cocina", en: "👨‍🍳 In kitchen" },
   LISTO: { es: "🔔 Listo para servir", en: "🔔 Ready to serve" },
   SERVIDO: { es: "✅ Servido", en: "✅ Served" },
+  PIDIO_CUENTA: { es: "🧾 Pidió la cuenta", en: "🧾 Bill requested" },
+  CERRADA: { es: "💵 Cuenta Cerrada", en: "💵 Closed" },
   RECHAZADO: { es: "❌ Rechazado", en: "❌ Rejected" }
 };
 
 function getOrderStatusLabel(st, lang) {
   const m = ORDER_STATUS_META[st] || ORDER_STATUS_META.PENDIENTE;
   return lang === "en" ? m.en : m.es;
+}
+
+/* ==================== SOUND & LIVE NOTIFICATIONS ==================== */
+function playNotificationChime(isUrgent = false) {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const notes = isUrgent ? [880, 1108, 880, 1108] : [587.33, 880];
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = isUrgent ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.14);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + idx * 0.14 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.25);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + idx * 0.14);
+      osc.stop(ctx.currentTime + idx * 0.14 + 0.26);
+    });
+  } catch (e) {}
+}
+
+function showClientStatusPopup(order, newStatus) {
+  const pop = document.getElementById("clientStatusPopup");
+  const titleEl = document.getElementById("clientPopupTitle");
+  const bodyEl = document.getElementById("clientPopupBody");
+  if (!pop || !titleEl || !bodyEl) return;
+  const label = getOrderStatusLabel(newStatus, currentLang);
+  titleEl.textContent = currentLang === "en"
+    ? `Account ${order.orderNumber} · Table ${order.table}`
+    : `Cuenta ${order.orderNumber} · Mesa ${order.table}`;
+  bodyEl.textContent = currentLang === "en"
+    ? `Live update: ${label}`
+    : `Estado en vivo: ${label}`;
+  pop.classList.add("show");
+  playNotificationChime(newStatus === "LISTO");
+  if (navigator.vibrate) {
+    try { navigator.vibrate(newStatus === "LISTO" ? [200, 100, 200] : [140]); } catch (e) {}
+  }
+  clearTimeout(showClientStatusPopup._t);
+  showClientStatusPopup._t = setTimeout(() => pop.classList.remove("show"), 6500);
+}
+
+function triggerAdminBillAlert(order) {
+  playNotificationChime(true);
+  if (navigator.vibrate) {
+    try { navigator.vibrate([250, 100, 250, 100, 250]); } catch (e) {}
+  }
+  const modal = document.getElementById("billAlertModal");
+  const body = document.getElementById("billAlertBody");
+  if (modal && body && document.getElementById("adminShell").classList.contains("active")) {
+    body.innerHTML = `La <strong>Mesa ${order.table}</strong> (${order.orderNumber}) solicita su cuenta.<br>Subtotal acumulado: <strong style="color:var(--gold);">${fmtPrice(order.subtotal)}</strong>.`;
+    modal.classList.add("open");
+  }
 }
 
 const MY_ORDERS_KEY = "nigusina_my_orders_v1";
@@ -3211,13 +3911,27 @@ function rememberClientOrder(orderNum) {
   }
 }
 
+function requestBillForAccount(orderNumber) {
+  const ord = (appState.orders || []).find(o => o.orderNumber === orderNumber);
+  if (!ord) return;
+  ord.status = "PIDIO_CUENTA";
+  safeSaveState(appState, false);
+  renderClientLiveOrders();
+  if (typeof CloudSync !== "undefined") {
+    CloudSync.pushOrder(ord);
+  }
+  playNotificationChime(false);
+  showToast(currentLang === "en" ? "Bill requested! Your waiter is on the way." : "¡Cuenta solicitada! Tu mesero va en camino.");
+}
+
 function renderClientLiveOrders() {
   const sec = document.getElementById("clientLiveOrdersSection");
   if (!sec) return;
   const myIds = new Set(getClientOrderIds());
   const relevant = (appState.orders || []).filter(o =>
-    myIds.has(o.orderNumber) || (selectedTable && String(o.table) === String(selectedTable) && o.status !== "SERVIDO" && o.status !== "RECHAZADO")
-  ).slice(0, 6);
+    (myIds.has(o.orderNumber) || (selectedTable && String(o.table) === String(selectedTable))) &&
+    o.status !== "RECHAZADO"
+  ).slice(0, 4);
   if (relevant.length === 0) {
     sec.style.display = "none";
     sec.innerHTML = "";
@@ -3229,10 +3943,10 @@ function renderClientLiveOrders() {
   head.className = "live-tracker-head";
   const title = document.createElement("p");
   title.className = "live-tracker-title";
-  title.textContent = currentLang === "en" ? "Live Order Status" : "Estado de tu pedido en vivo";
+  title.textContent = currentLang === "en" ? "Your Table Account (Live)" : "Tu Cuenta Abierta en Vivo";
   const sub = document.createElement("span");
   sub.style.cssText = "font-size:12px;color:var(--text-muted);";
-  sub.textContent = currentLang === "en" ? "Updates automatically" : "Se actualiza automáticamente";
+  sub.textContent = currentLang === "en" ? "Updates automatically" : "Se actualiza en tiempo real";
   head.append(title, sub);
   sec.appendChild(head);
 
@@ -3240,13 +3954,58 @@ function renderClientLiveOrders() {
     const st = o.status || "PENDIENTE";
     const row = document.createElement("div");
     row.className = "live-order-row";
-    const left = document.createElement("div");
-    const itemsTxt = (o.items || []).map(i => `${i.qty}x ${currentLang === "en" ? (i.nameEn || i.nameEs) : i.nameEs}`).join(", ");
-    left.innerHTML = `<strong>${o.orderNumber}</strong> · Mesa ${o.table} <span style="color:var(--text-muted);">(${fmtPrice(o.subtotal)})</span><div style="color:var(--text-secondary);font-size:12.5px;margin-top:2px;">${itemsTxt}</div>`;
+    row.style.flexDirection = "column";
+    row.style.alignItems = "stretch";
+
+    const topLine = document.createElement("div");
+    topLine.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;";
+    const accLeft = document.createElement("div");
+    accLeft.innerHTML = `<strong style="color:var(--gold);">${o.orderNumber}</strong> · Mesa ${o.table} <span style="color:var(--text-primary);font-weight:700;">· Subtotal: ${fmtPrice(o.subtotal)}</span>`;
     const pill = document.createElement("span");
     pill.className = `ord-status-pill ${st}`;
     pill.textContent = getOrderStatusLabel(st, currentLang) + (st === "EN_COCINA" && o.prepTime ? ` · ${o.prepTime}` : "");
-    row.append(left, pill);
+    topLine.append(accLeft, pill);
+    row.appendChild(topLine);
+
+    const rounds = Array.isArray(o.rounds) && o.rounds.length ? o.rounds : [{ roundNumber: 1, items: o.items || [], subtotal: o.subtotal }];
+    const roundsWrap = document.createElement("div");
+    roundsWrap.style.cssText = "margin-top:6px;display:flex;flex-direction:column;gap:4px;";
+    for (const r of rounds) {
+      const rLine = document.createElement("div");
+      rLine.style.cssText = "font-size:12.5px;color:var(--text-secondary);";
+      const itemsTxt = (r.items || []).map(i => `${i.qty}x ${currentLang === "en" ? (i.nameEn || i.nameEs) : i.nameEs}`).join(", ");
+      rLine.innerHTML = `<span class="round-chip">Ronda ${r.roundNumber}</span> ${itemsTxt}`;
+      roundsWrap.appendChild(rLine);
+    }
+    row.appendChild(roundsWrap);
+
+    if (st !== "CERRADA" && st !== "RECHAZADO") {
+      const actBar = document.createElement("div");
+      actBar.className = "client-live-actions";
+
+      const addMoreBtn = document.createElement("button");
+      addMoreBtn.type = "button";
+      addMoreBtn.className = "btn-add-round";
+      addMoreBtn.textContent = currentLang === "en" ? "+ Add more to my account" : "+ Agregar más a mi cuenta";
+      addMoreBtn.addEventListener("click", () => {
+        selectedTable = String(o.table);
+        renderClientHeaderAndHero();
+        renderStickyBar();
+        const mc = document.getElementById("menuContainer");
+        if (mc) mc.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      actBar.appendChild(addMoreBtn);
+
+      if (st !== "PIDIO_CUENTA") {
+        const billBtn = document.createElement("button");
+        billBtn.type = "button";
+        billBtn.className = "btn-bill-request";
+        billBtn.textContent = currentLang === "en" ? "🧾 Request Bill" : "🧾 Pedir Cuenta";
+        billBtn.addEventListener("click", () => requestBillForAccount(o.orderNumber));
+        actBar.appendChild(billBtn);
+      }
+      row.appendChild(actBar);
+    }
     sec.appendChild(row);
   }
 }
@@ -3257,25 +4016,151 @@ function updateOrderStatusLocalAndCloud(orderNumber, newStatus) {
   ord.status = newStatus;
   safeSaveState(appState, false);
   renderAdminOrders();
+  renderAdminTables();
   renderClientLiveOrders();
   if (typeof CloudSync !== "undefined") {
-    CloudSync.updateOrderStatus(orderNumber, newStatus);
+    CloudSync.pushOrder(ord);
   }
-  showToast(`Pedido ${orderNumber} → ${getOrderStatusLabel(newStatus, "es")}`);
+  showToast(`Cuenta ${orderNumber} → ${getOrderStatusLabel(newStatus, "es")}`);
+}
+
+let activeClosingOrderNum = null;
+function openCloseAccountModal(orderNumber) {
+  const ord = (appState.orders || []).find(o => o.orderNumber === orderNumber);
+  if (!ord) return;
+  activeClosingOrderNum = orderNumber;
+  const fin = OrderEngine.calcFinancials(ord, appState.settings.taxRate ?? 15);
+  const defaultTipPct = Number(appState.settings.defaultTipRate ?? 10);
+  const suggestedTip = OrderEngine.round2(fin.subtotal * (defaultTipPct / 100));
+
+  document.getElementById("closeAccSub").textContent = `${ord.orderNumber} · Mesa ${ord.table} · Turno: ${ord.managerName || appState.settings.currentManager || "Encargado"}`;
+  document.getElementById("closeAccSummaryBox").innerHTML = `
+    <div>Subtotal: <strong>${fmtPrice(fin.subtotal)}</strong></div>
+    <div>Tax (${fin.taxRate}%): <strong>${fmtPrice(fin.taxAmount)}</strong></div>
+  `;
+  const tipInput = document.getElementById("closeAccTipAmount");
+  tipInput.value = (ord.tipAmount > 0 ? ord.tipAmount : suggestedTip).toFixed(2);
+
+  const wSel = document.getElementById("closeAccWaiter");
+  wSel.innerHTML = `<option value="">Sin asignar</option>`;
+  for (const w of (appState.waiters || [])) {
+    const opt = document.createElement("option");
+    opt.value = w.id;
+    opt.textContent = `${w.name} (${w.pin || w.id})`;
+    if (ord.waiterId === w.id) opt.selected = true;
+    wSel.appendChild(opt);
+  }
+
+  const updateFinal = () => {
+    const tipVal = Math.max(0, Number(tipInput.value || 0));
+    const total = OrderEngine.round2(fin.subtotal + fin.taxAmount + tipVal);
+    document.getElementById("closeAccFinalTotal").textContent = fmtPrice(total);
+  };
+  tipInput.oninput = updateFinal;
+  document.querySelectorAll(".tip-preset-btn").forEach(btn => {
+    btn.onclick = () => {
+      const pct = Number(btn.dataset.pct || 0);
+      tipInput.value = OrderEngine.round2(fin.subtotal * (pct / 100)).toFixed(2);
+      updateFinal();
+    };
+  });
+  updateFinal();
+  document.getElementById("closeAccountModal").classList.add("open");
+}
+
+function renderAdminStaff() {
+  const grid = document.getElementById("admStaffGrid");
+  if (!grid) return;
+  grid.innerHTML = "";
+  const waiters = appState.waiters || [];
+  if (waiters.length === 0) {
+    grid.innerHTML = `<p class="helper-muted">No hay meseros registrados aún.</p>`;
+    return;
+  }
+  for (const w of waiters) {
+    const card = document.createElement("div");
+    card.className = "staff-card";
+
+    const av = document.createElement("div");
+    av.className = "staff-avatar";
+    if (w.photo) {
+      const img = document.createElement("img");
+      img.src = w.photo;
+      img.alt = w.name;
+      av.appendChild(img);
+    } else {
+      av.textContent = (w.name || "M").slice(0, 1).toUpperCase();
+    }
+
+    const info = document.createElement("div");
+    info.style.flex = "1";
+    info.innerHTML = `<strong style="display:block;font-size:14px;">${w.name}</strong><span style="font-size:12px;color:var(--adm-muted);">PIN / ID: ${w.pin || "—"}</span>`;
+
+    const rm = document.createElement("button");
+    rm.type = "button";
+    rm.className = "btn-adm-danger";
+    rm.textContent = "Eliminar";
+    rm.addEventListener("click", () => {
+      appState.waiters = (appState.waiters || []).filter(x => x.id !== w.id);
+      safeSaveState(appState);
+      renderAdminStaff();
+      renderAdminTables();
+      renderAdminOrders();
+      showToast(`Mesero ${w.name} eliminado`);
+    });
+
+    card.append(av, info, rm);
+    grid.appendChild(card);
+  }
 }
 
 function renderAdminOrders() {
   const tb = document.getElementById("admOrdersTbody");
+  if (!tb) return;
   tb.innerHTML = "";
   const orders = appState.orders || [];
-  const pendingCount = orders.filter(o => (o.status || "PENDIENTE") === "PENDIENTE").length;
-  const tabBtn = document.getElementById("admOrdersTabBtn");
-  if (tabBtn) {
-    tabBtn.textContent = pendingCount > 0 ? `Pedidos en Vivo (${pendingCount})` : "Pedidos en Vivo";
+  const defaultTax = Number(appState.settings.taxRate ?? 15);
+  const waiters = appState.waiters || [];
+
+  const pendingCount = orders.filter(o => o.status === "PENDIENTE" || o.status === "PIDIO_CUENTA").length;
+  const navCount = document.getElementById("admOrdersNavCount");
+  const mobCount = document.getElementById("admMobileOrdersBadge");
+  [navCount, mobCount].forEach(el => {
+    if (!el) return;
+    if (pendingCount > 0) {
+      el.textContent = String(pendingCount);
+      el.style.display = "inline-block";
+    } else {
+      el.style.display = "none";
+    }
+  });
+
+  const billRequests = orders.filter(o => o.status === "PIDIO_CUENTA");
+  const alertWrap = document.getElementById("urgentBillAlertsWrap");
+  if (alertWrap) {
+    alertWrap.innerHTML = "";
+    for (const br of billRequests) {
+      const fin = OrderEngine.calcFinancials(br, defaultTax);
+      const ban = document.createElement("div");
+      ban.className = "urgent-bill-banner";
+      ban.innerHTML = `<div><strong>🚨 ¡MESA ${br.table} PIDE LA CUENTA!</strong> (${br.orderNumber}) · Total con Tax (${fin.taxRate}%): <strong>${fmtPrice(fin.subtotal + fin.taxAmount)}</strong></div>`;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-adm-primary";
+      btn.style.background = "#FFFFFF";
+      btn.style.color = "#991B1B";
+      btn.textContent = "💵 Cobrar y Cerrar Mesa";
+      btn.addEventListener("click", () => openCloseAccountModal(br.orderNumber));
+      ban.appendChild(btn);
+      alertWrap.appendChild(ban);
+    }
   }
-  const totalRev = OrderEngine.round2(orders.filter(o => o.status !== "RECHAZADO").reduce((s, o) => s + Number(o.subtotal || 0), 0));
+
+  const totalRev = OrderEngine.round2(
+    orders.filter(o => o.status !== "RECHAZADO").reduce((s, o) => s + OrderEngine.calcFinancials(o, defaultTax).finalTotal, 0)
+  );
   const badge = document.getElementById("ordersSummaryBadge");
-  if (badge) badge.textContent = `${orders.length} pedidos · ${fmtPrice(totalRev)}`;
+  if (badge) badge.textContent = `${orders.length} cuentas · ${fmtPrice(totalRev)}`;
   const driveLink = document.getElementById("openDriveCrmLink");
   if (driveLink) {
     if (appState.settings.driveCrmUrl && appState.settings.driveCrmUrl.trim()) {
@@ -3290,21 +4175,68 @@ function renderAdminOrders() {
     const td = document.createElement("td");
     td.colSpan = 6;
     td.style.color = "var(--adm-muted)";
-    td.textContent = "Aún no hay pedidos registrados. Cuando un cliente envíe un pedido desde su celular, aparecerá aquí automáticamente.";
+    td.textContent = "Aún no hay cuentas registradas. Cuando un cliente envíe un pedido desde su celular, aparecerá aquí automáticamente.";
     tr.appendChild(td);
     tb.appendChild(tr);
     return;
   }
+
   for (const o of orders) {
     const st = o.status || "PENDIENTE";
+    const fin = OrderEngine.calcFinancials(o, defaultTax);
+    const rounds = Array.isArray(o.rounds) && o.rounds.length ? o.rounds : [{ roundNumber: 1, items: o.items || [] }];
     const tr = document.createElement("tr");
+    if (st === "PIDIO_CUENTA") tr.style.background = "#FEF2F2";
+
     const td1 = document.createElement("td");
-    const b = document.createElement("strong"); b.textContent = o.orderNumber; td1.appendChild(b);
-    const td2 = document.createElement("td"); td2.textContent = new Date(o.createdAt).toLocaleString();
-    const td3 = document.createElement("td"); td3.textContent = `Mesa ${o.table}`;
+    td1.innerHTML = `<strong>${o.orderNumber}</strong><div style="font-size:11px;color:var(--adm-muted);">${new Date(o.createdAt).toLocaleString()}</div>`;
+
+    const td2 = document.createElement("td");
+    td2.innerHTML = `<strong>Mesa ${o.table}</strong><div><span class="round-chip">${rounds.length} ${rounds.length === 1 ? "Ronda" : "Rondas"}</span></div>`;
+
+    const tdStaff = document.createElement("td");
+    const wSel = document.createElement("select");
+    wSel.className = "light-input";
+    wSel.style.cssText = "font-size:12px;padding:4px 6px;margin-bottom:4px;min-width:130px;";
+    wSel.innerHTML = `<option value="">Mesero: Sin asignar</option>`;
+    for (const w of waiters) {
+      const opt = document.createElement("option");
+      opt.value = w.id;
+      opt.textContent = w.name;
+      if (o.waiterId === w.id) opt.selected = true;
+      wSel.appendChild(opt);
+    }
+    wSel.disabled = st === "CERRADA";
+    wSel.addEventListener("change", () => {
+      const w = waiters.find(x => x.id === wSel.value);
+      o.waiterId = w ? w.id : "";
+      o.waiterName = w ? w.name : "Sin asignar";
+      if (!o.managerName) o.managerName = appState.settings.currentManager || "Encargado Principal";
+      safeSaveState(appState, false);
+      if (typeof CloudSync !== "undefined") CloudSync.pushOrder(o);
+      showToast(`Mesero asignado a ${o.orderNumber}`);
+    });
+    const mgrDiv = document.createElement("div");
+    mgrDiv.style.cssText = "font-size:11px;color:var(--adm-muted);";
+    mgrDiv.textContent = `Turno: ${o.managerName || appState.settings.currentManager || "Encargado"}`;
+    tdStaff.append(wSel, mgrDiv);
+
     const td4 = document.createElement("td");
-    td4.textContent = (o.items || []).map(i => `${i.qty}x ${i.nameEs}`).join(", ") + (o.kitchenNotes ? ` | Nota: ${o.kitchenNotes}` : "");
-    const td5 = document.createElement("td"); td5.textContent = fmtPrice(o.subtotal);
+    td4.innerHTML = rounds.map(r =>
+      `<div style="margin-bottom:3px;"><span class="round-chip">R${r.roundNumber}</span> ${(r.items || []).map(i => `${i.qty}x ${i.nameEs}`).join(", ")}</div>`
+    ).join("") + (o.kitchenNotes ? `<div style="font-size:11.5px;color:var(--adm-muted);">Nota: ${o.kitchenNotes}</div>` : "");
+
+    const td5 = document.createElement("td");
+    td5.innerHTML = `
+      <div class="fin-box">
+        <div>Subtotal: <strong>${fmtPrice(fin.subtotal)}</strong></div>
+        <div>Tax (${fin.taxRate}%): <strong>${fmtPrice(fin.taxAmount)}</strong></div>
+        <div>Propina: <strong>${fmtPrice(fin.tipAmount)}</strong></div>
+        <div class="fin-total">Total: ${fmtPrice(fin.finalTotal)}</div>
+        ${o.paymentMethod ? `<div style="font-size:11px;color:#059669;font-weight:700;">Pagó: ${o.paymentMethod}</div>` : ""}
+      </div>
+    `;
+
     const td6 = document.createElement("td");
     const pill = document.createElement("span");
     pill.className = `ord-status-pill ${st}`;
@@ -3328,8 +4260,16 @@ function renderAdminOrders() {
       bSrv.addEventListener("click", () => updateOrderStatusLocalAndCloud(o.orderNumber, "SERVIDO"));
       grp.appendChild(bSrv);
     }
+    if (st !== "CERRADA" && st !== "RECHAZADO") {
+      const bClose = document.createElement("button");
+      bClose.type = "button";
+      bClose.className = "btn-ord-mini success";
+      bClose.textContent = "💵 Cerrar Cuenta";
+      bClose.addEventListener("click", () => openCloseAccountModal(o.orderNumber));
+      grp.appendChild(bClose);
+    }
     if (grp.children.length > 0) td6.appendChild(grp);
-    tr.append(td1, td2, td3, td4, td5, td6);
+    tr.append(td1, td2, tdStaff, td4, td5, td6);
     tb.appendChild(tr);
   }
 }
@@ -3407,6 +4347,124 @@ function bindEvents() {
   document.getElementById("exitAdminBtn").addEventListener("click", closeAdminPanel);
   document.getElementById("logoutAdminBtn").addEventListener("click", () => { adminAuthenticated = false; closeAdminPanel(); });
   document.querySelectorAll(".admin-tab").forEach(b => b.addEventListener("click", () => switchAdminTab(b.dataset.tab)));
+  const admHam = document.getElementById("admHamburgerBtn");
+  const admBd = document.getElementById("adminSidebarBackdrop");
+  if (admHam) admHam.addEventListener("click", () => {
+    document.getElementById("adminSidebar").classList.add("open");
+    if (admBd) admBd.classList.add("open");
+  });
+  if (admBd) admBd.addEventListener("click", closeAdminMobileDrawer);
+
+  // Menu sub-tabs (Products vs Categories)
+  const subProdBtn = document.getElementById("subTabProductsBtn");
+  const subCatBtn = document.getElementById("subTabCategoriesBtn");
+  if (subProdBtn && subCatBtn) {
+    subProdBtn.addEventListener("click", () => {
+      subProdBtn.classList.add("active");
+      subCatBtn.classList.remove("active");
+      document.getElementById("admSub-products").style.display = "block";
+      document.getElementById("admSub-categories").style.display = "none";
+    });
+    subCatBtn.addEventListener("click", () => {
+      subCatBtn.classList.add("active");
+      subProdBtn.classList.remove("active");
+      document.getElementById("admSub-categories").style.display = "block";
+      document.getElementById("admSub-products").style.display = "none";
+    });
+  }
+
+  // Staff & Shift Manager
+  let pendingWaiterPhoto = "";
+  const wPhotoIn = document.getElementById("waiterPhotoInput");
+  if (wPhotoIn) {
+    wPhotoIn.addEventListener("change", e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      compressUploadedImage(f, 200, dataUrl => {
+        pendingWaiterPhoto = dataUrl;
+        showToast("Foto del mesero lista");
+      });
+    });
+  }
+  const saveMgrBtn = document.getElementById("saveShiftManagerBtn");
+  if (saveMgrBtn) {
+    saveMgrBtn.addEventListener("click", () => {
+      appState.settings.currentManager = document.getElementById("setCurrentManager").value.trim() || "Encargado Principal";
+      safeSaveState(appState);
+      renderAdminOrders();
+      showToast(`Encargado de turno: ${appState.settings.currentManager}`);
+    });
+  }
+  const addWaiterBtn = document.getElementById("addWaiterBtn");
+  if (addWaiterBtn) {
+    addWaiterBtn.addEventListener("click", () => {
+      const name = document.getElementById("waiterNameInput").value.trim();
+      const pin = document.getElementById("waiterPinInput").value.trim();
+      if (!name) { showToast("Ingresa el nombre del mesero"); return; }
+      if (!Array.isArray(appState.waiters)) appState.waiters = [];
+      appState.waiters.push({
+        id: "w-" + Date.now(),
+        name,
+        pin: pin || String(100 + appState.waiters.length + 1),
+        photo: pendingWaiterPhoto || ""
+      });
+      document.getElementById("waiterNameInput").value = "";
+      document.getElementById("waiterPinInput").value = "";
+      if (wPhotoIn) wPhotoIn.value = "";
+      pendingWaiterPhoto = "";
+      safeSaveState(appState);
+      renderAdminStaff();
+      renderAdminTables();
+      renderAdminOrders();
+      showToast(`Mesero ${name} registrado`);
+    });
+  }
+
+  // Close Account Modal & Bill Alert Modal & Client Popup
+  const closeClientPop = document.getElementById("closeClientPopupBtn");
+  if (closeClientPop) closeClientPop.addEventListener("click", () => document.getElementById("clientStatusPopup").classList.remove("show"));
+
+  const closeAccCancel = document.getElementById("closeAccCancelBtn");
+  if (closeAccCancel) closeAccCancel.addEventListener("click", () => document.getElementById("closeAccountModal").classList.remove("open"));
+
+  const confirmCloseAcc = document.getElementById("confirmCloseAccountBtn");
+  if (confirmCloseAcc) {
+    confirmCloseAcc.addEventListener("click", () => {
+      if (!activeClosingOrderNum) return;
+      const ord = (appState.orders || []).find(o => o.orderNumber === activeClosingOrderNum);
+      if (!ord) return;
+      const tipAmt = Math.max(0, Number(document.getElementById("closeAccTipAmount").value || 0));
+      const payMethod = document.getElementById("closeAccPayMethod").value || "Efectivo";
+      const waiterId = document.getElementById("closeAccWaiter").value || "";
+      const waiterObj = (appState.waiters || []).find(w => w.id === waiterId);
+
+      ord.tipAmount = OrderEngine.round2(tipAmt);
+      ord.paymentMethod = payMethod;
+      ord.waiterId = waiterObj ? waiterObj.id : ord.waiterId || "";
+      ord.waiterName = waiterObj ? waiterObj.name : (ord.waiterName || "Sin asignar");
+      ord.managerName = ord.managerName || appState.settings.currentManager || "Encargado Principal";
+      ord.status = "CERRADA";
+      ord.closedAt = new Date().toISOString();
+
+      safeSaveState(appState, false);
+      if (typeof CloudSync !== "undefined") CloudSync.pushOrder(ord);
+      document.getElementById("closeAccountModal").classList.remove("open");
+      renderAdminOrders();
+      renderAdminTables();
+      renderClientLiveOrders();
+      showToast(`Cuenta ${ord.orderNumber} cerrada · Mesa ${ord.table} liberada`);
+    });
+  }
+
+  const closeBillAlert = document.getElementById("closeBillAlertBtn");
+  if (closeBillAlert) closeBillAlert.addEventListener("click", () => document.getElementById("billAlertModal").classList.remove("open"));
+  const goOrdersAlert = document.getElementById("goToOrdersFromAlertBtn");
+  if (goOrdersAlert) {
+    goOrdersAlert.addEventListener("click", () => {
+      document.getElementById("billAlertModal").classList.remove("open");
+      switchAdminTab("orders");
+    });
+  }
 
   // Settings
   document.getElementById("setGoldColor").addEventListener("input", e => { document.getElementById("setGoldHex").value = e.target.value; });
@@ -3423,6 +4481,8 @@ function bindEvents() {
   document.getElementById("saveSettingsBtn").addEventListener("click", () => {
     appState.settings.brandName = document.getElementById("setBrandName").value.trim() || "NIGUSINA";
     appState.settings.currency = document.getElementById("setCurrency").value.trim() || "$";
+    appState.settings.taxRate = Math.max(0, Number(document.getElementById("setTaxRate").value || 15));
+    appState.settings.defaultTipRate = Math.max(0, Number(document.getElementById("setDefaultTipRate").value || 10));
     appState.settings.subtitleEs = document.getElementById("setSubEs").value.trim();
     appState.settings.subtitleEn = document.getElementById("setSubEn").value.trim();
     appState.settings.heroTitleEs = document.getElementById("setHeroTitleEs").value.trim();
@@ -3437,6 +4497,9 @@ function bindEvents() {
     safeSaveState(appState);
     applyThemeTokens();
     document.getElementById("admHeaderBrand").textContent = appState.settings.brandName;
+    const mb = document.getElementById("admMobileBrand");
+    if (mb) mb.textContent = appState.settings.brandName;
+    renderAdminOrders();
     showToast("Configuración guardada");
   });
   document.getElementById("setBannerFile").addEventListener("change", e => {
@@ -3580,13 +4643,13 @@ function bindEvents() {
 
   // Orders Export / Import / Copy / Clear
   document.getElementById("downloadOrdersCsvBtn").addEventListener("click", () => {
-    if (!appState.orders.length) { showToast("No hay pedidos para exportar"); return; }
-    const csv = OrderEngine.exportOrdersToCsv(appState.orders, appState.settings.currency || "$");
+    if (!appState.orders.length) { showToast("No hay cuentas para exportar"); return; }
+    const csv = OrderEngine.exportOrdersToCsv(appState.orders, appState.settings.currency || "$", appState.settings.taxRate ?? 15);
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
     const stamp = new Date().toISOString().slice(0, 10);
     a.href = URL.createObjectURL(blob);
-    a.download = `${appState.settings.brandName.replace(/\s+/g, "_")}_Pedidos_${stamp}.csv`;
+    a.download = `${appState.settings.brandName.replace(/\s+/g, "_")}_Cuentas_${stamp}.csv`;
     a.click();
     showToast("CSV descargado (listo para Excel, Sheets o Drive)");
   });
@@ -3607,8 +4670,8 @@ function bindEvents() {
     showToast("Respaldo JSON de pedidos descargado");
   });
   document.getElementById("copyOrdersSheetsBtn").addEventListener("click", () => {
-    if (!appState.orders.length) { showToast("No hay pedidos para copiar"); return; }
-    const tsv = OrderEngine.exportOrdersToTsv(appState.orders, appState.settings.currency || "$");
+    if (!appState.orders.length) { showToast("No hay cuentas para copiar"); return; }
+    const tsv = OrderEngine.exportOrdersToTsv(appState.orders, appState.settings.currency || "$", appState.settings.taxRate ?? 15);
     if (navigator.clipboard) {
       navigator.clipboard.writeText(tsv).then(() => showToast("Tabla copiada: pégala directo en Google Sheets o CRM"));
     }
@@ -3657,6 +4720,9 @@ const CloudSync = (function () {
   let online = false;
   let pollTimer = null;
 
+  let lastKnownStatuses = new Map();
+  let initialPullDone = false;
+
   function setBadge(isOnline, msg) {
     online = isOnline;
     const el = document.getElementById("cloudStatusBadge");
@@ -3666,16 +4732,35 @@ const CloudSync = (function () {
   }
 
   function mapRowToOrder(row) {
+    const rawItems = row.items;
+    const isV2 = rawItems && !Array.isArray(rawItems) && typeof rawItems === "object" && rawItems._v === 2;
+    const flatItems = isV2 ? (Array.isArray(rawItems.flatItems) ? rawItems.flatItems : []) : (Array.isArray(rawItems) ? rawItems : []);
+    const rounds = isV2 && Array.isArray(rawItems.rounds) ? rawItems.rounds : [{
+      roundNumber: 1,
+      createdAt: row.created_at || new Date().toISOString(),
+      status: row.status || "PENDIENTE",
+      kitchenNotes: row.note || "",
+      items: flatItems,
+      subtotal: Number(row.subtotal || 0)
+    }];
     return {
       orderNumber: row.id,
       table: row.table_name,
-      items: Array.isArray(row.items) ? row.items : [],
+      items: flatItems,
+      rounds,
       kitchenNotes: row.note || "",
       subtotal: Number(row.subtotal || 0),
       status: row.status || "PENDIENTE",
       prepTime: row.prep_time || "15–20 min",
       verifyCode: row.verify_code || "",
-      createdAt: row.created_at || new Date().toISOString()
+      createdAt: row.created_at || new Date().toISOString(),
+      waiterId: isV2 ? (rawItems.waiterId || "") : "",
+      waiterName: isV2 ? (rawItems.waiterName || "Sin asignar") : "Sin asignar",
+      managerName: isV2 ? (rawItems.managerName || "") : "",
+      taxRate: isV2 && rawItems.taxRate !== undefined ? Number(rawItems.taxRate) : Number(appState.settings?.taxRate ?? 15),
+      tipAmount: isV2 ? Number(rawItems.tipAmount || 0) : 0,
+      paymentMethod: isV2 ? (rawItems.paymentMethod || "") : "",
+      closedAt: isV2 ? (rawItems.closedAt || null) : null
     };
   }
 
@@ -3736,13 +4821,36 @@ const CloudSync = (function () {
         if (Array.isArray(p.categories) && p.categories.length) appState.categories = p.categories;
         if (Array.isArray(p.products) && p.products.length) appState.products = p.products;
         if (Array.isArray(p.tables) && p.tables.length) appState.tables = p.tables;
+        if (Array.isArray(p.waiters)) appState.waiters = p.waiters;
+        if (p.tableWaiterMap && typeof p.tableWaiterMap === "object") appState.tableWaiterMap = p.tableWaiterMap;
+        if (p.tableAccountSeq && typeof p.tableAccountSeq === "object") appState.tableAccountSeq = p.tableAccountSeq;
         if (typeof p.orderCounter === "number") appState.orderCounter = Math.max(appState.orderCounter, p.orderCounter);
       } else {
         await pushConfig(appState);
       }
 
       if (Array.isArray(ordRes.data)) {
-        appState.orders = ordRes.data.map(mapRowToOrder);
+        const mapped = ordRes.data.map(mapRowToOrder);
+        if (initialPullDone) {
+          const myIds = new Set(getClientOrderIds());
+          const isAdminOpen = document.getElementById("adminShell").classList.contains("active");
+          for (const o of mapped) {
+            const prevStatus = lastKnownStatuses.get(o.orderNumber);
+            if (prevStatus && prevStatus !== o.status) {
+              if (isAdminOpen && o.status === "PIDIO_CUENTA") {
+                triggerAdminBillAlert(o);
+              }
+              if (!isAdminOpen && (myIds.has(o.orderNumber) || (selectedTable && String(o.table) === String(selectedTable)))) {
+                showClientStatusPopup(o, o.status);
+              }
+            } else if (!prevStatus && isAdminOpen && o.status === "PIDIO_CUENTA") {
+              triggerAdminBillAlert(o);
+            }
+          }
+        }
+        lastKnownStatuses = new Map(mapped.map(o => [o.orderNumber, o.status]));
+        initialPullDone = true;
+        appState.orders = mapped;
       }
 
       safeSaveState(appState, false);
@@ -3754,6 +4862,8 @@ const CloudSync = (function () {
       renderClientLiveOrders();
       if (document.getElementById("adminShell").classList.contains("active")) {
         renderAdminOrders();
+        renderAdminTables();
+        renderAdminStaff();
       }
       return true;
     } catch (e) {
@@ -3769,6 +4879,9 @@ const CloudSync = (function () {
         categories: st.categories,
         products: st.products,
         tables: st.tables,
+        waiters: st.waiters || [],
+        tableWaiterMap: st.tableWaiterMap || {},
+        tableAccountSeq: st.tableAccountSeq || {},
         orderCounter: st.orderCounter
       };
       await sb.from("nigusina_state").upsert({
@@ -3782,10 +4895,22 @@ const CloudSync = (function () {
   async function pushOrder(order) {
     if (!sb || !online) return;
     try {
+      const packedItems = {
+        _v: 2,
+        rounds: Array.isArray(order.rounds) ? order.rounds : [],
+        flatItems: Array.isArray(order.items) ? order.items : [],
+        waiterId: order.waiterId || "",
+        waiterName: order.waiterName || "Sin asignar",
+        managerName: order.managerName || "",
+        taxRate: Number(order.taxRate ?? 15),
+        tipAmount: Number(order.tipAmount || 0),
+        paymentMethod: order.paymentMethod || "",
+        closedAt: order.closedAt || null
+      };
       const { error } = await sb.from("nigusina_orders").upsert({
         id: order.orderNumber,
         table_name: String(order.table),
-        items: order.items || [],
+        items: packedItems,
         note: order.kitchenNotes || "",
         subtotal: Number(order.subtotal || 0),
         status: order.status || "PENDIENTE",
