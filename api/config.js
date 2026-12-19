@@ -1,4 +1,4 @@
-export default function handler(req, res) {
+module.exports = function handler(req, res) {
   const url =
     process.env.NEXT_PUBLIC_SUPABASE_URL ||
     process.env.SUPABASE_URL ||
@@ -13,4 +13,4 @@ export default function handler(req, res) {
     "";
   res.setHeader("Cache-Control", "no-store");
   res.status(200).json({ url, anonKey });
-}
+};
