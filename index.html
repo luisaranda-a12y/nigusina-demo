@@ -1650,6 +1650,185 @@ button {
   margin: 22px auto 0;
   padding: 0 18px;
 }
+.sa-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.sa-kpi-card {
+  background: var(--adm-surface);
+  border: 1px solid var(--adm-border);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sa-kpi-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--adm-muted);
+}
+.sa-kpi-value {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--adm-text);
+  line-height: 1.15;
+}
+.sa-kpi-sub {
+  font-size: 12px;
+  color: var(--adm-muted);
+}
+.pay-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pay-pill.ok { background: rgba(16, 185, 129, 0.16); color: #047857; }
+.pay-pill.warn { background: rgba(245, 158, 11, 0.2); color: #B45309; }
+.pay-pill.due { background: rgba(220, 38, 38, 0.18); color: #B91C1C; }
+.pay-pill.trial { background: rgba(107, 114, 128, 0.16); color: #374151; }
+.kitchen-mode-box {
+  background: #FAF8F3;
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  padding: 14px;
+  margin-top: 10px;
+}
+.kds-shell {
+  display: none;
+  min-height: 100vh;
+  background: #0A0A0D;
+  color: #F6F1E7;
+  padding-bottom: 40px;
+}
+.kds-shell.active {
+  display: block;
+}
+.kds-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: #141419;
+  border-bottom: 2px solid var(--gold);
+  padding: 14px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.kds-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 18px;
+  padding: 20px;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+.kds-card {
+  background: #17171E;
+  border: 2px solid rgba(200, 162, 83, 0.45);
+  border-radius: 18px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.kds-card.new-alert {
+  border-color: #F59E0B;
+  animation: kdsPulse 1.4s ease-in-out 4;
+}
+@keyframes kdsPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.5); }
+  50% { box-shadow: 0 0 0 12px rgba(245, 158, 11, 0); }
+}
+.kds-table-badge {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--gold);
+  line-height: 1;
+}
+.kds-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 18px;
+  line-height: 1.35;
+}
+.kds-note {
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid #F59E0B;
+  color: #FDE68A;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.kds-btn-ready {
+  width: 100%;
+  padding: 16px;
+  border-radius: 12px;
+  background: #059669;
+  color: #FFFFFF;
+  font-size: 17px;
+  font-weight: 800;
+  margin-top: auto;
+}
+.kds-btn-ready:hover { background: #047857; }
+.receipt-card {
+  background: #FFFFFF;
+  color: #1B1A18;
+  border: 2px solid #E5E0D5;
+  border-radius: 14px;
+  padding: 24px;
+  position: relative;
+}
+.receipt-stamp {
+  display: inline-block;
+  padding: 6px 16px;
+  border: 3px solid #059669;
+  color: #059669;
+  font-weight: 900;
+  font-size: 18px;
+  letter-spacing: 0.12em;
+  border-radius: 8px;
+  transform: rotate(-6deg);
+  text-transform: uppercase;
+}
+.receipt-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px dashed #E5E0D5;
+  font-size: 13.5px;
+}
+.receipt-row:last-child { border-bottom: none; }
+.kitchen-sent-badge {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(59, 130, 246, 0.14);
+  color: #1D4ED8;
+  font-size: 11px;
+  font-weight: 700;
+}
+@media print {
+  body * { visibility: hidden !important; }
+  #receiptModal, #receiptModal * { visibility: visible !important; }
+  #receiptModal { position: absolute !important; inset: 0 !important; background: #FFFFFF !important; display: flex !important; align-items: flex-start !important; justify-content: center !important; padding: 24px !important; }
+  .no-print { display: none !important; }
+}
 .cloud-pill {
   display: inline-flex;
   align-items: center;
@@ -2151,6 +2330,21 @@ button {
             <input id="setDriveCrmUrl" class="light-input" type="url" placeholder="https://drive.google.com/drive/folders/... o enlace a Google Sheets">
             <p class="helper-muted">Se mostrará como botón directo en el Historial de Pedidos para archivar tus reportes CSV/JSON.</p>
           </div>
+          <div class="field full">
+            <label for="setKitchenMode">Modo de operación de Cocina</label>
+            <select id="setKitchenMode" class="light-input">
+              <option value="integrated">Modo Integrado (Caja controla aprobar, cocina y listo desde Pedidos en Vivo)</option>
+              <option value="dedicated">Cocina Independiente (Tablet dedicada en cocina)</option>
+            </select>
+            <div id="kitchenModeLinkBox" class="kitchen-mode-box" style="display:none;">
+              <p style="margin:0 0 8px;font-size:13px;font-weight:700;color:var(--adm-text);">📺 Enlace de Pantalla de Cocina (KDS)</p>
+              <input id="kitchenLinkInput" class="light-input" type="text" readonly style="margin-bottom:8px;font-size:12.5px;">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="copyKitchenLinkBtn" class="btn-adm-secondary" type="button">📋 Copiar enlace de Cocina</button>
+                <a id="openKitchenScreenLink" class="btn-adm-primary" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">↗ Abrir Pantalla Cocina</a>
+              </div>
+            </div>
+          </div>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;">
           <button id="saveSettingsBtn" class="btn-adm-primary" type="button">Guardar cambios</button>
@@ -2251,6 +2445,30 @@ button {
   </header>
 
   <main class="sa-container">
+    <!-- TABLERO RESUMEN DE CAJA -->
+    <div class="sa-kpi-grid" id="saKpiGrid">
+      <div class="sa-kpi-card">
+        <span class="sa-kpi-label">Total cobrado este mes</span>
+        <span class="sa-kpi-value" id="saKpiMonthTotal" style="color:#059669;">$0.00</span>
+        <span class="sa-kpi-sub" id="saKpiMonthSub">Pagos confirmados</span>
+      </div>
+      <div class="sa-kpi-card">
+        <span class="sa-kpi-label">Al día (🟢)</span>
+        <span class="sa-kpi-value" id="saKpiOk" style="color:#047857;">0</span>
+        <span class="sa-kpi-sub">Vencimiento &gt; 3 días</span>
+      </div>
+      <div class="sa-kpi-card">
+        <span class="sa-kpi-label">Por vencer ≤3 días (🟡)</span>
+        <span class="sa-kpi-value" id="saKpiWarn" style="color:#B45309;">0</span>
+        <span class="sa-kpi-sub">Recordar cobro pronto</span>
+      </div>
+      <div class="sa-kpi-card">
+        <span class="sa-kpi-label">Vencidos / Deben (🔴)</span>
+        <span class="sa-kpi-value" id="saKpiDue" style="color:#B91C1C;">0</span>
+        <span class="sa-kpi-sub">Acción de cobro inmediata</span>
+      </div>
+    </div>
+
     <section class="admin-card">
       <h2>Crear Nuevo Restaurante (10 segundos)</h2>
       <div class="form-grid">
@@ -2270,6 +2488,37 @@ button {
           <label for="saNewTax">% de Tax por defecto</label>
           <input id="saNewTax" class="light-input" type="number" step="0.5" min="0" max="50" value="15">
         </div>
+        <div class="field">
+          <label for="saNewPlan">Plan de suscripción</label>
+          <select id="saNewPlan" class="light-input">
+            <option value="Prueba 7 Días">Prueba 7 Días</option>
+            <option value="Plan Pro ($299 + $59/mes)">Plan Pro ($299 + $59/mes)</option>
+            <option value="Plan Sin Pago Inicial ($89/mes)">Plan Sin Pago Inicial ($89/mes)</option>
+            <option value="Personalizado">Personalizado</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="saNewAmount">Monto mensual</label>
+          <div style="display:flex;gap:8px;">
+            <input id="saNewAmount" class="light-input" type="number" step="0.01" min="0" value="0">
+            <select id="saNewCurrency" class="light-input" style="max-width:95px;">
+              <option value="USD">USD</option>
+              <option value="HNL">HNL</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="saNewDueDate">Próxima fecha de vencimiento</label>
+          <input id="saNewDueDate" class="light-input" type="date">
+        </div>
+        <div class="field">
+          <label for="saNewOwnerPhone">WhatsApp del dueño (ej. 50499998888)</label>
+          <input id="saNewOwnerPhone" class="light-input" type="text" placeholder="19295550199 o 504...">
+        </div>
+        <div class="field full">
+          <label for="saNewPaymentLink">Enlace de pago Stripe o instrucción Zelle/Transferencia</label>
+          <input id="saNewPaymentLink" class="light-input" type="text" placeholder="https://buy.stripe.com/...">
+        </div>
         <div class="field full">
           <label for="saNewTemplate">Plantilla inicial del menú</label>
           <select id="saNewTemplate" class="light-input">
@@ -2285,23 +2534,81 @@ button {
 
     <section class="admin-card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
-        <h2 style="margin:0;">Restaurantes Registrados</h2>
-        <span id="saCountBadge" class="admin-badge" style="color:#7A5C18;">0 restaurantes</span>
+        <h2 style="margin:0;">Restaurantes Registrados y Semáforo de Cobros</h2>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button id="saOpenRegisterPaymentBtn" class="btn-adm-primary" type="button">💵 Registrar Pago</button>
+          <span id="saCountBadge" class="admin-badge" style="color:#7A5C18;">0 restaurantes</span>
+        </div>
       </div>
       <div class="adm-table-wrap">
         <table class="adm-table">
           <thead>
             <tr>
-              <th>Restaurante</th>
+              <th>Restaurante / Plan</th>
               <th>Slug</th>
-              <th>Estado</th>
-              <th>Cuentas</th>
-              <th>PIN Admin</th>
+              <th>Estado / Semáforo</th>
+              <th>Vencimiento / Monto</th>
+              <th>Cuentas / PIN</th>
               <th>Acciones Rápidas</th>
             </tr>
           </thead>
           <tbody id="saRestaurantsTbody"></tbody>
         </table>
+      </div>
+    </section>
+
+    <section class="admin-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <h2 style="margin:0;">Historial de Pagos y Comprobantes</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <select id="saPayFilterRest" class="light-input" style="width:auto;min-width:160px;padding:7px 10px;font-size:13px;">
+            <option value="">Todos los restaurantes</option>
+          </select>
+          <input id="saPayFilterMonth" class="light-input" type="month" style="width:auto;padding:7px 10px;font-size:13px;">
+          <button id="saDownloadPaymentsCsvBtn" class="btn-adm-secondary" type="button">⬇ Descargar CSV de Pagos</button>
+        </div>
+      </div>
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th>Recibo #</th>
+              <th>Fecha</th>
+              <th>Restaurante</th>
+              <th>Concepto / Método</th>
+              <th>Monto</th>
+              <th>Estado</th>
+              <th>Comprobante / Recibo</th>
+            </tr>
+          </thead>
+          <tbody id="saPaymentsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="admin-card">
+      <h2>Enlaces Globales de Cobro (Stripe / Zelle / Transferencia)</h2>
+      <p class="helper-muted" style="margin-bottom:14px;">Guardados en Supabase (<code>id = 'superadmin_config'</code>). Se usan para autocompletar planes y mensajes de cobro. No se usan claves secretas.</p>
+      <div class="form-grid">
+        <div class="field full">
+          <label for="saStripeSetup299">Instalación Plan Pro ($299 pago único)</label>
+          <input id="saStripeSetup299" class="light-input" type="url">
+        </div>
+        <div class="field full">
+          <label for="saStripePro59">Mensualidad Plan Pro ($59/mes)</label>
+          <input id="saStripePro59" class="light-input" type="url">
+        </div>
+        <div class="field full">
+          <label for="saStripeNoInit89">Plan Sin Pago Inicial ($89/mes)</label>
+          <input id="saStripeNoInit89" class="light-input" type="url">
+        </div>
+        <div class="field full">
+          <label for="saManualPayInfo">Instrucciones manuales de Zelle / Transferencia Bancaria (EE. UU. / Honduras)</label>
+          <textarea id="saManualPayInfo" class="light-input" rows="3" placeholder="Zelle: correo@... | Banco BAC / Ficohsa cuenta #..."></textarea>
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <button id="saSaveBillingConfigBtn" class="btn-adm-primary" type="button">Guardar Enlaces de Cobro</button>
       </div>
     </section>
 
@@ -2316,6 +2623,175 @@ button {
       </div>
     </section>
   </main>
+</div>
+
+<!-- ==================== EDIT RESTAURANT SUBSCRIPTION MODAL ==================== -->
+<div id="saEditRestModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="saEditRestTitle">
+  <div class="modal-panel" style="max-width:520px;background:#FFFFFF;color:#1B1A18;border:1px solid #E5E0D5;">
+    <div class="modal-header">
+      <h3 class="modal-title" id="saEditRestTitle" style="color:#1B1A18;">Editar Suscripción</h3>
+      <button id="saEditRestCloseBtn" class="btn-close" type="button" style="color:#1B1A18;border-color:#E5E0D5;">×</button>
+    </div>
+    <input type="hidden" id="saEditSlug">
+    <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+      <div class="field full">
+        <label for="saEditName">Nombre</label>
+        <input id="saEditName" class="light-input" type="text">
+      </div>
+      <div class="field full">
+        <label for="saEditPlan">Plan</label>
+        <select id="saEditPlan" class="light-input">
+          <option value="Prueba 7 Días">Prueba 7 Días</option>
+          <option value="Plan Pro ($299 + $59/mes)">Plan Pro ($299 + $59/mes)</option>
+          <option value="Plan Sin Pago Inicial ($89/mes)">Plan Sin Pago Inicial ($89/mes)</option>
+          <option value="Personalizado">Personalizado</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="saEditAmount">Monto mensual</label>
+        <input id="saEditAmount" class="light-input" type="number" step="0.01" min="0">
+      </div>
+      <div class="field">
+        <label for="saEditCurrency">Moneda</label>
+        <select id="saEditCurrency" class="light-input">
+          <option value="USD">USD</option>
+          <option value="HNL">HNL</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="saEditDueDate">Próximo vencimiento</label>
+        <input id="saEditDueDate" class="light-input" type="date">
+      </div>
+      <div class="field">
+        <label for="saEditOwnerPhone">WhatsApp del dueño</label>
+        <input id="saEditOwnerPhone" class="light-input" type="text" placeholder="504... / 1...">
+      </div>
+      <div class="field full">
+        <label for="saEditPaymentLink">Enlace / Instrucción de pago</label>
+        <input id="saEditPaymentLink" class="light-input" type="text">
+      </div>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end;">
+      <button id="saEditRestCancelBtn" class="btn-adm-secondary" type="button">Cancelar</button>
+      <button id="saEditRestSaveBtn" class="btn-adm-primary" type="button">Guardar Cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== REGISTER PAYMENT MODAL ==================== -->
+<div id="saRegisterPayModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="saPayModalTitle">
+  <div class="modal-panel" style="max-width:540px;background:#FFFFFF;color:#1B1A18;border:1px solid #E5E0D5;">
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title" id="saPayModalTitle" style="color:#1B1A18;">💵 Registrar Pago / Comprobante</h3>
+        <p id="saPayReceiptPreview" style="margin:2px 0 0;font-size:12.5px;color:#059669;font-weight:700;"></p>
+      </div>
+      <button id="saPayCloseBtn" class="btn-close" type="button" style="color:#1B1A18;border-color:#E5E0D5;">×</button>
+    </div>
+    <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+      <div class="field full">
+        <label for="saPayRestaurant">Restaurante</label>
+        <select id="saPayRestaurant" class="light-input"></select>
+      </div>
+      <div class="field">
+        <label for="saPayConcept">Concepto</label>
+        <select id="saPayConcept" class="light-input">
+          <option value="Mensualidad">Mensualidad</option>
+          <option value="Instalación 50% inicial">Instalación 50% inicial</option>
+          <option value="Instalación 50% final">Instalación 50% final</option>
+          <option value="Instalación completa">Instalación completa</option>
+          <option value="Otro">Otro</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="saPayStatus">Estado</label>
+        <select id="saPayStatus" class="light-input">
+          <option value="CONFIRMADO">CONFIRMADO</option>
+          <option value="POR_VERIFICAR">POR_VERIFICAR</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="saPayAmount">Monto</label>
+        <input id="saPayAmount" class="light-input" type="number" step="0.01" min="0" placeholder="59.00">
+      </div>
+      <div class="field">
+        <label for="saPayCurrency">Moneda</label>
+        <select id="saPayCurrency" class="light-input">
+          <option value="USD">USD</option>
+          <option value="HNL">HNL</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="saPayMethod">Método</label>
+        <select id="saPayMethod" class="light-input">
+          <option value="Stripe / Tarjeta">Stripe / Tarjeta</option>
+          <option value="Zelle">Zelle</option>
+          <option value="Transferencia Bancaria">Transferencia Bancaria</option>
+          <option value="PayPal">PayPal</option>
+          <option value="Efectivo">Efectivo</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="saPayRef">N° Referencia / Confirmación</label>
+        <input id="saPayRef" class="light-input" type="text" placeholder="Ej. ch_3P... o ref bancaria">
+      </div>
+      <div class="field full">
+        <label for="saPayProofFile">Adjuntar captura/foto del comprobante (opcional)</label>
+        <input id="saPayProofFile" class="light-input" type="file" accept="image/*">
+        <img id="saPayProofPreview" alt="Vista previa comprobante" style="display:none;max-height:130px;margin-top:8px;border-radius:8px;border:1px solid #E5E0D5;">
+      </div>
+      <div class="field full">
+        <label for="saPayNotes">Notas</label>
+        <textarea id="saPayNotes" class="light-input" rows="2" placeholder="Observaciones opcionales..."></textarea>
+      </div>
+    </div>
+    <p class="helper-muted" style="margin-top:8px;">Si es <strong>Mensualidad</strong> y estado <strong>CONFIRMADO</strong>, sumará automáticamente <strong>+30 días</strong> al vencimiento y activará el restaurante.</p>
+    <div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;">
+      <button id="saPayCancelBtn" class="btn-adm-secondary" type="button">Cancelar</button>
+      <button id="saPaySaveBtn" class="btn-adm-primary" type="button">💾 Guardar Pago</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PROOF IMAGE VIEWER MODAL ==================== -->
+<div id="proofViewerModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-panel" style="max-width:680px;background:#141419;color:#F6F1E7;border:1px solid var(--gold);">
+    <div class="modal-header">
+      <h3 class="modal-title" id="proofViewerTitle">Comprobante de Pago</h3>
+      <button id="proofViewerCloseBtn" class="btn-close" type="button">×</button>
+    </div>
+    <img id="proofViewerImg" alt="Comprobante" style="width:100%;max-height:70vh;object-fit:contain;border-radius:10px;background:#000;">
+  </div>
+</div>
+
+<!-- ==================== OFFICIAL RECEIPT PRINT MODAL ==================== -->
+<div id="receiptModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-panel" style="max-width:540px;background:#FFFFFF;color:#1B1A18;border:1px solid #E5E0D5;">
+    <div class="receipt-card" id="receiptCardBody"></div>
+    <div class="no-print" style="display:flex;gap:10px;margin-top:16px;justify-content:flex-end;">
+      <button id="receiptCloseBtn" class="btn-adm-secondary" type="button">Cerrar</button>
+      <button id="receiptPrintBtn" class="btn-adm-primary" type="button">🖨 Imprimir / Guardar PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== KITCHEN DISPLAY SYSTEM (?r=<slug>&vista=cocina) ==================== -->
+<div id="kdsShell" class="kds-shell">
+  <header class="kds-header">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="admin-brand-logo">👨‍🍳</div>
+      <div>
+        <h1 id="kdsBrandTitle" style="font-family:var(--font-serif);font-size:26px;margin:0;color:var(--gold);">Cocina en Vivo</h1>
+        <span class="admin-badge">Pantalla de Cocina (KDS)</span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span id="kdsCloudBadge" class="cloud-pill local">🟡 Conectando nube...</span>
+      <button id="kdsSoundBtn" class="btn-adm-secondary" type="button" style="background:#1F2937;color:#F6F1E7;border-color:var(--gold);">🔊 Activar Sonido</button>
+      <button id="kdsRefreshBtn" class="btn-adm-secondary" type="button" style="background:#1F2937;color:#F6F1E7;border-color:rgba(255,255,255,0.2);">🔄 Actualizar</button>
+    </div>
+  </header>
+  <div id="kdsGrid" class="kds-grid"></div>
 </div>
 
 <script>
@@ -2596,7 +3072,8 @@ const DEFAULT_STATE = {
     qrBaseUrl: "",
     taxRate: 15,
     defaultTipRate: 10,
-    currentManager: "Encargado Principal"
+    currentManager: "Encargado Principal",
+    kitchenMode: "integrated"
   },
   categories: [
     { id: "cat-entradas", nameEs: "Entradas", nameEn: "Starters" },
@@ -2732,7 +3209,7 @@ const DEFAULT_STATE = {
 const URL_PARAMS = new URLSearchParams(window.location.search);
 const currentSlug = (URL_PARAMS.get("r") || "nigusina").trim().toLowerCase().replace(/[^a-z0-9-]/g, "") || "nigusina";
 const rawVista = (URL_PARAMS.get("vista") || "").trim().toLowerCase();
-const currentView = rawVista === "superadmin" ? "superadmin" : (rawVista === "admin" ? "admin" : "client");
+const currentView = rawVista === "superadmin" ? "superadmin" : (rawVista === "admin" ? "admin" : (rawVista === "cocina" ? "cocina" : "client"));
 const SUPERADMIN_KEY_STORAGE = "ereinexo_superadmin_master_key_v1";
 
 const STORAGE_KEY = `nigusina_qr_menu_v2_${currentSlug}`;
@@ -3694,6 +4171,11 @@ function renderAdminAll() {
   document.getElementById("setAdminPin").value = s.adminPin;
   document.getElementById("setBannerMode").value = s.bannerMode || "image";
   document.getElementById("setDriveCrmUrl").value = s.driveCrmUrl || "";
+  const kmSel = document.getElementById("setKitchenMode");
+  if (kmSel) {
+    kmSel.value = s.kitchenMode || "integrated";
+    updateKitchenModeLinkUI();
+  }
   document.getElementById("qrBaseUrl").value = s.qrBaseUrl || "";
   renderLogoPreview();
   renderBannerPreview();
@@ -4368,6 +4850,19 @@ function renderAdminStaff() {
   }
 }
 
+function updateKitchenModeLinkUI() {
+  const sel = document.getElementById("setKitchenMode");
+  const box = document.getElementById("kitchenModeLinkBox");
+  const inp = document.getElementById("kitchenLinkInput");
+  const lnk = document.getElementById("openKitchenScreenLink");
+  if (!sel || !box || !inp || !lnk) return;
+  const isDed = sel.value === "dedicated";
+  box.style.display = isDed ? "block" : "none";
+  const url = `${window.location.origin}${window.location.pathname}?r=${encodeURIComponent(currentSlug)}&vista=cocina`;
+  inp.value = url;
+  lnk.href = url;
+}
+
 function renderAdminOrders() {
   const tb = document.getElementById("admOrdersTbody");
   if (!tb) return;
@@ -4506,6 +5001,12 @@ function renderAdminOrders() {
       bRej.addEventListener("click", () => updateOrderStatusLocalAndCloud(o.orderNumber, "RECHAZADO"));
       grp.append(bOk, bRej);
     } else if (st === "EN_COCINA") {
+      if ((appState.settings.kitchenMode || "integrated") === "dedicated") {
+        const sentBadge = document.createElement("div");
+        sentBadge.className = "kitchen-sent-badge";
+        sentBadge.textContent = "👨‍🍳 Enviado a pantalla de cocina";
+        td6.appendChild(sentBadge);
+      }
       const bReady = document.createElement("button"); bReady.type = "button"; bReady.className = "btn-ord-mini success"; bReady.textContent = "Marcar Listo";
       bReady.addEventListener("click", () => updateOrderStatusLocalAndCloud(o.orderNumber, "LISTO"));
       grp.appendChild(bReady);
@@ -4528,7 +5029,7 @@ function renderAdminOrders() {
   }
 }
 
-function compressUploadedImage(file, maxW, callback) {
+function compressUploadedImage(file, maxW, callback, quality = 0.8) {
   const reader = new FileReader();
   reader.onload = () => {
     const img = new Image();
@@ -4538,7 +5039,7 @@ function compressUploadedImage(file, maxW, callback) {
       c.width = Math.round(img.width * scale);
       c.height = Math.round(img.height * scale);
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      callback(c.toDataURL("image/jpeg", 0.8));
+      callback(c.toDataURL("image/jpeg", quality));
     };
     img.src = reader.result;
   };
@@ -4589,7 +5090,11 @@ function bindEvents() {
     if (pin === String(appState.settings.adminPin || "2026")) {
       adminAuthenticated = true;
       document.getElementById("adminLoginModal").classList.remove("open");
-      openAdminPanel();
+      if (currentView === "cocina") {
+        KdsCtrl.open();
+      } else {
+        openAdminPanel();
+      }
     } else {
       const err = document.getElementById("adminPinError");
       err.textContent = "PIN incorrecto. Intenta nuevamente.";
@@ -4638,6 +5143,73 @@ function bindEvents() {
   if (saCreateBtn) saCreateBtn.addEventListener("click", () => SuperAdminCtrl.handleCreate());
   const saSaveKeyBtn = document.getElementById("saSaveMasterKeyBtn");
   if (saSaveKeyBtn) saSaveKeyBtn.addEventListener("click", () => SuperAdminCtrl.handleSaveMasterKey());
+  const saSaveBillingBtn = document.getElementById("saSaveBillingConfigBtn");
+  if (saSaveBillingBtn) saSaveBillingBtn.addEventListener("click", () => SuperAdminCtrl.handleSaveBillingConfig());
+  const saOpenPayBtn = document.getElementById("saOpenRegisterPaymentBtn");
+  if (saOpenPayBtn) saOpenPayBtn.addEventListener("click", () => SuperAdminCtrl.openRegisterPaymentModal());
+  const saDlPayCsv = document.getElementById("saDownloadPaymentsCsvBtn");
+  if (saDlPayCsv) saDlPayCsv.addEventListener("click", () => SuperAdminCtrl.exportPaymentsCsv());
+  const saFilterRest = document.getElementById("saPayFilterRest");
+  if (saFilterRest) saFilterRest.addEventListener("change", () => SuperAdminCtrl.renderPaymentsTable());
+  const saFilterMonth = document.getElementById("saPayFilterMonth");
+  if (saFilterMonth) saFilterMonth.addEventListener("change", () => SuperAdminCtrl.renderPaymentsTable());
+  const saNewPlan = document.getElementById("saNewPlan");
+  if (saNewPlan) saNewPlan.addEventListener("change", () => SuperAdminCtrl.applyPlanPreset("new"));
+  const saEditPlan = document.getElementById("saEditPlan");
+  if (saEditPlan) saEditPlan.addEventListener("change", () => SuperAdminCtrl.applyPlanPreset("edit"));
+
+  // Edit Restaurant Subscription Modal
+  ["saEditRestCloseBtn", "saEditRestCancelBtn"].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) b.addEventListener("click", () => document.getElementById("saEditRestModal").classList.remove("open"));
+  });
+  const saEditSave = document.getElementById("saEditRestSaveBtn");
+  if (saEditSave) saEditSave.addEventListener("click", () => SuperAdminCtrl.handleSaveEditRestaurant());
+
+  // Register Payment Modal
+  ["saPayCloseBtn", "saPayCancelBtn"].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) b.addEventListener("click", () => document.getElementById("saRegisterPayModal").classList.remove("open"));
+  });
+  const saPayProofFile = document.getElementById("saPayProofFile");
+  if (saPayProofFile) {
+    saPayProofFile.addEventListener("change", e => {
+      const f = e.target.files[0]; if (!f) return;
+      compressUploadedImage(f, 900, dataUrl => {
+        SuperAdminCtrl.setPendingProofImage(dataUrl);
+        const pv = document.getElementById("saPayProofPreview");
+        if (pv) { pv.src = dataUrl; pv.style.display = "block"; }
+      }, 0.72);
+    });
+  }
+  const saPaySave = document.getElementById("saPaySaveBtn");
+  if (saPaySave) saPaySave.addEventListener("click", () => SuperAdminCtrl.handleSavePayment());
+
+  // Proof viewer & Official Receipt modals
+  const proofClose = document.getElementById("proofViewerCloseBtn");
+  if (proofClose) proofClose.addEventListener("click", () => document.getElementById("proofViewerModal").classList.remove("open"));
+  const recClose = document.getElementById("receiptCloseBtn");
+  if (recClose) recClose.addEventListener("click", () => document.getElementById("receiptModal").classList.remove("open"));
+  const recPrint = document.getElementById("receiptPrintBtn");
+  if (recPrint) recPrint.addEventListener("click", () => window.print());
+
+  // Kitchen Mode Selector in Admin Settings
+  const kmSelect = document.getElementById("setKitchenMode");
+  if (kmSelect) kmSelect.addEventListener("change", updateKitchenModeLinkUI);
+  const copyKitchenBtn = document.getElementById("copyKitchenLinkBtn");
+  if (copyKitchenBtn) {
+    copyKitchenBtn.addEventListener("click", () => {
+      const url = document.getElementById("kitchenLinkInput").value;
+      if (navigator.clipboard) navigator.clipboard.writeText(url);
+      showToast("Enlace de Pantalla de Cocina copiado");
+    });
+  }
+
+  // KDS Controls
+  const kdsSound = document.getElementById("kdsSoundBtn");
+  if (kdsSound) kdsSound.addEventListener("click", () => KdsCtrl.enableSound());
+  const kdsRefresh = document.getElementById("kdsRefreshBtn");
+  if (kdsRefresh) kdsRefresh.addEventListener("click", () => CloudSync.pullAll());
 
   // Admin Navigation
   document.getElementById("exitAdminBtn").addEventListener("click", closeAdminPanel);
@@ -4790,6 +5362,11 @@ function bindEvents() {
     appState.settings.adminPin = document.getElementById("setAdminPin").value.trim() || "2026";
     appState.settings.bannerMode = document.getElementById("setBannerMode").value || "image";
     appState.settings.driveCrmUrl = document.getElementById("setDriveCrmUrl").value.trim();
+    const kmEl = document.getElementById("setKitchenMode");
+    if (kmEl) {
+      appState.settings.kitchenMode = kmEl.value || "integrated";
+      updateKitchenModeLinkUI();
+    }
     safeSaveState(appState);
     if (typeof CloudSync !== "undefined" && CloudSync.updateRestaurantMeta) {
       CloudSync.updateRestaurantMeta(currentSlug, appState.settings.brandName, appState.settings.adminPin);
@@ -4978,23 +5555,88 @@ function bindEvents() {
   document.getElementById("importOrdersJsonInput").addEventListener("change", e => {
     const f = e.target.files[0]; if (!f) return;
     const r = new FileReader();
-    r.onload = () => {
+    r.onload = async () => {
       try {
         const obj = JSON.parse(r.result);
         const imported = Array.isArray(obj) ? obj : (Array.isArray(obj.orders) ? obj.orders : null);
         if (!imported) { showToast("JSON de pedidos inválido"); return; }
-        const existingNums = new Set(appState.orders.map(o => o.orderNumber));
+        const sb = typeof CloudSync !== "undefined" ? CloudSync.getClient() : null;
         let added = 0;
-        for (const o of imported) {
-          if (o && o.orderNumber && !existingNums.has(o.orderNumber)) {
-            appState.orders.push(o);
-            existingNums.add(o.orderNumber);
-            added++;
+        const upsertErrors = [];
+        for (const raw of imported) {
+          if (!raw) continue;
+          const ordId = raw.orderNumber || raw.id;
+          if (!ordId) continue;
+          const flatItems = Array.isArray(raw.items) ? raw.items : (raw.items && Array.isArray(raw.items.flatItems) ? raw.items.flatItems : []);
+          const rounds = Array.isArray(raw.rounds) && raw.rounds.length
+            ? raw.rounds
+            : (raw.items && Array.isArray(raw.items.rounds) && raw.items.rounds.length
+              ? raw.items.rounds
+              : [{ roundNumber: 1, createdAt: raw.createdAt || raw.created_at || new Date().toISOString(), status: raw.status || "PENDIENTE", kitchenNotes: raw.kitchenNotes || raw.note || "", items: flatItems, subtotal: Number(raw.subtotal || 0) }]);
+          const packed = {
+            _v: 2,
+            rounds,
+            flatItems,
+            waiterId: raw.waiterId || (raw.items && raw.items.waiterId) || "",
+            waiterName: raw.waiterName || (raw.items && raw.items.waiterName) || "Sin asignar",
+            managerName: raw.managerName || (raw.items && raw.items.managerName) || appState.settings.currentManager || "",
+            taxRate: Number(raw.taxRate ?? (raw.items && raw.items.taxRate) ?? appState.settings.taxRate ?? 15),
+            tipAmount: Number(raw.tipAmount ?? (raw.items && raw.items.tipAmount) ?? 0),
+            paymentMethod: raw.paymentMethod || (raw.items && raw.items.paymentMethod) || "",
+            closedAt: raw.closedAt || (raw.items && raw.items.closedAt) || null
+          };
+          const normalized = {
+            orderNumber: String(ordId),
+            table: String(raw.table || raw.table_name || "1"),
+            items: flatItems,
+            rounds,
+            kitchenNotes: raw.kitchenNotes || raw.note || "",
+            subtotal: Number(raw.subtotal || 0),
+            status: raw.status || "PENDIENTE",
+            prepTime: raw.prepTime || raw.prep_time || "15–20 min",
+            verifyCode: raw.verifyCode || raw.verify_code || "",
+            createdAt: raw.createdAt || raw.created_at || new Date().toISOString(),
+            waiterId: packed.waiterId,
+            waiterName: packed.waiterName,
+            managerName: packed.managerName,
+            taxRate: packed.taxRate,
+            tipAmount: packed.tipAmount,
+            paymentMethod: packed.paymentMethod,
+            closedAt: packed.closedAt
+          };
+
+          if (sb && CloudSync.isOnline()) {
+            const { error } = await sb.from("nigusina_orders").upsert({
+              id: normalized.orderNumber,
+              restaurant_slug: currentSlug,
+              table_name: normalized.table,
+              items: packed,
+              note: normalized.kitchenNotes,
+              subtotal: normalized.subtotal,
+              status: normalized.status,
+              prep_time: normalized.prepTime,
+              verify_code: normalized.verifyCode,
+              created_at: normalized.createdAt
+            });
+            if (error) upsertErrors.push(error.message);
+          } else {
+            const exists = appState.orders.some(x => x.orderNumber === normalized.orderNumber);
+            if (!exists) appState.orders.unshift(normalized);
           }
+          added++;
         }
-        safeSaveState(appState);
-        renderAdminOrders();
-        showToast(`Historial actualizado (+${added} pedidos cargados)`);
+        if (sb && CloudSync.isOnline()) {
+          await CloudSync.pullAll();
+        } else {
+          safeSaveState(appState, false);
+          renderAdminOrders();
+        }
+        e.target.value = "";
+        if (upsertErrors.length) {
+          showToast(`Importado con avisos (${added} procesados, ${upsertErrors.length} error)`);
+        } else {
+          showToast(`✅ ${added} pedidos importados y guardados en Supabase`);
+        }
       } catch (err) { showToast("No se pudo leer el archivo JSON"); }
     };
     r.readAsText(f);
@@ -5026,7 +5668,7 @@ const CloudSync = (function () {
     online = isOnline;
     const text = msg || (isOnline ? "🟢 Conectado en vivo (Supabase)" : "🟡 Modo local (falta Supabase)");
     const cls = isOnline ? "cloud-pill online" : "cloud-pill local";
-    ["cloudStatusBadge", "saCloudBadge"].forEach(id => {
+    ["cloudStatusBadge", "saCloudBadge", "kdsCloudBadge"].forEach(id => {
       const el = document.getElementById(id);
       if (el) { el.className = cls; el.textContent = text; }
     });
@@ -5184,17 +5826,23 @@ const CloudSync = (function () {
         if (initialPullDone) {
           const myIds = new Set(getClientOrderIds());
           const isAdminOpen = document.getElementById("adminShell").classList.contains("active");
+          const isKdsOpen = document.getElementById("kdsShell").classList.contains("active");
           for (const o of mapped) {
             const prevStatus = lastKnownStatuses.get(o.orderNumber);
             if (prevStatus && prevStatus !== o.status) {
               if (isAdminOpen && o.status === "PIDIO_CUENTA") {
                 triggerAdminBillAlert(o);
               }
-              if (!isAdminOpen && (myIds.has(o.orderNumber) || (selectedTable && String(o.table) === String(selectedTable)))) {
+              if (isKdsOpen && o.status === "EN_COCINA") {
+                KdsCtrl.notifyNewOrder(o.orderNumber);
+              }
+              if (!isAdminOpen && !isKdsOpen && (myIds.has(o.orderNumber) || (selectedTable && String(o.table) === String(selectedTable)))) {
                 showClientStatusPopup(o, o.status);
               }
             } else if (!prevStatus && isAdminOpen && o.status === "PIDIO_CUENTA") {
               triggerAdminBillAlert(o);
+            } else if (!prevStatus && isKdsOpen && o.status === "EN_COCINA") {
+              KdsCtrl.notifyNewOrder(o.orderNumber);
             }
           }
         }
@@ -5214,6 +5862,9 @@ const CloudSync = (function () {
         renderAdminOrders();
         renderAdminTables();
         renderAdminStaff();
+      }
+      if (document.getElementById("kdsShell").classList.contains("active")) {
+        KdsCtrl.render();
       }
       return true;
     } catch (e) {
@@ -5314,10 +5965,227 @@ const CloudSync = (function () {
   return { init, pullAll, pushConfig, pushOrder, updateOrderStatus, clearOrders, updateRestaurantMeta, getClient, isOnline };
 })();
 
+/* ==================== KITCHEN DISPLAY SYSTEM (KDS) ==================== */
+const KdsCtrl = (function () {
+  let soundEnabled = false;
+  let highlightedIds = new Set();
+
+  function open() {
+    document.getElementById("clientShell").classList.add("hidden");
+    document.getElementById("adminShell").classList.remove("active");
+    document.getElementById("pausedScreen").classList.remove("active");
+    const flBtn = document.getElementById("floatingReturnAdminBtn");
+    if (flBtn) flBtn.style.display = "none";
+    document.getElementById("kdsShell").classList.add("active");
+    const title = document.getElementById("kdsBrandTitle");
+    if (title) title.textContent = `${appState.settings.brandName || "NIGUSINA"} — Cocina`;
+    render();
+  }
+
+  function enableSound() {
+    soundEnabled = true;
+    playNotificationChime(true);
+    const btn = document.getElementById("kdsSoundBtn");
+    if (btn) btn.textContent = "🔊 Sonido Activo";
+    showToast("Alarma sonora de cocina activada");
+  }
+
+  function notifyNewOrder(orderNum) {
+    highlightedIds.add(orderNum);
+    playNotificationChime(true);
+    setTimeout(() => { highlightedIds.delete(orderNum); }, 8000);
+  }
+
+  function render() {
+    const grid = document.getElementById("kdsGrid");
+    if (!grid) return;
+    const title = document.getElementById("kdsBrandTitle");
+    if (title) title.textContent = `${appState.settings.brandName || "NIGUSINA"} — Cocina`;
+
+    const inKitchen = (appState.orders || [])
+      .filter(o => o.status === "EN_COCINA")
+      .sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
+
+    grid.innerHTML = "";
+    if (inKitchen.length === 0) {
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:#8E877B;font-size:20px;">✅ No hay comandas pendientes en cocina.<br><span style="font-size:14px;">Cuando Caja apruebe un pedido, aparecerá aquí al instante con alarma sonora.</span></div>`;
+      return;
+    }
+
+    for (const o of inKitchen) {
+      const card = document.createElement("div");
+      card.className = "kds-card" + (highlightedIds.has(o.orderNumber) ? " new-alert" : "");
+
+      const top = document.createElement("div");
+      top.style.cssText = "display:flex;justify-content:space-between;align-items:flex-start;gap:10px;";
+      const tLeft = document.createElement("div");
+      tLeft.innerHTML = `<div class="kds-table-badge">MESA ${o.table}</div><div style="font-size:13px;color:#C5BCAE;margin-top:3px;">${o.orderNumber} · ${new Date(o.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div>`;
+      const rBadge = document.createElement("span");
+      rBadge.className = "admin-badge";
+      const rounds = Array.isArray(o.rounds) && o.rounds.length ? o.rounds : [{ roundNumber: 1, items: o.items || [] }];
+      rBadge.textContent = `${rounds.length} ${rounds.length === 1 ? "Ronda" : "Rondas"}`;
+      top.append(tLeft, rBadge);
+
+      const itemsList = document.createElement("div");
+      itemsList.className = "kds-items-list";
+      itemsList.innerHTML = rounds.map(r => {
+        const lines = (r.items || []).map(it => {
+          const ads = (it.addons || []).map(a => a.nameEs).join(", ");
+          const nt = it.note ? `<div style="font-size:14px;color:#FDE68A;">↳ Nota plato: ${it.note}</div>` : "";
+          return `<div><strong>${it.qty}×</strong> ${it.nameEs}${ads ? ` <span style="font-size:14px;color:#C5BCAE;">(${ads})</span>` : ""}${nt}</div>`;
+        }).join("");
+        return `<div style="border-top:1px solid rgba(255,255,255,0.1);padding-top:8px;"><span class="round-chip">Ronda ${r.roundNumber}</span>${lines}</div>`;
+      }).join("");
+
+      card.append(top, itemsList);
+
+      if (o.kitchenNotes) {
+        const noteBox = document.createElement("div");
+        noteBox.className = "kds-note";
+        noteBox.textContent = `⚠️ NOTA COCINA: ${o.kitchenNotes}`;
+        card.appendChild(noteBox);
+      }
+
+      const readyBtn = document.createElement("button");
+      readyBtn.type = "button";
+      readyBtn.className = "kds-btn-ready";
+      readyBtn.textContent = "🔔 Marcar Listo para Servir";
+      readyBtn.addEventListener("click", () => {
+        highlightedIds.delete(o.orderNumber);
+        updateOrderStatusLocalAndCloud(o.orderNumber, "LISTO");
+        render();
+      });
+      card.appendChild(readyBtn);
+      grid.appendChild(card);
+    }
+  }
+
+  return { open, render, enableSound, notifyNewOrder };
+})();
+
 /* ==================== SUPER ADMIN CONTROLLER (EREINEXO SaaS) ==================== */
+const DEFAULT_BILLING_CONFIG = {
+  stripeSetup299: "https://buy.stripe.com/fZu6oGfnX4fEcpu9B50kE00",
+  stripePro59: "https://buy.stripe.com/00waEW2Bb5jI616dRl0kE01",
+  stripeNoInit89: "https://buy.stripe.com/dRmaEWdfPcMafBG8x10kE02",
+  manualPayInfo: "Zelle (EE. UU.): ereinexo@waniuyenuhn.com | Transferencia Bancaria (Honduras): Solicitar cuenta por WhatsApp."
+};
+
 const SuperAdminCtrl = (function () {
+  let billingConfig = { ...DEFAULT_BILLING_CONFIG };
+  let cachedRestaurants = [];
+  let cachedPayments = [];
+  let pendingProofImage = "";
+
   function baseSiteUrl() {
     return `${window.location.origin}${window.location.pathname}`;
+  }
+
+  function setPendingProofImage(dataUrl) { pendingProofImage = dataUrl || ""; }
+
+  function calcTrafficLight(r) {
+    const plan = r.plan || "Prueba 7 Días";
+    const amt = Number(r.monthly_amount || 0);
+    if (!r.next_due_date) {
+      if (plan.includes("Prueba") || amt <= 0) return { cls: "trial", label: "⚪ Prueba", code: "TRIAL" };
+      return { cls: "ok", label: "🟢 Al día", code: "OK" };
+    }
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const due = new Date(r.next_due_date + "T00:00:00");
+    const diffDays = Math.round((due - today) / 86400000);
+    if (diffDays < 0) return { cls: "due", label: `🔴 Vencido (${Math.abs(diffDays)}d)`, code: "DUE" };
+    if (diffDays <= 3) return { cls: "warn", label: `🟡 Por vencer (${diffDays}d)`, code: "WARN" };
+    if (plan.includes("Prueba") && amt <= 0) return { cls: "trial", label: `⚪ Prueba (${diffDays}d)`, code: "TRIAL" };
+    return { cls: "ok", label: `🟢 Al día`, code: "OK" };
+  }
+
+  function nextReceiptId() {
+    const year = new Date().getFullYear();
+    const prefix = `REC-${year}-`;
+    let maxNum = 0;
+    for (const p of cachedPayments) {
+      const id = String(p.receipt_id || p.id || "");
+      if (id.startsWith(prefix)) {
+        const n = parseInt(id.slice(prefix.length), 10);
+        if (Number.isFinite(n) && n > maxNum) maxNum = n;
+      }
+    }
+    return `${prefix}${String(maxNum + 1).padStart(4, "0")}`;
+  }
+
+  function add30DaysIso(currentDue) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    let base = today;
+    if (currentDue) {
+      const parsed = new Date(currentDue + "T00:00:00");
+      if (!isNaN(parsed.getTime()) && parsed > today) base = parsed;
+    }
+    base.setDate(base.getDate() + 30);
+    return base.toISOString().slice(0, 10);
+  }
+
+  function applyPlanPreset(mode) {
+    const prefix = mode === "edit" ? "saEdit" : "saNew";
+    const planEl = document.getElementById(`${prefix}Plan`);
+    const amtEl = document.getElementById(`${prefix}Amount`);
+    const linkEl = document.getElementById(`${prefix}PaymentLink`);
+    if (!planEl || !amtEl || !linkEl) return;
+    const plan = planEl.value;
+    if (plan.includes("Prueba")) {
+      amtEl.value = "0";
+      linkEl.value = "";
+    } else if (plan.includes("Plan Pro")) {
+      amtEl.value = "59";
+      linkEl.value = billingConfig.stripePro59 || DEFAULT_BILLING_CONFIG.stripePro59;
+    } else if (plan.includes("Sin Pago Inicial")) {
+      amtEl.value = "89";
+      linkEl.value = billingConfig.stripeNoInit89 || DEFAULT_BILLING_CONFIG.stripeNoInit89;
+    }
+  }
+
+  async function loadBillingConfig() {
+    const sb = CloudSync.getClient();
+    if (!sb) return;
+    try {
+      const { data } = await sb.from("nigusina_state").select("payload").eq("id", "superadmin_config").maybeSingle();
+      if (data && data.payload) {
+        billingConfig = { ...DEFAULT_BILLING_CONFIG, ...data.payload };
+      } else {
+        await sb.from("nigusina_state").upsert({
+          id: "superadmin_config",
+          payload: billingConfig,
+          updated_at: new Date().toISOString()
+        });
+      }
+    } catch (e) {}
+    const s299 = document.getElementById("saStripeSetup299");
+    const s59 = document.getElementById("saStripePro59");
+    const s89 = document.getElementById("saStripeNoInit89");
+    const man = document.getElementById("saManualPayInfo");
+    if (s299) s299.value = billingConfig.stripeSetup299 || "";
+    if (s59) s59.value = billingConfig.stripePro59 || "";
+    if (s89) s89.value = billingConfig.stripeNoInit89 || "";
+    if (man) man.value = billingConfig.manualPayInfo || "";
+  }
+
+  async function handleSaveBillingConfig() {
+    const sb = CloudSync.getClient();
+    billingConfig = {
+      stripeSetup299: document.getElementById("saStripeSetup299").value.trim(),
+      stripePro59: document.getElementById("saStripePro59").value.trim(),
+      stripeNoInit89: document.getElementById("saStripeNoInit89").value.trim(),
+      manualPayInfo: document.getElementById("saManualPayInfo").value.trim()
+    };
+    if (sb) {
+      await sb.from("nigusina_state").upsert({
+        id: "superadmin_config",
+        payload: billingConfig,
+        updated_at: new Date().toISOString()
+      });
+    }
+    showToast("✅ Enlaces de cobro guardados en Supabase");
   }
 
   async function loadAndRender() {
@@ -5329,115 +6197,393 @@ const SuperAdminCtrl = (function () {
       tbody.innerHTML = `<tr><td colspan="6" class="helper-muted">Conectando con Supabase...</td></tr>`;
       return;
     }
+    await loadBillingConfig();
     try {
-      const [restRes, ordRes] = await Promise.all([
+      const [restRes, ordRes, payRes] = await Promise.all([
         sb.from("nigusina_restaurants").select("*").order("created_at", { ascending: true }),
-        sb.from("nigusina_orders").select("id, restaurant_slug")
+        sb.from("nigusina_orders").select("id, restaurant_slug"),
+        sb.from("nigusina_payments").select("*").order("created_at", { ascending: false }).limit(500)
       ]);
       if (restRes.error) {
         tbody.innerHTML = `<tr><td colspan="6" style="color:#B91C1C;">Error leyendo nigusina_restaurants: ${restRes.error.message}</td></tr>`;
         return;
       }
+      cachedRestaurants = restRes.data || [];
+      cachedPayments = (payRes && !payRes.error && Array.isArray(payRes.data)) ? payRes.data : [];
+
       const counts = new Map();
       for (const o of (ordRes.data || [])) {
         const sl = o.restaurant_slug || "nigusina";
         counts.set(sl, (counts.get(sl) || 0) + 1);
       }
-      const list = restRes.data || [];
-      if (badge) badge.textContent = `${list.length} ${list.length === 1 ? "restaurante" : "restaurantes"}`;
+
+      // Update KPIs
+      const curMonth = new Date().toISOString().slice(0, 7);
+      const monthTotal = cachedPayments
+        .filter(p => p.status === "CONFIRMADO" && String(p.created_at || "").slice(0, 7) === curMonth)
+        .reduce((s, p) => s + Number(p.amount || 0), 0);
+      let okCnt = 0, warnCnt = 0, dueCnt = 0;
+      for (const r of cachedRestaurants) {
+        const tl = calcTrafficLight(r);
+        if (tl.code === "OK") okCnt++;
+        else if (tl.code === "WARN") warnCnt++;
+        else if (tl.code === "DUE") dueCnt++;
+      }
+      const elMt = document.getElementById("saKpiMonthTotal");
+      const elOk = document.getElementById("saKpiOk");
+      const elWn = document.getElementById("saKpiWarn");
+      const elDu = document.getElementById("saKpiDue");
+      if (elMt) elMt.textContent = `$${OrderEngine.round2(monthTotal).toFixed(2)}`;
+      if (elOk) elOk.textContent = String(okCnt);
+      if (elWn) elWn.textContent = String(warnCnt);
+      if (elDu) elDu.textContent = String(dueCnt);
+
+      // Update restaurant filter & payment modal dropdown
+      const fRest = document.getElementById("saPayFilterRest");
+      const pRest = document.getElementById("saPayRestaurant");
+      if (fRest) {
+        const prev = fRest.value;
+        fRest.innerHTML = `<option value="">Todos los restaurantes</option>` + cachedRestaurants.map(r => `<option value="${r.slug}">${r.name || r.slug}</option>`).join("");
+        fRest.value = prev;
+      }
+      if (pRest) {
+        pRest.innerHTML = cachedRestaurants.map(r => `<option value="${r.slug}">${r.name || r.slug} (?r=${r.slug})</option>`).join("");
+      }
+
+      if (badge) badge.textContent = `${cachedRestaurants.length} ${cachedRestaurants.length === 1 ? "restaurante" : "restaurantes"}`;
       tbody.innerHTML = "";
-      if (list.length === 0) {
+      if (cachedRestaurants.length === 0) {
         tbody.innerHTML = `<tr><td colspan="6" class="helper-muted">No hay restaurantes registrados aún.</td></tr>`;
-        return;
+      } else {
+        for (const r of cachedRestaurants) {
+          const tr = document.createElement("tr");
+          const isActive = r.status !== "PAUSADO";
+          const tl = calcTrafficLight(r);
+          const cCount = counts.get(r.slug) || 0;
+          const clientUrl = `${baseSiteUrl()}?r=${encodeURIComponent(r.slug)}`;
+          const adminUrl = `${baseSiteUrl()}?r=${encodeURIComponent(r.slug)}&vista=admin`;
+          const cur = r.currency || "USD";
+          const amt = Number(r.monthly_amount || 0);
+
+          const tdName = document.createElement("td");
+          tdName.innerHTML = `<strong>${r.name || r.slug}</strong><div style="font-size:11.5px;color:var(--adm-muted);">${r.plan || "Prueba 7 Días"}</div>`;
+
+          const tdSlug = document.createElement("td");
+          tdSlug.innerHTML = `<code>?r=${r.slug}</code>`;
+
+          const tdStatus = document.createElement("td");
+          tdStatus.innerHTML = `${isActive ? `<span class="status-pill ok">🟢 ACTIVO</span>` : `<span class="status-pill off">⏸ PAUSADO</span>`}<div style="margin-top:4px;"><span class="pay-pill ${tl.cls}">${tl.label}</span></div>`;
+
+          const tdDue = document.createElement("td");
+          tdDue.innerHTML = `<div style="font-size:12.5px;font-weight:700;">${cur} ${amt.toFixed(2)}/mes</div><div style="font-size:11.5px;color:var(--adm-muted);">Vence: ${r.next_due_date || "Sin definir"}</div>`;
+
+          const tdCount = document.createElement("td");
+          tdCount.innerHTML = `<div>${cCount} cuentas</div><div style="font-size:11.5px;color:var(--adm-muted);">PIN: <code>${r.admin_pin || "2026"}</code></div>`;
+
+          const tdAct = document.createElement("td");
+          const grp = document.createElement("div");
+          grp.className = "ord-action-group";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button"; editBtn.className = "btn-ord-mini"; editBtn.textContent = "✏️ Suscripción";
+          editBtn.addEventListener("click", () => openEditRestaurantModal(r));
+
+          const payBtn = document.createElement("button");
+          payBtn.type = "button"; payBtn.className = "btn-ord-mini success"; payBtn.textContent = "💵 Pago";
+          payBtn.addEventListener("click", () => openRegisterPaymentModal(r.slug));
+
+          const billMsgBtn = document.createElement("button");
+          billMsgBtn.type = "button"; billMsgBtn.className = "btn-ord-mini primary"; billMsgBtn.textContent = "📲 Copiar / Enviar Cobro";
+          billMsgBtn.addEventListener("click", () => {
+            const payLink = r.payment_link || billingConfig.stripePro59 || DEFAULT_BILLING_CONFIG.stripePro59;
+            const msg = `Hola 👋 Te saluda *EREINEXO Creative Studio*.\n\nRecordatorio cordial de suscripción para *${r.name || r.slug}*:\n• Monto: *${cur} ${amt.toFixed(2)}*\n• Vencimiento: *${r.next_due_date || "Por confirmar"}*\n• Enlace de pago seguro: ${payLink}\n\n${billingConfig.manualPayInfo ? `También puedes pagar por:\n${billingConfig.manualPayInfo}\n\n` : ""}¡Gracias por confiar en nosotros!`;
+            if (navigator.clipboard) navigator.clipboard.writeText(msg);
+            const cleanPhone = String(r.owner_phone || "").replace(/\D/g, "");
+            if (cleanPhone) {
+              try { window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer"); } catch (e) {}
+              showToast("Mensaje copiado y abriendo WhatsApp");
+            } else {
+              showToast("Mensaje de cobro copiado al portapapeles");
+            }
+          });
+
+          const toggleBtn = document.createElement("button");
+          toggleBtn.type = "button";
+          toggleBtn.className = isActive ? "btn-ord-mini danger" : "btn-ord-mini success";
+          toggleBtn.textContent = isActive ? "⏸ Pausar" : "▶ Activar";
+          toggleBtn.addEventListener("click", async () => {
+            const nextSt = isActive ? "PAUSADO" : "ACTIVO";
+            await sb.from("nigusina_restaurants").update({ status: nextSt }).eq("slug", r.slug);
+            showToast(`${r.name || r.slug} → ${nextSt}`);
+            loadAndRender();
+          });
+
+          const cpClientBtn = document.createElement("button");
+          cpClientBtn.type = "button"; cpClientBtn.className = "btn-ord-mini"; cpClientBtn.textContent = "📋 Menú Cliente";
+          cpClientBtn.addEventListener("click", () => {
+            if (navigator.clipboard) navigator.clipboard.writeText(clientUrl);
+            showToast("Enlace Menú Cliente copiado");
+          });
+
+          const cpAdminBtn = document.createElement("button");
+          cpAdminBtn.type = "button"; cpAdminBtn.className = "btn-ord-mini"; cpAdminBtn.textContent = "📋 Link Admin";
+          cpAdminBtn.addEventListener("click", () => {
+            if (navigator.clipboard) navigator.clipboard.writeText(adminUrl);
+            showToast("Enlace Panel Admin copiado");
+          });
+
+          const openAdmBtn = document.createElement("a");
+          openAdmBtn.href = adminUrl; openAdmBtn.target = "_blank"; openAdmBtn.rel = "noopener noreferrer";
+          openAdmBtn.className = "btn-ord-mini primary"; openAdmBtn.style.textDecoration = "none"; openAdmBtn.textContent = "↗ Admin";
+
+          const resetBtn = document.createElement("button");
+          resetBtn.type = "button"; resetBtn.className = "btn-ord-mini danger"; resetBtn.textContent = "🧹 Reiniciar pedidos";
+          resetBtn.addEventListener("click", async () => {
+            await sb.from("nigusina_orders").delete().eq("restaurant_slug", r.slug);
+            const stQ = await sb.from("nigusina_state").select("payload").eq("id", r.slug).maybeSingle();
+            if (stQ.data && stQ.data.payload) {
+              const p = { ...stQ.data.payload, tableAccountSeq: {}, orderCounter: 100 };
+              await sb.from("nigusina_state").upsert({ id: r.slug, payload: p, updated_at: new Date().toISOString() });
+            }
+            showToast(`Pedidos de ${r.slug} reiniciados`);
+            loadAndRender();
+          });
+
+          grp.append(editBtn, payBtn, billMsgBtn, toggleBtn, cpClientBtn, cpAdminBtn, openAdmBtn, resetBtn);
+          tdAct.appendChild(grp);
+          tr.append(tdName, tdSlug, tdStatus, tdDue, tdCount, tdAct);
+          tbody.appendChild(tr);
+        }
       }
-      for (const r of list) {
-        const tr = document.createElement("tr");
-        const isActive = r.status !== "PAUSADO";
-        const cCount = counts.get(r.slug) || 0;
-        const clientUrl = `${baseSiteUrl()}?r=${encodeURIComponent(r.slug)}`;
-        const adminUrl = `${baseSiteUrl()}?r=${encodeURIComponent(r.slug)}&vista=admin`;
 
-        const tdName = document.createElement("td");
-        tdName.innerHTML = `<strong>${r.name || r.slug}</strong>`;
-
-        const tdSlug = document.createElement("td");
-        tdSlug.innerHTML = `<code>?r=${r.slug}</code>`;
-
-        const tdStatus = document.createElement("td");
-        tdStatus.innerHTML = isActive
-          ? `<span class="status-pill ok">🟢 ACTIVO</span>`
-          : `<span class="status-pill off">⏸ PAUSADO</span>`;
-
-        const tdCount = document.createElement("td");
-        tdCount.textContent = `${cCount} cuentas`;
-
-        const tdPin = document.createElement("td");
-        tdPin.innerHTML = `<code>${r.admin_pin || "2026"}</code>`;
-
-        const tdAct = document.createElement("td");
-        const grp = document.createElement("div");
-        grp.className = "ord-action-group";
-
-        const toggleBtn = document.createElement("button");
-        toggleBtn.type = "button";
-        toggleBtn.className = isActive ? "btn-ord-mini danger" : "btn-ord-mini success";
-        toggleBtn.textContent = isActive ? "⏸ Pausar" : "▶ Activar";
-        toggleBtn.addEventListener("click", async () => {
-          const nextSt = isActive ? "PAUSADO" : "ACTIVO";
-          await sb.from("nigusina_restaurants").update({ status: nextSt }).eq("slug", r.slug);
-          showToast(`${r.name || r.slug} → ${nextSt}`);
-          loadAndRender();
-        });
-
-        const cpClientBtn = document.createElement("button");
-        cpClientBtn.type = "button";
-        cpClientBtn.className = "btn-ord-mini";
-        cpClientBtn.textContent = "📋 Menú Cliente";
-        cpClientBtn.addEventListener("click", () => {
-          if (navigator.clipboard) navigator.clipboard.writeText(clientUrl);
-          showToast("Enlace Menú Cliente copiado");
-        });
-
-        const cpAdminBtn = document.createElement("button");
-        cpAdminBtn.type = "button";
-        cpAdminBtn.className = "btn-ord-mini";
-        cpAdminBtn.textContent = "📋 Link Admin";
-        cpAdminBtn.addEventListener("click", () => {
-          if (navigator.clipboard) navigator.clipboard.writeText(adminUrl);
-          showToast("Enlace Panel Admin copiado");
-        });
-
-        const openAdmBtn = document.createElement("a");
-        openAdmBtn.href = adminUrl;
-        openAdmBtn.target = "_blank";
-        openAdmBtn.rel = "noopener noreferrer";
-        openAdmBtn.className = "btn-ord-mini primary";
-        openAdmBtn.style.textDecoration = "none";
-        openAdmBtn.textContent = "↗ Abrir Admin";
-
-        const resetBtn = document.createElement("button");
-        resetBtn.type = "button";
-        resetBtn.className = "btn-ord-mini danger";
-        resetBtn.textContent = "🧹 Reiniciar pedidos";
-        resetBtn.addEventListener("click", async () => {
-          await sb.from("nigusina_orders").delete().eq("restaurant_slug", r.slug);
-          const stQ = await sb.from("nigusina_state").select("payload").eq("id", r.slug).maybeSingle();
-          if (stQ.data && stQ.data.payload) {
-            const p = { ...stQ.data.payload, tableAccountSeq: {}, orderCounter: 100 };
-            await sb.from("nigusina_state").upsert({ id: r.slug, payload: p, updated_at: new Date().toISOString() });
-          }
-          showToast(`Pedidos de ${r.slug} reiniciados`);
-          loadAndRender();
-        });
-
-        grp.append(toggleBtn, cpClientBtn, cpAdminBtn, openAdmBtn, resetBtn);
-        tdAct.appendChild(grp);
-        tr.append(tdName, tdSlug, tdStatus, tdCount, tdPin, tdAct);
-        tbody.appendChild(tr);
-      }
+      renderPaymentsTable();
     } catch (e) {
       tbody.innerHTML = `<tr><td colspan="6" style="color:#B91C1C;">Error inesperado al cargar restaurantes.</td></tr>`;
     }
+  }
+
+  function renderPaymentsTable() {
+    const tb = document.getElementById("saPaymentsTbody");
+    if (!tb) return;
+    const fRest = (document.getElementById("saPayFilterRest")?.value || "").trim();
+    const fMonth = (document.getElementById("saPayFilterMonth")?.value || "").trim();
+    const list = cachedPayments.filter(p => {
+      if (fRest && p.restaurant_slug !== fRest) return false;
+      if (fMonth && String(p.created_at || "").slice(0, 7) !== fMonth) return false;
+      return true;
+    });
+    tb.innerHTML = "";
+    if (list.length === 0) {
+      tb.innerHTML = `<tr><td colspan="7" class="helper-muted">No hay pagos registrados con este filtro.</td></tr>`;
+      return;
+    }
+    const restMap = new Map(cachedRestaurants.map(r => [r.slug, r.name || r.slug]));
+    for (const p of list) {
+      const tr = document.createElement("tr");
+      const recId = p.receipt_id || p.id;
+      const rName = restMap.get(p.restaurant_slug) || p.restaurant_slug;
+      const isConfirmed = p.status === "CONFIRMADO";
+
+      tr.innerHTML = `
+        <td><strong>${recId}</strong></td>
+        <td style="font-size:12px;">${new Date(p.created_at || Date.now()).toLocaleDateString()}</td>
+        <td><strong>${rName}</strong></td>
+        <td><div>${p.concept || "Mensualidad"}</div><div style="font-size:11.5px;color:var(--adm-muted);">${p.method || "—"}${p.reference_code ? ` · Ref: ${p.reference_code}` : ""}</div></td>
+        <td><strong>${p.currency || "USD"} ${Number(p.amount || 0).toFixed(2)}</strong></td>
+        <td><span class="status-pill ${isConfirmed ? "ok" : "off"}">${isConfirmed ? "CONFIRMADO" : "POR_VERIFICAR"}</span></td>
+      `;
+
+      const tdAct = document.createElement("td");
+      const grp = document.createElement("div");
+      grp.className = "ord-action-group";
+
+      if (p.proof_image) {
+        const pvBtn = document.createElement("button");
+        pvBtn.type = "button"; pvBtn.className = "btn-ord-mini"; pvBtn.textContent = "📎 Ver Comprobante";
+        pvBtn.addEventListener("click", () => {
+          document.getElementById("proofViewerTitle").textContent = `Comprobante — ${recId}`;
+          document.getElementById("proofViewerImg").src = p.proof_image;
+          document.getElementById("proofViewerModal").classList.add("open");
+        });
+        grp.appendChild(pvBtn);
+      }
+
+      if (!isConfirmed) {
+        const confBtn = document.createElement("button");
+        confBtn.type = "button"; confBtn.className = "btn-ord-mini success"; confBtn.textContent = "✅ Confirmar";
+        confBtn.addEventListener("click", () => confirmPendingPayment(p));
+        grp.appendChild(confBtn);
+      }
+
+      const recBtn = document.createElement("button");
+      recBtn.type = "button"; recBtn.className = "btn-ord-mini primary"; recBtn.textContent = "🧾 Ver / Imprimir Recibo";
+      recBtn.addEventListener("click", () => openReceiptModal(p, rName));
+      grp.appendChild(recBtn);
+
+      tdAct.appendChild(grp);
+      tr.appendChild(tdAct);
+      tb.appendChild(tr);
+    }
+  }
+
+  function openEditRestaurantModal(r) {
+    document.getElementById("saEditSlug").value = r.slug;
+    document.getElementById("saEditName").value = r.name || r.slug;
+    document.getElementById("saEditPlan").value = r.plan || "Prueba 7 Días";
+    document.getElementById("saEditAmount").value = Number(r.monthly_amount || 0);
+    document.getElementById("saEditCurrency").value = r.currency || "USD";
+    document.getElementById("saEditDueDate").value = r.next_due_date || "";
+    document.getElementById("saEditOwnerPhone").value = r.owner_phone || "";
+    document.getElementById("saEditPaymentLink").value = r.payment_link || "";
+    document.getElementById("saEditRestModal").classList.add("open");
+  }
+
+  async function handleSaveEditRestaurant() {
+    const sb = CloudSync.getClient();
+    const slug = document.getElementById("saEditSlug").value;
+    if (!sb || !slug) return;
+    const payload = {
+      name: document.getElementById("saEditName").value.trim() || slug,
+      plan: document.getElementById("saEditPlan").value,
+      monthly_amount: Math.max(0, Number(document.getElementById("saEditAmount").value || 0)),
+      currency: document.getElementById("saEditCurrency").value || "USD",
+      next_due_date: document.getElementById("saEditDueDate").value || null,
+      owner_phone: document.getElementById("saEditOwnerPhone").value.trim(),
+      payment_link: document.getElementById("saEditPaymentLink").value.trim()
+    };
+    const { error } = await sb.from("nigusina_restaurants").update(payload).eq("slug", slug);
+    if (error) { showToast(`Error guardando: ${error.message}`); return; }
+    document.getElementById("saEditRestModal").classList.remove("open");
+    showToast("✅ Suscripción actualizada");
+    loadAndRender();
+  }
+
+  function openRegisterPaymentModal(slug) {
+    pendingProofImage = "";
+    const pv = document.getElementById("saPayProofPreview");
+    if (pv) { pv.src = ""; pv.style.display = "none"; }
+    const fIn = document.getElementById("saPayProofFile");
+    if (fIn) fIn.value = "";
+    document.getElementById("saPayRef").value = "";
+    document.getElementById("saPayNotes").value = "";
+    const recId = nextReceiptId();
+    document.getElementById("saPayReceiptPreview").textContent = `Recibo automático: ${recId}`;
+    const pRest = document.getElementById("saPayRestaurant");
+    if (slug && pRest) pRest.value = slug;
+    const r = cachedRestaurants.find(x => x.slug === (pRest ? pRest.value : slug));
+    document.getElementById("saPayAmount").value = r && Number(r.monthly_amount) > 0 ? Number(r.monthly_amount).toFixed(2) : "59.00";
+    document.getElementById("saPayCurrency").value = (r && r.currency) || "USD";
+    document.getElementById("saRegisterPayModal").classList.add("open");
+  }
+
+  async function handleSavePayment() {
+    const sb = CloudSync.getClient();
+    if (!sb) { showToast("Sin conexión a Supabase"); return; }
+    const slug = document.getElementById("saPayRestaurant").value;
+    const concept = document.getElementById("saPayConcept").value;
+    const status = document.getElementById("saPayStatus").value;
+    const amount = OrderEngine.round2(Number(document.getElementById("saPayAmount").value || 0));
+    const currency = document.getElementById("saPayCurrency").value || "USD";
+    const method = document.getElementById("saPayMethod").value;
+    const ref = document.getElementById("saPayRef").value.trim();
+    const notes = document.getElementById("saPayNotes").value.trim();
+    if (!slug || amount <= 0) { showToast("Selecciona restaurante y monto válido"); return; }
+
+    const receiptId = nextReceiptId();
+    const row = {
+      receipt_id: receiptId,
+      restaurant_slug: slug,
+      concept,
+      amount,
+      currency,
+      method,
+      reference_code: ref,
+      proof_image: pendingProofImage || "",
+      status,
+      notes,
+      created_at: new Date().toISOString()
+    };
+    const { error } = await sb.from("nigusina_payments").insert(row);
+    if (error) { showToast(`Error guardando pago: ${error.message}`); return; }
+
+    if (status === "CONFIRMADO" && concept === "Mensualidad") {
+      const rest = cachedRestaurants.find(x => x.slug === slug);
+      const nextDue = add30DaysIso(rest ? rest.next_due_date : null);
+      await sb.from("nigusina_restaurants").update({ next_due_date: nextDue, status: "ACTIVO" }).eq("slug", slug);
+    }
+
+    document.getElementById("saRegisterPayModal").classList.remove("open");
+    showToast(`✅ Pago ${receiptId} registrado`);
+    loadAndRender();
+  }
+
+  async function confirmPendingPayment(p) {
+    const sb = CloudSync.getClient();
+    if (!sb) return;
+    const matchCol = p.receipt_id ? "receipt_id" : "id";
+    const matchVal = p.receipt_id || p.id;
+    const { error } = await sb.from("nigusina_payments").update({ status: "CONFIRMADO" }).eq(matchCol, matchVal);
+    if (error) { showToast(`Error confirmando: ${error.message}`); return; }
+    if (p.concept === "Mensualidad") {
+      const rest = cachedRestaurants.find(x => x.slug === p.restaurant_slug);
+      const nextDue = add30DaysIso(rest ? rest.next_due_date : null);
+      await sb.from("nigusina_restaurants").update({ next_due_date: nextDue, status: "ACTIVO" }).eq("slug", p.restaurant_slug);
+    }
+    showToast(`✅ Pago ${matchVal} confirmado (+30 días si es Mensualidad)`);
+    loadAndRender();
+  }
+
+  function openReceiptModal(p, restName) {
+    const recId = p.receipt_id || p.id;
+    const dateStr = new Date(p.created_at || Date.now()).toLocaleString();
+    const isPaid = p.status === "CONFIRMADO";
+    document.getElementById("receiptCardBody").innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px;border-bottom:2px solid #C8A253;padding-bottom:14px;">
+        <div>
+          <h2 style="font-family:var(--font-serif);font-size:26px;margin:0;color:#11100D;">EREINEXO Creative Studio</h2>
+          <p style="margin:2px 0 0;font-size:12.5px;color:#666055;">ereinexo@waniuyenuhn.com</p>
+          <p style="margin:2px 0 0;font-size:12px;color:#666055;">Plataforma SaaS · Menús Digitales QR</p>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:11px;font-weight:700;color:#666055;text-transform:uppercase;">Recibo Oficial</div>
+          <div style="font-size:18px;font-weight:800;color:#11100D;">${recId}</div>
+          <div style="font-size:12px;color:#666055;">${dateStr}</div>
+        </div>
+      </div>
+      <div class="receipt-row"><span>Restaurante</span><strong>${restName}</strong></div>
+      <div class="receipt-row"><span>Concepto</span><strong>${p.concept || "Mensualidad"}</strong></div>
+      <div class="receipt-row"><span>Método de pago</span><strong>${p.method || "—"}</strong></div>
+      <div class="receipt-row"><span>N° de Referencia</span><strong>${p.reference_code || "N/A"}</strong></div>
+      <div class="receipt-row" style="font-size:17px;margin-top:8px;padding-top:12px;border-top:2px solid #11100D;">
+        <span><strong>MONTO PAGADO</strong></span>
+        <strong style="color:#059669;">${p.currency || "USD"} ${Number(p.amount || 0).toFixed(2)}</strong>
+      </div>
+      ${p.notes ? `<p style="font-size:12px;color:#666055;margin-top:12px;"><strong>Notas:</strong> ${p.notes}</p>` : ""}
+      <div style="text-align:center;margin-top:22px;">
+        <span class="receipt-stamp" style="${isPaid ? "" : "border-color:#B45309;color:#B45309;"}">${isPaid ? "PAGADO" : "POR VERIFICAR"}</span>
+      </div>
+    `;
+    document.getElementById("receiptModal").classList.add("open");
+  }
+
+  function exportPaymentsCsv() {
+    if (!cachedPayments.length) { showToast("No hay pagos para exportar"); return; }
+    const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const headers = ["Recibo #", "Fecha", "Restaurante Slug", "Concepto", "Método", "Referencia", "Moneda", "Monto", "Estado", "Notas"];
+    const rows = [headers.map(esc).join(",")];
+    for (const p of cachedPayments) {
+      rows.push([
+        p.receipt_id || p.id, p.created_at, p.restaurant_slug, p.concept,
+        p.method, p.reference_code || "", p.currency || "USD",
+        Number(p.amount || 0).toFixed(2), p.status, p.notes || ""
+      ].map(esc).join(","));
+    }
+    const blob = new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `EREINEXO_Pagos_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    showToast("CSV de pagos descargado");
   }
 
   async function handleCreate() {
@@ -5447,6 +6593,12 @@ const SuperAdminCtrl = (function () {
     const slug = document.getElementById("saNewSlug").value.trim().toLowerCase().replace(/[^a-z0-9-]/g, "");
     const pin = document.getElementById("saNewPin").value.trim() || "2026";
     const taxRate = Math.max(0, Number(document.getElementById("saNewTax").value || 15));
+    const plan = document.getElementById("saNewPlan").value;
+    const monthlyAmount = Math.max(0, Number(document.getElementById("saNewAmount").value || 0));
+    const currency = document.getElementById("saNewCurrency").value || "USD";
+    const nextDueDate = document.getElementById("saNewDueDate").value || null;
+    const ownerPhone = document.getElementById("saNewOwnerPhone").value.trim();
+    const paymentLink = document.getElementById("saNewPaymentLink").value.trim();
     const template = document.getElementById("saNewTemplate").value;
 
     if (!name || !slug) { showToast("Completa nombre y slug válido"); return; }
@@ -5466,10 +6618,9 @@ const SuperAdminCtrl = (function () {
     }
 
     const { error: rErr } = await sb.from("nigusina_restaurants").upsert({
-      slug,
-      name,
-      status: "ACTIVO",
-      admin_pin: pin
+      slug, name, status: "ACTIVO", admin_pin: pin,
+      plan, monthly_amount: monthlyAmount, currency,
+      next_due_date: nextDueDate, owner_phone: ownerPhone, payment_link: paymentLink
     });
     if (rErr) { showToast(`Error: ${rErr.message}`); return; }
 
@@ -5510,7 +6661,11 @@ const SuperAdminCtrl = (function () {
     showToast("Clave maestra actualizada");
   }
 
-  return { loadAndRender, handleCreate, handleSaveMasterKey };
+  return {
+    loadAndRender, handleCreate, handleSaveMasterKey, handleSaveBillingConfig,
+    applyPlanPreset, openRegisterPaymentModal, handleSavePayment,
+    handleSaveEditRestaurant, renderPaymentsTable, exportPaymentsCsv, setPendingProofImage
+  };
 })();
 
 // Boot
@@ -5521,7 +6676,7 @@ if (currentView === "superadmin") {
   document.getElementById("clientShell").classList.add("hidden");
   document.getElementById("superAdminLoginModal").classList.add("open");
   CloudSync.init();
-} else if (currentView === "admin") {
+} else if (currentView === "admin" || currentView === "cocina") {
   document.getElementById("clientShell").classList.add("hidden");
   CloudSync.init().then(() => {
     document.getElementById("adminPinInput").value = "";
