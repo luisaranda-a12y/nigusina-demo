@@ -1588,6 +1588,68 @@ button {
   border-color: #141419;
   color: var(--gold);
 }
+.floating-admin-return {
+  position: fixed;
+  bottom: 84px;
+  right: 16px;
+  z-index: 80;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #141419;
+  color: var(--gold);
+  border: 1.5px solid var(--gold);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  display: none;
+}
+.paused-screen {
+  display: none;
+  min-height: 100vh;
+  background: radial-gradient(ellipse 80% 420px at 50% -60px, rgba(200, 162, 83, 0.16), transparent 72%), #0C0C0F;
+  color: #F6F1E7;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+.paused-screen.active {
+  display: flex;
+}
+.paused-card {
+  max-width: 460px;
+  background: #15151A;
+  border: 1px solid rgba(200, 162, 83, 0.35);
+  border-radius: 20px;
+  padding: 34px 26px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+.superadmin-shell {
+  display: none;
+  min-height: 100vh;
+  background: var(--adm-bg);
+  color: var(--adm-text);
+  padding-bottom: 60px;
+}
+.superadmin-shell.active {
+  display: block;
+}
+.sa-header {
+  background: #141419;
+  color: #F6F1E7;
+  border-bottom: 1px solid rgba(200, 162, 83, 0.3);
+  padding: 16px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sa-container {
+  max-width: 1180px;
+  margin: 22px auto 0;
+  padding: 0 18px;
+}
 .cloud-pill {
   display: inline-flex;
   align-items: center;
@@ -1647,7 +1709,6 @@ button {
           <button id="langEsBtn" class="lang-btn active" type="button">ES</button>
           <button id="langEnBtn" class="lang-btn" type="button">EN</button>
         </div>
-        <button id="openAdminLoginBtn" class="admin-trigger" type="button">Admin</button>
       </div>
     </div>
   </header>
@@ -1691,6 +1752,21 @@ button {
       </div>
       <button id="viewOrderBtn" class="btn-view-order" type="button" disabled>Ver pedido</button>
     </div>
+  </div>
+</div>
+
+<!-- Discreet Floating Return to Admin (ONLY when adminAuthenticated === true) -->
+<button id="floatingReturnAdminBtn" class="floating-admin-return" type="button">⚙️ Volver a Admin</button>
+
+<!-- ==================== PAUSED RESTAURANT SCREEN ==================== -->
+<div id="pausedScreen" class="paused-screen">
+  <div class="paused-card">
+    <div style="font-size:40px;margin-bottom:10px;">⏸</div>
+    <h2 id="pausedBrandTitle" style="font-family:var(--font-serif);font-size:28px;margin:0 0 10px;color:var(--gold);">Restaurante en Pausa</h2>
+    <p style="font-size:14.5px;color:var(--text-secondary);margin:0 0 18px;line-height:1.6;">
+      Este menú digital se encuentra temporalmente pausado. Por favor consulta directamente con el personal del restaurante o contacta a soporte de <strong>EREINEXO Creative Studio</strong>.
+    </p>
+    <span class="admin-badge">Plataforma EREINEXO SaaS</span>
   </div>
 </div>
 
@@ -1988,6 +2064,7 @@ button {
           <button id="addWaiterBtn" class="btn-adm-primary" type="button">+ Registrar Mesero</button>
         </div>
         <div id="admStaffGrid" class="staff-grid"></div>
+        <div id="admStaffSummaryWrap" style="margin-top:22px;"></div>
       </section>
 
       <!-- TAB 5: SETTINGS & DRIVE -->
@@ -2141,6 +2218,104 @@ button {
       <button id="goToOrdersFromAlertBtn" class="btn-gold" type="button" style="flex:1;">Ver Cuenta y Cobrar</button>
     </div>
   </div>
+</div>
+
+<!-- ==================== SUPER ADMIN LOGIN MODAL ==================== -->
+<div id="superAdminLoginModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="saLoginTitle">
+  <div class="modal-panel" style="max-width:410px;">
+    <div class="modal-header">
+      <h3 class="modal-title" id="saLoginTitle">EREINEXO · Súper Admin</h3>
+    </div>
+    <p style="font-size:13px;color:var(--text-secondary);margin:0 0 14px;">Ingresa la clave maestra de la plataforma SaaS para gestionar todos los restaurantes.</p>
+    <input id="superAdminPinInput" class="dark-input" type="password" placeholder="Clave maestra" style="margin-bottom:10px;">
+    <p id="superAdminPinError" style="display:none;color:var(--danger);font-size:12.5px;margin:0 0 10px;"></p>
+    <button id="superAdminLoginSubmitBtn" class="btn-gold" type="button" style="width:100%;">Ingresar a Súper Admin</button>
+  </div>
+</div>
+
+<!-- ==================== SUPER ADMIN PANEL (EREINEXO SaaS) ==================== -->
+<div id="superAdminShell" class="superadmin-shell">
+  <header class="sa-header">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="admin-brand-logo">E</div>
+      <div>
+        <h1 style="font-family:var(--font-serif);font-size:22px;margin:0;color:#F6F1E7;">EREINEXO Creative Studio</h1>
+        <span class="admin-badge">Súper Admin Multi-Restaurante</span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span id="saCloudBadge" class="cloud-pill local">🟡 Conectando nube...</span>
+      <button id="saRefreshBtn" class="btn-adm-secondary" type="button">🔄 Actualizar</button>
+      <button id="saLogoutBtn" class="btn-adm-danger" type="button">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <main class="sa-container">
+    <section class="admin-card">
+      <h2>Crear Nuevo Restaurante (10 segundos)</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="saNewName">Nombre del restaurante</label>
+          <input id="saNewName" class="light-input" type="text" placeholder="Ej. La Marisquería Dorada">
+        </div>
+        <div class="field">
+          <label for="saNewSlug">Slug único en URL (?r=slug)</label>
+          <input id="saNewSlug" class="light-input" type="text" placeholder="la-marisqueria-dorada">
+        </div>
+        <div class="field">
+          <label for="saNewPin">PIN inicial del Admin</label>
+          <input id="saNewPin" class="light-input" type="text" value="2026">
+        </div>
+        <div class="field">
+          <label for="saNewTax">% de Tax por defecto</label>
+          <input id="saNewTax" class="light-input" type="number" step="0.5" min="0" max="50" value="15">
+        </div>
+        <div class="field full">
+          <label for="saNewTemplate">Plantilla inicial del menú</label>
+          <select id="saNewTemplate" class="light-input">
+            <option value="demo">Inicializar con menú demo de NIGUSINA (recomendado para arrancar rápido o hacer demos)</option>
+            <option value="empty">Empezar vacío (solo categorías base)</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <button id="saCreateRestaurantBtn" class="btn-adm-primary" type="button">+ Crear Restaurante en Supabase</button>
+      </div>
+    </section>
+
+    <section class="admin-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+        <h2 style="margin:0;">Restaurantes Registrados</h2>
+        <span id="saCountBadge" class="admin-badge" style="color:#7A5C18;">0 restaurantes</span>
+      </div>
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th>Restaurante</th>
+              <th>Slug</th>
+              <th>Estado</th>
+              <th>Cuentas</th>
+              <th>PIN Admin</th>
+              <th>Acciones Rápidas</th>
+            </tr>
+          </thead>
+          <tbody id="saRestaurantsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="admin-card">
+      <h2>Seguridad de Súper Admin</h2>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+        <div class="field" style="flex:1;min-width:220px;">
+          <label for="saMasterKeyInput">Clave maestra de Súper Admin</label>
+          <input id="saMasterKeyInput" class="light-input" type="text" placeholder="EREINEXO2026">
+        </div>
+        <button id="saSaveMasterKeyBtn" class="btn-adm-primary" type="button">Actualizar clave maestra</button>
+      </div>
+    </section>
+  </main>
 </div>
 
 <script>
@@ -2551,11 +2726,23 @@ const DEFAULT_STATE = {
 /* ============================================================================
    CORE BUSINESS LOGIC & VALIDATION ENGINE (Client + Server-Mirror Validator)
    ============================================================================ */
-const STORAGE_KEY = "nigusina_qr_menu_v1";
+/* ============================================================================
+   MULTI-RESTAURANT ROUTING (SaaS EREINEXO)
+   ============================================================================ */
+const URL_PARAMS = new URLSearchParams(window.location.search);
+const currentSlug = (URL_PARAMS.get("r") || "nigusina").trim().toLowerCase().replace(/[^a-z0-9-]/g, "") || "nigusina";
+const rawVista = (URL_PARAMS.get("vista") || "").trim().toLowerCase();
+const currentView = rawVista === "superadmin" ? "superadmin" : (rawVista === "admin" ? "admin" : "client");
+const SUPERADMIN_KEY_STORAGE = "ereinexo_superadmin_master_key_v1";
+
+const STORAGE_KEY = `nigusina_qr_menu_v2_${currentSlug}`;
 
 function safeLoadState() {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    let raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw && currentSlug === "nigusina") {
+      raw = window.localStorage.getItem("nigusina_qr_menu_v1");
+    }
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && parsed.settings && Array.isArray(parsed.products)) {
@@ -3430,6 +3617,9 @@ function closeAdminMobileDrawer() {
 
 function openAdminPanel() {
   document.getElementById("clientShell").classList.add("hidden");
+  document.getElementById("pausedScreen").classList.remove("active");
+  const flBtn = document.getElementById("floatingReturnAdminBtn");
+  if (flBtn) flBtn.style.display = "none";
   document.getElementById("adminShell").classList.add("active");
   renderAdminAll();
 }
@@ -3438,12 +3628,24 @@ function closeAdminPanel() {
   closeAdminMobileDrawer();
   document.getElementById("adminShell").classList.remove("active");
   document.getElementById("clientShell").classList.remove("hidden");
+  const flBtn = document.getElementById("floatingReturnAdminBtn");
+  if (flBtn) flBtn.style.display = adminAuthenticated ? "inline-flex" : "none";
   applyThemeTokens();
   renderClientHeaderAndHero();
   renderCategories();
   renderMenu();
   renderStickyBar();
   renderClientLiveOrders();
+}
+
+function showPausedScreen(brandName) {
+  document.getElementById("clientShell").classList.add("hidden");
+  document.getElementById("adminShell").classList.remove("active");
+  const flBtn = document.getElementById("floatingReturnAdminBtn");
+  if (flBtn) flBtn.style.display = "none";
+  const title = document.getElementById("pausedBrandTitle");
+  if (title) title.textContent = `${brandName || currentSlug.toUpperCase()} — Menú Pausado`;
+  document.getElementById("pausedScreen").classList.add("active");
 }
 
 function switchAdminTab(tabName) {
@@ -3684,8 +3886,8 @@ function renderAdminProducts() {
 function buildTableUrl(table) {
   const customBase = (appState.settings.qrBaseUrl || "").trim();
   const base = customBase || `${window.location.origin}${window.location.pathname}`;
-  const sep = base.includes("?") ? "&" : "?";
-  return `${base}${sep}mesa=${encodeURIComponent(table)}`;
+  const cleanBase = base.split("?")[0];
+  return `${cleanBase}?r=${encodeURIComponent(currentSlug)}&mesa=${encodeURIComponent(table)}`;
 }
 
 function downloadTableQrPng(table) {
@@ -3896,7 +4098,7 @@ function triggerAdminBillAlert(order) {
   }
 }
 
-const MY_ORDERS_KEY = "nigusina_my_orders_v1";
+const MY_ORDERS_KEY = `nigusina_my_orders_v2_${currentSlug}`;
 function getClientOrderIds() {
   try {
     const arr = JSON.parse(window.localStorage.getItem(MY_ORDERS_KEY) || "[]");
@@ -4070,47 +4272,99 @@ function openCloseAccountModal(orderNumber) {
 
 function renderAdminStaff() {
   const grid = document.getElementById("admStaffGrid");
+  const sumWrap = document.getElementById("admStaffSummaryWrap");
   if (!grid) return;
   grid.innerHTML = "";
   const waiters = appState.waiters || [];
+  const orders = (appState.orders || []).filter(o => o.status !== "RECHAZADO");
+
   if (waiters.length === 0) {
     grid.innerHTML = `<p class="helper-muted">No hay meseros registrados aún.</p>`;
-    return;
-  }
-  for (const w of waiters) {
-    const card = document.createElement("div");
-    card.className = "staff-card";
+  } else {
+    for (const w of waiters) {
+      const card = document.createElement("div");
+      card.className = "staff-card";
 
-    const av = document.createElement("div");
-    av.className = "staff-avatar";
-    if (w.photo) {
-      const img = document.createElement("img");
-      img.src = w.photo;
-      img.alt = w.name;
-      av.appendChild(img);
-    } else {
-      av.textContent = (w.name || "M").slice(0, 1).toUpperCase();
+      const av = document.createElement("div");
+      av.className = "staff-avatar";
+      if (w.photo) {
+        const img = document.createElement("img");
+        img.src = w.photo;
+        img.alt = w.name;
+        av.appendChild(img);
+      } else {
+        av.textContent = (w.name || "M").slice(0, 1).toUpperCase();
+      }
+
+      const info = document.createElement("div");
+      info.style.flex = "1";
+      info.innerHTML = `<strong style="display:block;font-size:14px;">${w.name}</strong><span style="font-size:12px;color:var(--adm-muted);">PIN / ID: ${w.pin || "—"}</span>`;
+
+      const rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "btn-adm-danger";
+      rm.textContent = "Eliminar";
+      rm.addEventListener("click", () => {
+        appState.waiters = (appState.waiters || []).filter(x => x.id !== w.id);
+        safeSaveState(appState);
+        renderAdminStaff();
+        renderAdminTables();
+        renderAdminOrders();
+        showToast(`Mesero ${w.name} eliminado`);
+      });
+
+      card.append(av, info, rm);
+      grid.appendChild(card);
+    }
+  }
+
+  if (sumWrap) {
+    const statsMap = new Map();
+    for (const w of waiters) {
+      statsMap.set(w.id, { name: w.name, accounts: 0, tables: new Map(), totalTip: 0 });
+    }
+    for (const o of orders) {
+      if (!o.waiterId && (!o.waiterName || o.waiterName === "Sin asignar")) continue;
+      const key = o.waiterId || o.waiterName;
+      if (!statsMap.has(key)) {
+        statsMap.set(key, { name: o.waiterName || "Sin asignar", accounts: 0, tables: new Map(), totalTip: 0 });
+      }
+      const st = statsMap.get(key);
+      st.accounts += 1;
+      const tip = Number(o.tipAmount || 0);
+      st.totalTip = OrderEngine.round2(st.totalTip + tip);
+      const tKey = `Mesa ${o.table}`;
+      st.tables.set(tKey, OrderEngine.round2((st.tables.get(tKey) || 0) + tip));
     }
 
-    const info = document.createElement("div");
-    info.style.flex = "1";
-    info.innerHTML = `<strong style="display:block;font-size:14px;">${w.name}</strong><span style="font-size:12px;color:var(--adm-muted);">PIN / ID: ${w.pin || "—"}</span>`;
+    const rowsHtml = Array.from(statsMap.values()).map(st => {
+      const tableBreakdown = st.tables.size > 0
+        ? Array.from(st.tables.entries()).map(([t, tp]) => `${t} (${fmtPrice(tp)})`).join(" · ")
+        : "Sin mesas asignadas aún";
+      return `<tr>
+        <td><strong>${st.name}</strong></td>
+        <td>${st.accounts}</td>
+        <td>${tableBreakdown}</td>
+        <td><strong style="color:#059669;">${fmtPrice(st.totalTip)}</strong></td>
+      </tr>`;
+    }).join("");
 
-    const rm = document.createElement("button");
-    rm.type = "button";
-    rm.className = "btn-adm-danger";
-    rm.textContent = "Eliminar";
-    rm.addEventListener("click", () => {
-      appState.waiters = (appState.waiters || []).filter(x => x.id !== w.id);
-      safeSaveState(appState);
-      renderAdminStaff();
-      renderAdminTables();
-      renderAdminOrders();
-      showToast(`Mesero ${w.name} eliminado`);
-    });
-
-    card.append(av, info, rm);
-    grid.appendChild(card);
+    sumWrap.innerHTML = `
+      <h3 style="margin:0 0 10px;font-family:var(--font-serif);font-size:21px;">Resumen de Mesas Atendidas y Propinas por Mesero</h3>
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th>Mesero</th>
+              <th>Cuentas</th>
+              <th>Mesas atendidas y propina por mesa</th>
+              <th>Propina Total</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml || `<tr><td colspan="4" class="helper-muted">Sin actividad registrada aún.</td></tr>`}</tbody>
+        </table>
+      </div>
+    `;
   }
 }
 
@@ -4322,13 +4576,13 @@ function bindEvents() {
     if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => showToast("Mensaje copiado"));
   });
 
-  // Admin Login
-  document.getElementById("openAdminLoginBtn").addEventListener("click", () => {
-    if (adminAuthenticated) { openAdminPanel(); return; }
-    document.getElementById("adminPinInput").value = "";
-    document.getElementById("adminPinError").style.display = "none";
-    document.getElementById("adminLoginModal").classList.add("open");
-  });
+  // Admin Login (only via ?r=<slug>&vista=admin or floating button when already authenticated)
+  const flReturnBtn = document.getElementById("floatingReturnAdminBtn");
+  if (flReturnBtn) {
+    flReturnBtn.addEventListener("click", () => {
+      if (adminAuthenticated) openAdminPanel();
+    });
+  }
   document.getElementById("closeAdminLoginBtn").addEventListener("click", () => document.getElementById("adminLoginModal").classList.remove("open"));
   document.getElementById("adminLoginSubmitBtn").addEventListener("click", () => {
     const pin = document.getElementById("adminPinInput").value.trim();
@@ -4342,6 +4596,48 @@ function bindEvents() {
       err.style.display = "block";
     }
   });
+
+  // Super Admin Login & Actions
+  const saLoginBtn = document.getElementById("superAdminLoginSubmitBtn");
+  if (saLoginBtn) {
+    saLoginBtn.addEventListener("click", async () => {
+      const key = document.getElementById("superAdminPinInput").value.trim();
+      const expected = window.localStorage.getItem(SUPERADMIN_KEY_STORAGE) || "EREINEXO2026";
+      if (key === expected) {
+        document.getElementById("superAdminLoginModal").classList.remove("open");
+        document.getElementById("superAdminShell").classList.add("active");
+        document.getElementById("saMasterKeyInput").value = expected;
+        if (typeof SuperAdminCtrl !== "undefined") await SuperAdminCtrl.loadAndRender();
+      } else {
+        const err = document.getElementById("superAdminPinError");
+        err.textContent = "Clave maestra incorrecta.";
+        err.style.display = "block";
+      }
+    });
+  }
+  const saRefreshBtn = document.getElementById("saRefreshBtn");
+  if (saRefreshBtn) saRefreshBtn.addEventListener("click", () => SuperAdminCtrl.loadAndRender());
+  const saLogoutBtn = document.getElementById("saLogoutBtn");
+  if (saLogoutBtn) saLogoutBtn.addEventListener("click", () => {
+    document.getElementById("superAdminShell").classList.remove("active");
+    document.getElementById("superAdminPinInput").value = "";
+    document.getElementById("superAdminLoginModal").classList.add("open");
+  });
+  const saNewName = document.getElementById("saNewName");
+  const saNewSlug = document.getElementById("saNewSlug");
+  if (saNewName && saNewSlug) {
+    saNewName.addEventListener("input", () => {
+      saNewSlug.value = saNewName.value
+        .toLowerCase()
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    });
+  }
+  const saCreateBtn = document.getElementById("saCreateRestaurantBtn");
+  if (saCreateBtn) saCreateBtn.addEventListener("click", () => SuperAdminCtrl.handleCreate());
+  const saSaveKeyBtn = document.getElementById("saSaveMasterKeyBtn");
+  if (saSaveKeyBtn) saSaveKeyBtn.addEventListener("click", () => SuperAdminCtrl.handleSaveMasterKey());
 
   // Admin Navigation
   document.getElementById("exitAdminBtn").addEventListener("click", closeAdminPanel);
@@ -4495,6 +4791,9 @@ function bindEvents() {
     appState.settings.bannerMode = document.getElementById("setBannerMode").value || "image";
     appState.settings.driveCrmUrl = document.getElementById("setDriveCrmUrl").value.trim();
     safeSaveState(appState);
+    if (typeof CloudSync !== "undefined" && CloudSync.updateRestaurantMeta) {
+      CloudSync.updateRestaurantMeta(currentSlug, appState.settings.brandName, appState.settings.adminPin);
+    }
     applyThemeTokens();
     document.getElementById("admHeaderBrand").textContent = appState.settings.brandName;
     const mb = document.getElementById("admMobileBrand");
@@ -4725,10 +5024,12 @@ const CloudSync = (function () {
 
   function setBadge(isOnline, msg) {
     online = isOnline;
-    const el = document.getElementById("cloudStatusBadge");
-    if (!el) return;
-    el.className = isOnline ? "cloud-pill online" : "cloud-pill local";
-    el.textContent = msg || (isOnline ? "🟢 Conectado en vivo (Supabase)" : "🟡 Modo local (falta Supabase)");
+    const text = msg || (isOnline ? "🟢 Conectado en vivo (Supabase)" : "🟡 Modo local (falta Supabase)");
+    const cls = isOnline ? "cloud-pill online" : "cloud-pill local";
+    ["cloudStatusBadge", "saCloudBadge"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.className = cls; el.textContent = text; }
+    });
   }
 
   function mapRowToOrder(row) {
@@ -4794,6 +5095,18 @@ const CloudSync = (function () {
 
     try {
       sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      if (currentView === "superadmin") {
+        const { data, error } = await sb.from("nigusina_state").select("payload").eq("id", "__superadmin__").maybeSingle();
+        if (error) {
+          setBadge(false, "🟡 Falta ejecutar SQL en Supabase");
+          return;
+        }
+        if (data && data.payload && data.payload.masterKey) {
+          try { window.localStorage.setItem(SUPERADMIN_KEY_STORAGE, data.payload.masterKey); } catch (e) {}
+        }
+        setBadge(true, "🟢 Conectado en vivo (Supabase)");
+        return;
+      }
       const ok = await pullAll();
       if (ok) {
         setBadge(true, "🟢 Conectado en vivo (Supabase)");
@@ -4809,19 +5122,56 @@ const CloudSync = (function () {
   async function pullAll() {
     if (!sb) return false;
     try {
-      const [stRes, ordRes] = await Promise.all([
-        sb.from("nigusina_state").select("payload").eq("id", "main").maybeSingle(),
-        sb.from("nigusina_orders").select("*").order("created_at", { ascending: false }).limit(200)
+      const [restRes, stRes, ordRes] = await Promise.all([
+        sb.from("nigusina_restaurants").select("*").eq("slug", currentSlug).maybeSingle(),
+        sb.from("nigusina_state").select("payload").eq("id", currentSlug).maybeSingle(),
+        sb.from("nigusina_orders").select("*").eq("restaurant_slug", currentSlug).order("created_at", { ascending: false }).limit(200)
       ]);
-      if (stRes.error || ordRes.error) return false;
+      if (restRes.error || stRes.error || ordRes.error) return false;
 
-      if (stRes.data && stRes.data.payload) {
-        const p = stRes.data.payload;
+      if (restRes.data) {
+        if (restRes.data.admin_pin) appState.settings.adminPin = restRes.data.admin_pin;
+        if (restRes.data.status === "PAUSADO" && currentView === "client") {
+          showPausedScreen(restRes.data.name || appState.settings.brandName);
+          return true;
+        } else if (restRes.data.status === "ACTIVO" && currentView === "client") {
+          const ps = document.getElementById("pausedScreen");
+          if (ps && ps.classList.contains("active")) {
+            ps.classList.remove("active");
+            document.getElementById("clientShell").classList.remove("hidden");
+          }
+        }
+      } else if (currentSlug === "nigusina") {
+        await sb.from("nigusina_restaurants").upsert({
+          slug: "nigusina",
+          name: appState.settings.brandName || "NIGUSINA",
+          status: "ACTIVO",
+          admin_pin: appState.settings.adminPin || "2026"
+        });
+      }
+
+      let statePayload = stRes.data && stRes.data.payload ? stRes.data.payload : null;
+      if (!statePayload && currentSlug === "nigusina") {
+        const legacyRes = await sb.from("nigusina_state").select("payload").eq("id", "main").maybeSingle();
+        if (legacyRes.data && legacyRes.data.payload) {
+          statePayload = legacyRes.data.payload;
+          await sb.from("nigusina_state").upsert({
+            id: "nigusina",
+            payload: statePayload,
+            updated_at: new Date().toISOString()
+          });
+        }
+      }
+
+      if (statePayload) {
+        const p = statePayload;
         if (p.settings) appState.settings = { ...appState.settings, ...p.settings };
+        if (restRes.data && restRes.data.admin_pin) appState.settings.adminPin = restRes.data.admin_pin;
         if (Array.isArray(p.categories) && p.categories.length) appState.categories = p.categories;
         if (Array.isArray(p.products) && p.products.length) appState.products = p.products;
         if (Array.isArray(p.tables) && p.tables.length) appState.tables = p.tables;
         if (Array.isArray(p.waiters)) appState.waiters = p.waiters;
+        if (p.managerOnDuty && !p.settings?.currentManager) appState.settings.currentManager = p.managerOnDuty;
         if (p.tableWaiterMap && typeof p.tableWaiterMap === "object") appState.tableWaiterMap = p.tableWaiterMap;
         if (p.tableAccountSeq && typeof p.tableAccountSeq === "object") appState.tableAccountSeq = p.tableAccountSeq;
         if (typeof p.orderCounter === "number") appState.orderCounter = Math.max(appState.orderCounter, p.orderCounter);
@@ -4880,15 +5230,23 @@ const CloudSync = (function () {
         products: st.products,
         tables: st.tables,
         waiters: st.waiters || [],
+        managerOnDuty: st.settings?.currentManager || "Encargado Principal",
         tableWaiterMap: st.tableWaiterMap || {},
         tableAccountSeq: st.tableAccountSeq || {},
         orderCounter: st.orderCounter
       };
       await sb.from("nigusina_state").upsert({
-        id: "main",
+        id: currentSlug,
         payload,
         updated_at: new Date().toISOString()
       });
+    } catch (e) {}
+  }
+
+  async function updateRestaurantMeta(slug, name, adminPin) {
+    if (!sb || !online) return;
+    try {
+      await sb.from("nigusina_restaurants").update({ name, admin_pin: adminPin }).eq("slug", slug);
     } catch (e) {}
   }
 
@@ -4909,6 +5267,7 @@ const CloudSync = (function () {
       };
       const { error } = await sb.from("nigusina_orders").upsert({
         id: order.orderNumber,
+        restaurant_slug: currentSlug,
         table_name: String(order.table),
         items: packedItems,
         note: order.kitchenNotes || "",
@@ -4925,42 +5284,258 @@ const CloudSync = (function () {
   async function updateOrderStatus(orderNumber, newStatus) {
     if (!sb || !online) return;
     try {
-      await sb.from("nigusina_orders").update({ status: newStatus }).eq("id", orderNumber);
+      await sb.from("nigusina_orders").update({ status: newStatus }).eq("id", orderNumber).eq("restaurant_slug", currentSlug);
     } catch (e) {}
   }
 
   async function clearOrders() {
     if (!sb || !online) return;
     try {
-      await sb.from("nigusina_orders").delete().neq("id", "");
+      await sb.from("nigusina_orders").delete().eq("restaurant_slug", currentSlug);
     } catch (e) {}
   }
 
   function subscribe() {
     if (!sb) return;
     try {
-      sb.channel("nigusina-live")
-        .on("postgres_changes", { event: "*", schema: "public", table: "nigusina_orders" }, () => pullAll())
-        .on("postgres_changes", { event: "*", schema: "public", table: "nigusina_state" }, () => pullAll())
+      sb.channel(`nigusina-live-${currentSlug}`)
+        .on("postgres_changes", { event: "*", schema: "public", table: "nigusina_orders", filter: `restaurant_slug=eq.${currentSlug}` }, () => pullAll())
+        .on("postgres_changes", { event: "*", schema: "public", table: "nigusina_state", filter: `id=eq.${currentSlug}` }, () => pullAll())
+        .on("postgres_changes", { event: "*", schema: "public", table: "nigusina_restaurants", filter: `slug=eq.${currentSlug}` }, () => pullAll())
         .subscribe();
     } catch (e) {}
     if (pollTimer) clearInterval(pollTimer);
     pollTimer = setInterval(() => { if (online) pullAll(); }, 5000);
   }
 
-  return { init, pullAll, pushConfig, pushOrder, updateOrderStatus, clearOrders };
+  function getClient() { return sb; }
+  function isOnline() { return online; }
+
+  return { init, pullAll, pushConfig, pushOrder, updateOrderStatus, clearOrders, updateRestaurantMeta, getClient, isOnline };
+})();
+
+/* ==================== SUPER ADMIN CONTROLLER (EREINEXO SaaS) ==================== */
+const SuperAdminCtrl = (function () {
+  function baseSiteUrl() {
+    return `${window.location.origin}${window.location.pathname}`;
+  }
+
+  async function loadAndRender() {
+    const sb = CloudSync.getClient();
+    const tbody = document.getElementById("saRestaurantsTbody");
+    const badge = document.getElementById("saCountBadge");
+    if (!tbody) return;
+    if (!sb) {
+      tbody.innerHTML = `<tr><td colspan="6" class="helper-muted">Conectando con Supabase...</td></tr>`;
+      return;
+    }
+    try {
+      const [restRes, ordRes] = await Promise.all([
+        sb.from("nigusina_restaurants").select("*").order("created_at", { ascending: true }),
+        sb.from("nigusina_orders").select("id, restaurant_slug")
+      ]);
+      if (restRes.error) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:#B91C1C;">Error leyendo nigusina_restaurants: ${restRes.error.message}</td></tr>`;
+        return;
+      }
+      const counts = new Map();
+      for (const o of (ordRes.data || [])) {
+        const sl = o.restaurant_slug || "nigusina";
+        counts.set(sl, (counts.get(sl) || 0) + 1);
+      }
+      const list = restRes.data || [];
+      if (badge) badge.textContent = `${list.length} ${list.length === 1 ? "restaurante" : "restaurantes"}`;
+      tbody.innerHTML = "";
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="helper-muted">No hay restaurantes registrados aún.</td></tr>`;
+        return;
+      }
+      for (const r of list) {
+        const tr = document.createElement("tr");
+        const isActive = r.status !== "PAUSADO";
+        const cCount = counts.get(r.slug) || 0;
+        const clientUrl = `${baseSiteUrl()}?r=${encodeURIComponent(r.slug)}`;
+        const adminUrl = `${baseSiteUrl()}?r=${encodeURIComponent(r.slug)}&vista=admin`;
+
+        const tdName = document.createElement("td");
+        tdName.innerHTML = `<strong>${r.name || r.slug}</strong>`;
+
+        const tdSlug = document.createElement("td");
+        tdSlug.innerHTML = `<code>?r=${r.slug}</code>`;
+
+        const tdStatus = document.createElement("td");
+        tdStatus.innerHTML = isActive
+          ? `<span class="status-pill ok">🟢 ACTIVO</span>`
+          : `<span class="status-pill off">⏸ PAUSADO</span>`;
+
+        const tdCount = document.createElement("td");
+        tdCount.textContent = `${cCount} cuentas`;
+
+        const tdPin = document.createElement("td");
+        tdPin.innerHTML = `<code>${r.admin_pin || "2026"}</code>`;
+
+        const tdAct = document.createElement("td");
+        const grp = document.createElement("div");
+        grp.className = "ord-action-group";
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = isActive ? "btn-ord-mini danger" : "btn-ord-mini success";
+        toggleBtn.textContent = isActive ? "⏸ Pausar" : "▶ Activar";
+        toggleBtn.addEventListener("click", async () => {
+          const nextSt = isActive ? "PAUSADO" : "ACTIVO";
+          await sb.from("nigusina_restaurants").update({ status: nextSt }).eq("slug", r.slug);
+          showToast(`${r.name || r.slug} → ${nextSt}`);
+          loadAndRender();
+        });
+
+        const cpClientBtn = document.createElement("button");
+        cpClientBtn.type = "button";
+        cpClientBtn.className = "btn-ord-mini";
+        cpClientBtn.textContent = "📋 Menú Cliente";
+        cpClientBtn.addEventListener("click", () => {
+          if (navigator.clipboard) navigator.clipboard.writeText(clientUrl);
+          showToast("Enlace Menú Cliente copiado");
+        });
+
+        const cpAdminBtn = document.createElement("button");
+        cpAdminBtn.type = "button";
+        cpAdminBtn.className = "btn-ord-mini";
+        cpAdminBtn.textContent = "📋 Link Admin";
+        cpAdminBtn.addEventListener("click", () => {
+          if (navigator.clipboard) navigator.clipboard.writeText(adminUrl);
+          showToast("Enlace Panel Admin copiado");
+        });
+
+        const openAdmBtn = document.createElement("a");
+        openAdmBtn.href = adminUrl;
+        openAdmBtn.target = "_blank";
+        openAdmBtn.rel = "noopener noreferrer";
+        openAdmBtn.className = "btn-ord-mini primary";
+        openAdmBtn.style.textDecoration = "none";
+        openAdmBtn.textContent = "↗ Abrir Admin";
+
+        const resetBtn = document.createElement("button");
+        resetBtn.type = "button";
+        resetBtn.className = "btn-ord-mini danger";
+        resetBtn.textContent = "🧹 Reiniciar pedidos";
+        resetBtn.addEventListener("click", async () => {
+          await sb.from("nigusina_orders").delete().eq("restaurant_slug", r.slug);
+          const stQ = await sb.from("nigusina_state").select("payload").eq("id", r.slug).maybeSingle();
+          if (stQ.data && stQ.data.payload) {
+            const p = { ...stQ.data.payload, tableAccountSeq: {}, orderCounter: 100 };
+            await sb.from("nigusina_state").upsert({ id: r.slug, payload: p, updated_at: new Date().toISOString() });
+          }
+          showToast(`Pedidos de ${r.slug} reiniciados`);
+          loadAndRender();
+        });
+
+        grp.append(toggleBtn, cpClientBtn, cpAdminBtn, openAdmBtn, resetBtn);
+        tdAct.appendChild(grp);
+        tr.append(tdName, tdSlug, tdStatus, tdCount, tdPin, tdAct);
+        tbody.appendChild(tr);
+      }
+    } catch (e) {
+      tbody.innerHTML = `<tr><td colspan="6" style="color:#B91C1C;">Error inesperado al cargar restaurantes.</td></tr>`;
+    }
+  }
+
+  async function handleCreate() {
+    const sb = CloudSync.getClient();
+    if (!sb) { showToast("Sin conexión a Supabase"); return; }
+    const name = document.getElementById("saNewName").value.trim();
+    const slug = document.getElementById("saNewSlug").value.trim().toLowerCase().replace(/[^a-z0-9-]/g, "");
+    const pin = document.getElementById("saNewPin").value.trim() || "2026";
+    const taxRate = Math.max(0, Number(document.getElementById("saNewTax").value || 15));
+    const template = document.getElementById("saNewTemplate").value;
+
+    if (!name || !slug) { showToast("Completa nombre y slug válido"); return; }
+
+    const baseState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    baseState.settings.brandName = name;
+    baseState.settings.adminPin = pin;
+    baseState.settings.taxRate = taxRate;
+    baseState.settings.qrBaseUrl = baseSiteUrl();
+    if (template === "empty") {
+      baseState.products = [];
+      baseState.categories = [
+        { id: "cat-entradas", nameEs: "Entradas", nameEn: "Starters" },
+        { id: "cat-fuertes", nameEs: "Platos Fuertes", nameEn: "Main Courses" },
+        { id: "cat-bebidas", nameEs: "Bebidas", nameEn: "Drinks" }
+      ];
+    }
+
+    const { error: rErr } = await sb.from("nigusina_restaurants").upsert({
+      slug,
+      name,
+      status: "ACTIVO",
+      admin_pin: pin
+    });
+    if (rErr) { showToast(`Error: ${rErr.message}`); return; }
+
+    await sb.from("nigusina_state").upsert({
+      id: slug,
+      payload: {
+        settings: baseState.settings,
+        categories: baseState.categories,
+        products: baseState.products,
+        tables: baseState.tables,
+        waiters: baseState.waiters,
+        managerOnDuty: baseState.settings.currentManager,
+        tableWaiterMap: {},
+        tableAccountSeq: {},
+        orderCounter: 100
+      },
+      updated_at: new Date().toISOString()
+    });
+
+    document.getElementById("saNewName").value = "";
+    document.getElementById("saNewSlug").value = "";
+    showToast(`Restaurante "${name}" (?r=${slug}) creado con éxito`);
+    loadAndRender();
+  }
+
+  async function handleSaveMasterKey() {
+    const newKey = document.getElementById("saMasterKeyInput").value.trim();
+    if (!newKey || newKey.length < 4) { showToast("La clave debe tener al menos 4 caracteres"); return; }
+    try { window.localStorage.setItem(SUPERADMIN_KEY_STORAGE, newKey); } catch (e) {}
+    const sb = CloudSync.getClient();
+    if (sb) {
+      await sb.from("nigusina_state").upsert({
+        id: "__superadmin__",
+        payload: { masterKey: newKey },
+        updated_at: new Date().toISOString()
+      });
+    }
+    showToast("Clave maestra actualizada");
+  }
+
+  return { loadAndRender, handleCreate, handleSaveMasterKey };
 })();
 
 // Boot
 applyThemeTokens();
 detectTableFromUrl();
 bindEvents();
-renderClientHeaderAndHero();
-renderCategories();
-renderMenu();
-renderStickyBar();
-renderClientLiveOrders();
-CloudSync.init();
+if (currentView === "superadmin") {
+  document.getElementById("clientShell").classList.add("hidden");
+  document.getElementById("superAdminLoginModal").classList.add("open");
+  CloudSync.init();
+} else if (currentView === "admin") {
+  document.getElementById("clientShell").classList.add("hidden");
+  CloudSync.init().then(() => {
+    document.getElementById("adminPinInput").value = "";
+    document.getElementById("adminPinError").style.display = "none";
+    document.getElementById("adminLoginModal").classList.add("open");
+  });
+} else {
+  renderClientHeaderAndHero();
+  renderCategories();
+  renderMenu();
+  renderStickyBar();
+  renderClientLiveOrders();
+  CloudSync.init();
+}
 </script>
 </body>
 </html>
