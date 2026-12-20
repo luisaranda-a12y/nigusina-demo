@@ -6084,7 +6084,7 @@ const SuperAdminCtrl = (function () {
   function setPendingProofImage(dataUrl) { pendingProofImage = dataUrl || ""; }
 
   function calcTrafficLight(r) {
-    const plan = r.plan || "Prueba 7 Días";
+    const plan = r.plan_name || "Prueba 7 Días";
     const amt = Number(r.monthly_amount || 0);
     if (!r.next_due_date) {
       if (plan.includes("Prueba") || amt <= 0) return { cls: "trial", label: "⚪ Prueba", code: "TRIAL" };
@@ -6105,7 +6105,7 @@ const SuperAdminCtrl = (function () {
     const prefix = `REC-${year}-`;
     let maxNum = 0;
     for (const p of cachedPayments) {
-      const id = String(p.receipt_id || p.id || "");
+      const id = String(p.id || "");
       if (id.startsWith(prefix)) {
         const n = parseInt(id.slice(prefix.length), 10);
         if (Number.isFinite(n) && n > maxNum) maxNum = n;
@@ -6202,7 +6202,7 @@ const SuperAdminCtrl = (function () {
       const [restRes, ordRes, payRes] = await Promise.all([
         sb.from("nigusina_restaurants").select("*").order("created_at", { ascending: true }),
         sb.from("nigusina_orders").select("id, restaurant_slug"),
-        sb.from("nigusina_payments").select("*").order("created_at", { ascending: false }).limit(500)
+        sb.from("nigusina_payments").select("*").order("paid_at", { ascending: false }).limit(500)
       ]);
       if (restRes.error) {
         tbody.innerHTML = `<tr><td colspan="6" style="color:#B91C1C;">Error leyendo nigusina_restaurants: ${restRes.error.message}</td></tr>`;
@@ -6220,7 +6220,7 @@ const SuperAdminCtrl = (function () {
       // Update KPIs
       const curMonth = new Date().toISOString().slice(0, 7);
       const monthTotal = cachedPayments
-        .filter(p => p.status === "CONFIRMADO" && String(p.created_at || "").slice(0, 7) === curMonth)
+        .filter(p => p.status === "CONFIRMADO" && String(p.paid_at || "").slice(0, 7) === curMonth)
         .reduce((s, p) => s + Number(p.amount || 0), 0);
       let okCnt = 0, warnCnt = 0, dueCnt = 0;
       for (const r of cachedRestaurants) {
@@ -6266,7 +6266,7 @@ const SuperAdminCtrl = (function () {
           const amt = Number(r.monthly_amount || 0);
 
           const tdName = document.createElement("td");
-          tdName.innerHTML = `<strong>${r.name || r.slug}</strong><div style="font-size:11.5px;color:var(--adm-muted);">${r.plan || "Prueba 7 Días"}</div>`;
+          tdName.innerHTML = `<strong>${r.name || r.slug}</strong><div style="font-size:11.5px;color:var(--adm-muted);">${r.plan_name || "Prueba 7 Días"}</div>`;
 
           const tdSlug = document.createElement("td");
           tdSlug.innerHTML = `<code>?r=${r.slug}</code>`;
@@ -6369,7 +6369,7 @@ const SuperAdminCtrl = (function () {
     const fMonth = (document.getElementById("saPayFilterMonth")?.value || "").trim();
     const list = cachedPayments.filter(p => {
       if (fRest && p.restaurant_slug !== fRest) return false;
-      if (fMonth && String(p.created_at || "").slice(0, 7) !== fMonth) return false;
+      if (fMonth && String(p.paid_at || "").slice(0, 7) !== fMonth) return false;
       return true;
     });
     tb.innerHTML = "";
@@ -6380,13 +6380,13 @@ const SuperAdminCtrl = (function () {
     const restMap = new Map(cachedRestaurants.map(r => [r.slug, r.name || r.slug]));
     for (const p of list) {
       const tr = document.createElement("tr");
-      const recId = p.receipt_id || p.id;
+      const recId = p.id;
       const rName = restMap.get(p.restaurant_slug) || p.restaurant_slug;
       const isConfirmed = p.status === "CONFIRMADO";
 
       tr.innerHTML = `
         <td><strong>${recId}</strong></td>
-        <td style="font-size:12px;">${new Date(p.created_at || Date.now()).toLocaleDateString()}</td>
+        <td style="font-size:12px;">${new Date(p.paid_at || Date.now()).toLocaleDateString()}</td>
         <td><strong>${rName}</strong></td>
         <td><div>${p.concept || "Mensualidad"}</div><div style="font-size:11.5px;color:var(--adm-muted);">${p.method || "—"}${p.reference_code ? ` · Ref: ${p.reference_code}` : ""}</div></td>
         <td><strong>${p.currency || "USD"} ${Number(p.amount || 0).toFixed(2)}</strong></td>
@@ -6429,7 +6429,7 @@ const SuperAdminCtrl = (function () {
   function openEditRestaurantModal(r) {
     document.getElementById("saEditSlug").value = r.slug;
     document.getElementById("saEditName").value = r.name || r.slug;
-    document.getElementById("saEditPlan").value = r.plan || "Prueba 7 Días";
+    document.getElementById("saEditPlan").value = r.plan_name || "Prueba 7 Días";
     document.getElementById("saEditAmount").value = Number(r.monthly_amount || 0);
     document.getElementById("saEditCurrency").value = r.currency || "USD";
     document.getElementById("saEditDueDate").value = r.next_due_date || "";
@@ -6444,7 +6444,7 @@ const SuperAdminCtrl = (function () {
     if (!sb || !slug) return;
     const payload = {
       name: document.getElementById("saEditName").value.trim() || slug,
-      plan: document.getElementById("saEditPlan").value,
+      plan_name: document.getElementById("saEditPlan").value,
       monthly_amount: Math.max(0, Number(document.getElementById("saEditAmount").value || 0)),
       currency: document.getElementById("saEditCurrency").value || "USD",
       next_due_date: document.getElementById("saEditDueDate").value || null,
@@ -6491,7 +6491,7 @@ const SuperAdminCtrl = (function () {
 
     const receiptId = nextReceiptId();
     const row = {
-      receipt_id: receiptId,
+      id: receiptId,
       restaurant_slug: slug,
       concept,
       amount,
@@ -6501,7 +6501,7 @@ const SuperAdminCtrl = (function () {
       proof_image: pendingProofImage || "",
       status,
       notes,
-      created_at: new Date().toISOString()
+      paid_at: new Date().toISOString()
     };
     const { error } = await sb.from("nigusina_payments").insert(row);
     if (error) { showToast(`Error guardando pago: ${error.message}`); return; }
@@ -6520,9 +6520,8 @@ const SuperAdminCtrl = (function () {
   async function confirmPendingPayment(p) {
     const sb = CloudSync.getClient();
     if (!sb) return;
-    const matchCol = p.receipt_id ? "receipt_id" : "id";
-    const matchVal = p.receipt_id || p.id;
-    const { error } = await sb.from("nigusina_payments").update({ status: "CONFIRMADO" }).eq(matchCol, matchVal);
+    const matchVal = p.id;
+    const { error } = await sb.from("nigusina_payments").update({ status: "CONFIRMADO" }).eq("id", matchVal);
     if (error) { showToast(`Error confirmando: ${error.message}`); return; }
     if (p.concept === "Mensualidad") {
       const rest = cachedRestaurants.find(x => x.slug === p.restaurant_slug);
@@ -6534,8 +6533,8 @@ const SuperAdminCtrl = (function () {
   }
 
   function openReceiptModal(p, restName) {
-    const recId = p.receipt_id || p.id;
-    const dateStr = new Date(p.created_at || Date.now()).toLocaleString();
+    const recId = p.id;
+    const dateStr = new Date(p.paid_at || Date.now()).toLocaleString();
     const isPaid = p.status === "CONFIRMADO";
     document.getElementById("receiptCardBody").innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px;border-bottom:2px solid #C8A253;padding-bottom:14px;">
@@ -6573,7 +6572,7 @@ const SuperAdminCtrl = (function () {
     const rows = [headers.map(esc).join(",")];
     for (const p of cachedPayments) {
       rows.push([
-        p.receipt_id || p.id, p.created_at, p.restaurant_slug, p.concept,
+        p.id, p.paid_at, p.restaurant_slug, p.concept,
         p.method, p.reference_code || "", p.currency || "USD",
         Number(p.amount || 0).toFixed(2), p.status, p.notes || ""
       ].map(esc).join(","));
@@ -6619,7 +6618,7 @@ const SuperAdminCtrl = (function () {
 
     const { error: rErr } = await sb.from("nigusina_restaurants").upsert({
       slug, name, status: "ACTIVO", admin_pin: pin,
-      plan, monthly_amount: monthlyAmount, currency,
+      plan_name: plan, monthly_amount: monthlyAmount, currency,
       next_due_date: nextDueDate, owner_phone: ownerPhone, payment_link: paymentLink
     });
     if (rErr) { showToast(`Error: ${rErr.message}`); return; }
