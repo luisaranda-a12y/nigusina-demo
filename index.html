@@ -4581,17 +4581,56 @@ function triggerAdminBillAlert(order) {
 }
 
 const MY_ORDERS_KEY = `nigusina_my_orders_v2_${currentSlug}`;
+const MY_ORDERS_LEGACY_KEY = "nigusina_my_orders_v1";
+const DISMISSED_CLOSED_KEY = "nigusina_dismissed_closed_v1";
+const CLOSED_GRACE_MS = 20 * 60 * 1000; // 20 minutes
+
 function getClientOrderIds() {
   try {
-    const arr = JSON.parse(window.localStorage.getItem(MY_ORDERS_KEY) || "[]");
-    return Array.isArray(arr) ? arr : [];
+    const cur = JSON.parse(window.localStorage.getItem(MY_ORDERS_KEY) || "[]");
+    const leg = JSON.parse(window.localStorage.getItem(MY_ORDERS_LEGACY_KEY) || "[]");
+    return Array.from(new Set([...(Array.isArray(cur) ? cur : []), ...(Array.isArray(leg) ? leg : [])]));
   } catch (e) { return []; }
 }
 function rememberClientOrder(orderNum) {
+  const ids = getClientOrderIds().filter(id => id !== orderNum);
+  ids.unshift(orderNum);
+  const trimmed = ids.slice(0, 20);
+  try {
+    window.localStorage.setItem(MY_ORDERS_KEY, JSON.stringify(trimmed));
+    window.localStorage.setItem(MY_ORDERS_LEGACY_KEY, JSON.stringify(trimmed));
+  } catch (e) {}
+}
+function getDismissedClosedIds() {
+  try {
+    const arr = JSON.parse(window.localStorage.getItem(DISMISSED_CLOSED_KEY) || "[]");
+    return new Set(Array.isArray(arr) ? arr : []);
+  } catch (e) { return new Set(); }
+}
+function dismissClosedAccount(orderNum) {
+  const set = getDismissedClosedIds();
+  set.add(orderNum);
+  try {
+    window.localStorage.setItem(DISMISSED_CLOSED_KEY, JSON.stringify(Array.from(set).slice(-50)));
+  } catch (e) {}
+  renderClientLiveOrders();
+}
+function pruneExpiredClosedClientOrderIds() {
+  const now = Date.now();
+  const ordersById = new Map((appState.orders || []).map(o => [o.orderNumber, o]));
   const ids = getClientOrderIds();
-  if (!ids.includes(orderNum)) {
-    ids.unshift(orderNum);
-    try { window.localStorage.setItem(MY_ORDERS_KEY, JSON.stringify(ids.slice(0, 20))); } catch (e) {}
+  const kept = ids.filter(id => {
+    const ord = ordersById.get(id);
+    if (!ord) return true;
+    if (ord.status !== "CERRADA") return true;
+    const closedTs = new Date(ord.closedAt || ord.createdAt || 0).getTime();
+    return Number.isFinite(closedTs) && (now - closedTs) < CLOSED_GRACE_MS;
+  });
+  if (kept.length !== ids.length) {
+    try {
+      window.localStorage.setItem(MY_ORDERS_KEY, JSON.stringify(kept));
+      window.localStorage.setItem(MY_ORDERS_LEGACY_KEY, JSON.stringify(kept));
+    } catch (e) {}
   }
 }
 
@@ -4611,18 +4650,79 @@ function requestBillForAccount(orderNumber) {
 function renderClientLiveOrders() {
   const sec = document.getElementById("clientLiveOrdersSection");
   if (!sec) return;
-  const myIds = new Set(getClientOrderIds());
-  const relevant = (appState.orders || []).filter(o =>
-    (myIds.has(o.orderNumber) || (selectedTable && String(o.table) === String(selectedTable))) &&
-    o.status !== "RECHAZADO"
-  ).slice(0, 4);
+
+  pruneExpiredClosedClientOrderIds();
+
+  if (!selectedTable || !String(selectedTable).trim()) {
+    sec.style.display = "none";
+    sec.innerHTML = "";
+    return;
+  }
+
+  const tableKey = String(selectedTable);
+  const tableOrders = (appState.orders || []).filter(o =>
+    String(o.table) === tableKey && o.status !== "RECHAZADO"
+  );
+
+  // Rule 1: Priority to active (open) account on the current table
+  const activeOrders = tableOrders.filter(o => o.status !== "CERRADA");
+  let relevant = [];
+
+  if (activeOrders.length > 0) {
+    relevant = activeOrders.slice(0, 1);
+  } else {
+    // Rule 2: At most 1 recently closed account placed from THIS device within 20 minutes and not dismissed
+    const myIds = new Set(getClientOrderIds());
+    const dismissedIds = getDismissedClosedIds();
+    const now = Date.now();
+    const recentClosed = tableOrders
+      .filter(o => {
+        if (o.status !== "CERRADA") return false;
+        if (!myIds.has(o.orderNumber)) return false;
+        if (dismissedIds.has(o.orderNumber)) return false;
+        const closedTs = new Date(o.closedAt || o.createdAt || 0).getTime();
+        return Number.isFinite(closedTs) && (now - closedTs) < CLOSED_GRACE_MS;
+      })
+      .sort((a, b) => new Date(b.closedAt || b.createdAt || 0) - new Date(a.closedAt || a.createdAt || 0));
+    if (recentClosed.length > 0) {
+      relevant = [recentClosed[0]];
+    }
+  }
+
   if (relevant.length === 0) {
     sec.style.display = "none";
     sec.innerHTML = "";
     return;
   }
+
+  const o = relevant[0];
+  const st = o.status || "PENDIENTE";
   sec.style.display = "block";
   sec.innerHTML = "";
+
+  if (st === "CERRADA") {
+    const closedHead = document.createElement("div");
+    closedHead.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;";
+    const msgWrap = document.createElement("div");
+    msgWrap.innerHTML = `
+      <p style="margin:0;color:#6EE7B7;font-weight:700;font-size:15px;">
+        ${currentLang === "en" ? "✅ Tab Closed · Thank you for visiting!" : "✅ Cuenta Cerrada · ¡Gracias por tu visita!"}
+      </p>
+      <p style="margin:3px 0 0;font-size:12.5px;color:var(--text-muted);">
+        ${o.orderNumber} · Mesa ${o.table} · ${fmtPrice(o.subtotal)}
+      </p>
+    `;
+    const dismissBtn = document.createElement("button");
+    dismissBtn.type = "button";
+    dismissBtn.setAttribute("aria-label", currentLang === "en" ? "Dismiss" : "Cerrar aviso");
+    dismissBtn.style.cssText = "width:30px;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,0.18);color:var(--text-secondary);font-size:18px;line-height:1;flex-shrink:0;";
+    dismissBtn.textContent = "×";
+    dismissBtn.addEventListener("click", () => dismissClosedAccount(o.orderNumber));
+    closedHead.append(msgWrap, dismissBtn);
+    sec.appendChild(closedHead);
+    return;
+  }
+
   const head = document.createElement("div");
   head.className = "live-tracker-head";
   const title = document.createElement("p");
@@ -4634,70 +4734,68 @@ function renderClientLiveOrders() {
   head.append(title, sub);
   sec.appendChild(head);
 
-  for (const o of relevant) {
-    const st = o.status || "PENDIENTE";
-    const row = document.createElement("div");
-    row.className = "live-order-row";
-    row.style.flexDirection = "column";
-    row.style.alignItems = "stretch";
+  const row = document.createElement("div");
+  row.className = "live-order-row";
+  row.style.flexDirection = "column";
+  row.style.alignItems = "stretch";
 
-    const topLine = document.createElement("div");
-    topLine.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;";
-    const accLeft = document.createElement("div");
-    accLeft.innerHTML = `<strong style="color:var(--gold);">${o.orderNumber}</strong> · Mesa ${o.table} <span style="color:var(--text-primary);font-weight:700;">· Subtotal: ${fmtPrice(o.subtotal)}</span>`;
-    const pill = document.createElement("span");
-    pill.className = `ord-status-pill ${st}`;
-    pill.textContent = getOrderStatusLabel(st, currentLang) + (st === "EN_COCINA" && o.prepTime ? ` · ${o.prepTime}` : "");
-    topLine.append(accLeft, pill);
-    row.appendChild(topLine);
+  const topLine = document.createElement("div");
+  topLine.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;";
+  const accLeft = document.createElement("div");
+  accLeft.innerHTML = `<strong style="color:var(--gold);">${o.orderNumber}</strong> · Mesa ${o.table} <span style="color:var(--text-primary);font-weight:700;">· Subtotal: ${fmtPrice(o.subtotal)}</span>`;
+  const pill = document.createElement("span");
+  pill.className = `ord-status-pill ${st}`;
+  pill.textContent = getOrderStatusLabel(st, currentLang) + (st === "EN_COCINA" && o.prepTime ? ` · ${o.prepTime}` : "");
+  topLine.append(accLeft, pill);
+  row.appendChild(topLine);
 
-    const rounds = Array.isArray(o.rounds) && o.rounds.length ? o.rounds : [{ roundNumber: 1, items: o.items || [], subtotal: o.subtotal }];
-    const roundsWrap = document.createElement("div");
-    roundsWrap.style.cssText = "margin-top:6px;display:flex;flex-direction:column;gap:4px;";
-    for (const r of rounds) {
-      const rLine = document.createElement("div");
-      rLine.style.cssText = "font-size:12.5px;color:var(--text-secondary);";
-      const itemsTxt = (r.items || []).map(i => `${i.qty}x ${currentLang === "en" ? (i.nameEn || i.nameEs) : i.nameEs}`).join(", ");
-      rLine.innerHTML = `<span class="round-chip">Ronda ${r.roundNumber}</span> ${itemsTxt}`;
-      roundsWrap.appendChild(rLine);
-    }
-    row.appendChild(roundsWrap);
-
-    if (st !== "CERRADA" && st !== "RECHAZADO") {
-      const actBar = document.createElement("div");
-      actBar.className = "client-live-actions";
-
-      const addMoreBtn = document.createElement("button");
-      addMoreBtn.type = "button";
-      addMoreBtn.className = "btn-add-round";
-      addMoreBtn.textContent = currentLang === "en" ? "+ Add more to my account" : "+ Agregar más a mi cuenta";
-      addMoreBtn.addEventListener("click", () => {
-        selectedTable = String(o.table);
-        renderClientHeaderAndHero();
-        renderStickyBar();
-        const mc = document.getElementById("menuContainer");
-        if (mc) mc.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-      actBar.appendChild(addMoreBtn);
-
-      if (st !== "PIDIO_CUENTA") {
-        const billBtn = document.createElement("button");
-        billBtn.type = "button";
-        billBtn.className = "btn-bill-request";
-        billBtn.textContent = currentLang === "en" ? "🧾 Request Bill" : "🧾 Pedir Cuenta";
-        billBtn.addEventListener("click", () => requestBillForAccount(o.orderNumber));
-        actBar.appendChild(billBtn);
-      }
-      row.appendChild(actBar);
-    }
-    sec.appendChild(row);
+  const rounds = Array.isArray(o.rounds) && o.rounds.length ? o.rounds : [{ roundNumber: 1, items: o.items || [], subtotal: o.subtotal }];
+  const roundsWrap = document.createElement("div");
+  roundsWrap.style.cssText = "margin-top:6px;display:flex;flex-direction:column;gap:4px;";
+  for (const r of rounds) {
+    const rLine = document.createElement("div");
+    rLine.style.cssText = "font-size:12.5px;color:var(--text-secondary);";
+    const itemsTxt = (r.items || []).map(i => `${i.qty}x ${currentLang === "en" ? (i.nameEn || i.nameEs) : i.nameEs}`).join(", ");
+    rLine.innerHTML = `<span class="round-chip">Ronda ${r.roundNumber}</span> ${itemsTxt}`;
+    roundsWrap.appendChild(rLine);
   }
+  row.appendChild(roundsWrap);
+
+  const actBar = document.createElement("div");
+  actBar.className = "client-live-actions";
+
+  const addMoreBtn = document.createElement("button");
+  addMoreBtn.type = "button";
+  addMoreBtn.className = "btn-add-round";
+  addMoreBtn.textContent = currentLang === "en" ? "+ Add more to my account" : "+ Agregar más a mi cuenta";
+  addMoreBtn.addEventListener("click", () => {
+    selectedTable = String(o.table);
+    renderClientHeaderAndHero();
+    renderStickyBar();
+    const mc = document.getElementById("menuContainer");
+    if (mc) mc.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  actBar.appendChild(addMoreBtn);
+
+  if (st !== "PIDIO_CUENTA") {
+    const billBtn = document.createElement("button");
+    billBtn.type = "button";
+    billBtn.className = "btn-bill-request";
+    billBtn.textContent = currentLang === "en" ? "🧾 Request Bill" : "🧾 Pedir Cuenta";
+    billBtn.addEventListener("click", () => requestBillForAccount(o.orderNumber));
+    actBar.appendChild(billBtn);
+  }
+  row.appendChild(actBar);
+  sec.appendChild(row);
 }
 
 function updateOrderStatusLocalAndCloud(orderNumber, newStatus) {
   const ord = (appState.orders || []).find(o => o.orderNumber === orderNumber);
   if (!ord) return;
   ord.status = newStatus;
+  if (newStatus === "CERRADA") {
+    ord.closedAt = new Date().toISOString();
+  }
   safeSaveState(appState, false);
   renderAdminOrders();
   renderAdminTables();
@@ -6688,6 +6786,9 @@ if (currentView === "superadmin") {
   renderMenu();
   renderStickyBar();
   renderClientLiveOrders();
+  setInterval(() => {
+    if (currentView === "client") renderClientLiveOrders();
+  }, 30000);
   CloudSync.init();
 }
 </script>
