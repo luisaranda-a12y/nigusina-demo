@@ -1855,7 +1855,7 @@ button {
 .btn-ord-mini.primary { background: #1A1A22; color: #E2BE74; border-color: #1A1A22; }
 .btn-ord-mini.success { background: #059669; color: #fff; border-color: #059669; }
 .btn-ord-mini.danger { color: #B91C1C; border-color: rgba(185,28,28,0.3); }
-</style>
+#superAdminShell{--adm-bg:#08182c;--adm-surface:#122b44;--adm-border:#294763;--adm-text:#eef6ff;--adm-muted:#b1c6db;--gold:#64c9ed;--font-serif:Arial,sans-serif}#superAdminShell[data-theme=white]{--adm-bg:#fff;--adm-surface:#f4f8fc;--adm-border:#d3e0ed;--adm-text:#12385d;--adm-muted:#456786;--gold:#155b91}#superAdminShell .sa-header{background:var(--adm-surface);color:var(--adm-text);border-color:var(--adm-border)}#superAdminShell .sa-header h1{color:var(--adm-text)!important}#superAdminShell .admin-card,#superAdminShell .sa-kpi-card,#superAdminShell .light-input,#superAdminShell .adm-table th,#superAdminShell .adm-table td{background:var(--adm-surface);color:var(--adm-text);border-color:var(--adm-border)}#superAdminShell .btn-adm-primary{background:#176395;color:white;border-color:#176395}#superAdminShell .btn-adm-secondary,#superAdminShell .btn-ord-mini{background:var(--adm-surface);color:var(--adm-text);border-color:var(--adm-border)}.sa-nav{display:flex;flex-wrap:wrap;gap:8px;padding:16px;background:var(--adm-surface)}.sa-nav button{padding:12px;border-radius:8px;color:var(--adm-text);background:transparent;border:1px solid var(--adm-border)}.sa-nav button[aria-current=true]{background:#176395;color:white}#superAdminShell [hidden]{display:none!important}#saCorporateLogo img{width:100%;height:100%;object-fit:contain}@media(min-width:900px){.sa-nav{position:sticky;top:0;float:left;width:210px;flex-direction:column;min-height:80vh}#superAdminShell .sa-container{margin-left:225px}}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -2431,7 +2431,7 @@ button {
 <div id="superAdminShell" class="superadmin-shell">
   <header class="sa-header">
     <div style="display:flex;align-items:center;gap:12px;">
-      <div class="admin-brand-logo">E</div>
+      <div class="admin-brand-logo" id="saCorporateLogo">E</div>
       <div>
         <h1 style="font-family:var(--font-serif);font-size:22px;margin:0;color:#F6F1E7;">EREINEXO SUPER ADMIN QR</h1>
         <span class="admin-badge">Administración comercial</span>
@@ -2444,8 +2444,8 @@ button {
     </div>
   </header>
 
-  <main class="sa-container">
-    <!-- TABLERO RESUMEN DE CAJA -->
+  <nav class="sa-nav" aria-label="Administración"><button type="button" data-sa-page="overview">Resumen</button><button type="button" data-sa-page="restaurants">Restaurantes</button><button type="button" data-sa-page="payments">Cobros</button><button type="button" data-sa-page="settings">Configuración</button></nav><main class="sa-container">
+    <section class="admin-card" data-sa-section="settings"><h2>Identidad corporativa</h2><div class="form-grid"><div class="field"><label for="saAppearance">Apariencia</label><select class="light-input" id="saAppearance"><option value="blue">Azul corporativo</option><option value="white">Blanco con azul</option></select></div><div class="field"><label for="saLogoFile">Logotipo EREINEXO</label><input id="saLogoFile" type="file" accept="image/png,image/jpeg,image/webp" class="light-input"><button id="saRemoveLogo" type="button" class="btn-adm-secondary">Quitar logotipo</button></div></div><p class="helper-muted">Preferencias guardadas en este navegador.</p></section>
     <div class="sa-kpi-grid" id="saKpiGrid">
       <div class="sa-kpi-card">
         <span class="sa-kpi-label">Total cobrado este mes</span>
@@ -2469,7 +2469,7 @@ button {
       </div>
     </div>
 
-    <section class="admin-card">
+    <section class="admin-card" data-sa-section="restaurants">
       <h2>Crear Nuevo Restaurante (10 segundos)</h2>
       <div class="form-grid">
         <div class="field">
@@ -2532,7 +2532,7 @@ button {
       </div>
     </section>
 
-    <section class="admin-card">
+    <section class="admin-card" data-sa-section="restaurants">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
         <h2 style="margin:0;">Restaurantes Registrados y Semáforo de Cobros</h2>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
@@ -2557,7 +2557,7 @@ button {
       </div>
     </section>
 
-    <section class="admin-card">
+    <section class="admin-card" data-sa-section="payments">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
         <h2 style="margin:0;">Historial de Pagos y Comprobantes</h2>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -2586,7 +2586,7 @@ button {
       </div>
     </section>
 
-    <section class="admin-card">
+    <section class="admin-card" data-sa-section="settings">
       <h2>Enlaces Globales de Cobro (Stripe / Zelle / Transferencia)</h2>
       <p class="helper-muted" style="margin-bottom:14px;">Guardados en Supabase (<code>id = 'superadmin_config'</code>). Se usan para autocompletar planes y mensajes de cobro. No se usan claves secretas.</p>
       <div class="form-grid">
@@ -2612,7 +2612,7 @@ button {
       </div>
     </section>
 
-    <section class="admin-card">
+    <section class="admin-card" data-sa-section="settings">
       <h2>Seguridad de Súper Admin</h2>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
         <div class="field" style="flex:1;min-width:220px;">
@@ -6766,6 +6766,7 @@ const SuperAdminCtrl = (function () {
 })();
 
 // Boot
+(function(){const shell=document.getElementById("superAdminShell"),sel=document.getElementById("saAppearance"),logo=document.getElementById("saCorporateLogo");function load(k){try{return localStorage.getItem(k)}catch(e){return null}}function save(k,v){try{localStorage.setItem(k,v)}catch(e){showToast("No se pudo guardar la preferencia")}}function theme(v){shell.dataset.theme=v==="white"?"white":"blue";sel.value=shell.dataset.theme}function image(v){logo.replaceChildren();if(v&&/^data:image\/(png|jpeg|webp);base64,/.test(v)){const im=document.createElement("img");im.src=v;im.alt="EREINEXO";logo.append(im)}else logo.textContent="E"}theme(load("ereinexo_qr_theme"));image(load("ereinexo_qr_logo"));sel.addEventListener("change",()=>{theme(sel.value);save("ereinexo_qr_theme",sel.value)});document.getElementById("saLogoFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f||!["image/png","image/jpeg","image/webp"].includes(f.type)||f.size>5000000)return showToast("Imagen no válida o mayor de 5 MB");compressUploadedImage(f,512,v=>{image(v);save("ereinexo_qr_logo",v)})});document.getElementById("saRemoveLogo").onclick=()=>{image("");save("ereinexo_qr_logo","")};function page(v){shell.querySelectorAll("[data-sa-section]").forEach(el=>el.hidden=el.dataset.saSection!==v);document.getElementById("saKpiGrid").hidden=v!=="overview";shell.querySelectorAll("[data-sa-page]").forEach(el=>el.setAttribute("aria-current",String(el.dataset.saPage===v)))}shell.querySelectorAll("[data-sa-page]").forEach(el=>el.onclick=()=>page(el.dataset.saPage));page("overview")})();
 applyThemeTokens();
 detectTableFromUrl();
 bindEvents();
