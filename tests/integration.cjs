@@ -304,6 +304,35 @@ async function test() {
     fs.readFileSync(require.resolve("jsqr"), "utf8"),
   );
   assert.equal(!!decoded && decoded === qr, true, "QR decoder");
+  assert(await admin.locator("#testNav").isHidden());
+  done("preview links, table access and startup retry");
+  const preview = await page("/?r=" + slug);
+  await preview.route(origin + "/api/config", (r) =>
+    r.fulfill({ json: { configured: true, preview: true, url: origin, anonKey: "local" } }),
+  );
+  await preview.reload();
+  await preview.waitForSelector("#testNav:visible");
+  assert.equal(await preview.locator("#testNav a").count(), 4);
+  const navigate = (name) => preview.click('#testNav a[data-screen="' + name + '"]');
+  await navigate("admin");
+  await login(preview, "owner");
+  await preview.locator("#admQrGrid a").first().click();
+  await preview.waitForSelector("#menuContainer .product-card");
+  assert.equal(await preview.evaluate(() => selectedTable), "1");
+  await navigate("cocina");
+  await preview.waitForSelector("#adminLoginModal.open");
+  assert.match(await preview.textContent("#admLoginTitle"), /cocina/i);
+  await navigate("superadmin");
+  await preview.waitForSelector("#superAdminLoginModal.open");
+  await navigate("client");
+  await preview.waitForSelector("#menuContainer .product-card");
+  assert.equal(await preview.evaluate(() => currentSlug), slug);
+  await preview.route(origin + "/api/config", (r) => r.fulfill({ status: 503 }), { times: 1 });
+  await preview.reload();
+  await preview.waitForSelector('#openingTitle:text("No se pudo abrir esta pantalla")');
+  await preview.click("#opening a");
+  await preview.waitForSelector("#menuContainer .product-card");
+  await preview.close();
   done("QR, cart, offline recovery, duplicate receipt");
   const client = await page(qr.slice(origin.length));
   await client.waitForSelector("#menuContainer .product-card");

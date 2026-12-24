@@ -7,7 +7,7 @@
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         {
           "key": "Content-Security-Policy",
-          "value": "object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'sha256-nTvFwkvzIY2zTJevrfBXLk06J/4ltkbWQhSVf0NZWOE='; connect-src 'self' https://*.supabase.co; img-src 'self' data: blob: https:"
+          "value": "object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'sha256-UeOz1ovt+XD+GFzdlCMx5BHVv+umUhsfyn9YGUxexkQ='; connect-src 'self' https://*.supabase.co; img-src 'self' data: blob: https:"
         }
       ]
     }

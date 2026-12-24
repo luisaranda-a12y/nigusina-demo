@@ -1860,6 +1860,19 @@ button {
 <link rel="stylesheet" href="/assets/themes.css">
 </head>
 <body>
+<nav id="testNav" aria-label="Vistas de prueba" hidden>
+  <span>PRUEBAS</span>
+  <a data-screen="client" href="?r=nigusina">Menú</a>
+  <a data-screen="admin" href="?r=nigusina&amp;vista=admin">Administración</a>
+  <a data-screen="cocina" href="?r=nigusina&amp;vista=cocina">Cocina</a>
+  <a data-screen="superadmin" href="?vista=superadmin">EREINEXO</a>
+</nav>
+<section id="opening" aria-live="polite">
+  <h1 id="openingTitle">Abriendo el menú…</h1>
+  <p id="openingMessage">Conectando con el restaurante.</p>
+  <a href="">Volver a cargar</a>
+  <noscript>Activa JavaScript para consultar el menú.</noscript>
+</section>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <div id="clientStatusPopup" class="client-status-popup" role="alert" aria-live="assertive">
@@ -2022,6 +2035,7 @@ button {
       <h3 class="modal-title" id="admLoginTitle">Acceso Administrativo</h3>
       <button id="closeAdminLoginBtn" class="btn-close" type="button" aria-label="Cerrar">×</button>
     </div>
+    <p class="test-intro" id="adminIntro" hidden></p>
     <label>Correo electrónico<input id="adminEmail" class="dark-input" type="email" autocomplete="username"></label>
     <label>Contraseña<input id="adminPinInput" class="dark-input" type="password" autocomplete="current-password"></label>
     <p id="adminPinError" style="display:none;color:var(--danger);font-size:12.5px;margin:0 0 10px;"></p>
@@ -2453,6 +2467,7 @@ button {
     <div class="modal-header">
       <h3 class="modal-title" id="saLoginTitle">EREINEXO SUPER ADMIN QR</h3>
     </div>
+    <p class="test-intro" id="superAdminIntro" hidden></p>
     <label>Correo electrónico<input id="superAdminEmail" class="dark-input" type="email" autocomplete="username"></label>
     <label>Contraseña<input id="superAdminPinInput" class="dark-input" type="password" autocomplete="current-password"></label>
     <p id="superAdminPinError" style="display:none;color:var(--danger);font-size:12.5px;margin:0 0 10px;"></p>
@@ -3486,7 +3501,7 @@ function renderClientHeaderAndHero() {
 
   // Table selector
   document.getElementById("tableSelectorLabel").textContent = selectedTable?t.tableBadge(selectedTable):t.selectTableHint;
-  document.getElementById("tableSelectorHint").textContent = selectedTable?"QR verificado":"";
+  document.getElementById("tableSelectorHint").textContent = selectedTable?"QR verificado":el("testNav").hidden?"":"En pruebas, entra en Administración → Mesas / QR y pulsa Abrir mesa.";
   el("tableGrid").hidden=true;
   el("tableSelectorSection").hidden=!!selectedTable;tb.disabled=!!selectedTable;
 }
@@ -3862,6 +3877,7 @@ function openAdminPanel() {
 }
 
 function closeAdminPanel() {
+  if(!el("testNav").hidden){ location.assign("?r="+currentSlug); return; }
   closeAdminMobileDrawer();
   document.getElementById("adminShell").classList.remove("active");
   document.getElementById("clientShell").classList.remove("hidden");
@@ -4246,6 +4262,13 @@ function renderAdminTables() {
     const actions = document.createElement("div");
     actions.style.display = "flex"; actions.style.gap = "6px"; actions.style.flexWrap = "wrap"; actions.style.justifyContent = "center";
 
+    if(scannable && !el("testNav").hidden){
+      const openTable = document.createElement("a");
+      openTable.className = "btn-adm-primary";
+      openTable.href = url;
+      openTable.textContent = "Abrir mesa " + tbl;
+      actions.append(openTable);
+    }
     const dlBtn = document.createElement("button");
     dlBtn.disabled=!scannable;dlBtn.type = "button"; dlBtn.className = "btn-adm-primary"; dlBtn.textContent = "Descargar QR PNG";
     dlBtn.addEventListener("click", () => downloadTableQrPng(tbl));
@@ -4338,13 +4361,13 @@ function triggerAdminBillAlert(order) {
   }
 }
 
-const MY_ORDERS_KEY = "receipts:"+currentSlug+":"+detectTableFromUrl();
-const DISMISSED_CLOSED_KEY = "dismissed:"+currentSlug+":"+detectTableFromUrl();
+const myOrdersKey = () => "receipts:"+currentSlug+":"+detectTableFromUrl();
+const dismissedKey = () => "dismissed:"+currentSlug+":"+detectTableFromUrl();
 const CLOSED_GRACE_MS = 20 * 60 * 1000; // 20 minutes
 
 function getClientOrderIds() {
   try {
-    const cur = JSON.parse(window.localStorage.getItem(MY_ORDERS_KEY) || "[]");
+    const cur = JSON.parse(window.localStorage.getItem(myOrdersKey()) || "[]");
     return Array.isArray(cur)?cur:[];
   } catch (e) { return []; }
 }
@@ -4353,13 +4376,13 @@ function rememberClientOrder(orderNum) {
   ids.unshift(orderNum);
   const trimmed = ids.slice(0, 20);
   try {
-    window.localStorage.setItem(MY_ORDERS_KEY, JSON.stringify(trimmed));
+    window.localStorage.setItem(myOrdersKey(), JSON.stringify(trimmed));
 
   } catch (e) { console.warn("No se completó la operación local."); }
 }
 function getDismissedClosedIds() {
   try {
-    const arr = JSON.parse(window.localStorage.getItem(DISMISSED_CLOSED_KEY) || "[]");
+    const arr = JSON.parse(window.localStorage.getItem(dismissedKey()) || "[]");
     return new Set(Array.isArray(arr) ? arr : []);
   } catch (e) { return new Set(); }
 }
@@ -4367,7 +4390,7 @@ function dismissClosedAccount(orderNum) {
   const set = getDismissedClosedIds();
   set.add(orderNum);
   try {
-    window.localStorage.setItem(DISMISSED_CLOSED_KEY, JSON.stringify(Array.from(set).slice(-50)));
+    window.localStorage.setItem(dismissedKey(), JSON.stringify(Array.from(set).slice(-50)));
   } catch (e) { console.warn("No se completó la operación local."); }
   renderClientLiveOrders();
 }
@@ -4384,7 +4407,7 @@ function pruneExpiredClosedClientOrderIds() {
   });
   if (kept.length !== ids.length) {
     try {
-      window.localStorage.setItem(MY_ORDERS_KEY, JSON.stringify(kept));
+      window.localStorage.setItem(myOrdersKey(), JSON.stringify(kept));
 
     } catch (e) { console.warn("No se completó la operación local."); }
   }
@@ -5879,11 +5902,7 @@ const SuperAdminCtrl = (function () {
 // Boot
 document.body.dataset.view=currentView;
 initDesigner();initCorporate();bindEvents();initKitchen();
-if(currentView==='client'){restoreCart();CloudSync.init()}
-else{
- document.title=currentView==='superadmin'?'EREINEXO SUPER ADMIN QR':'Acceso · '+currentSlug;
- el(currentView==='superadmin'?'superAdminLoginModal':'adminLoginModal').classList.add('open');
-}
+CloudSync.init();
 </script>
 </body>
 </html>

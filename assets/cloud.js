@@ -89,6 +89,84 @@ const CloudSync = (() => {
     blocked = false;
   const qr = new URLSearchParams(location.hash.slice(1)).get("q") || "";
   let device;
+  const privateQA = document.querySelector('meta[name="nigusina-private-preview"]') !== null;
+  const loginPrefix = () => (currentView === "superadmin" ? "superAdmin" : "admin");
+  async function configure() {
+    const path = privateQA ? "/private-qa/config?view=" + currentView : "/api/config";
+    const res = await fetch(path, { cache: "no-store", signal: AbortSignal.timeout(10000) });
+    if (!res.ok) throw Error("Configuración no disponible");
+    const conf = await res.json();
+    if (typeof conf.configured !== "boolean") throw Error("Configuración incompleta");
+    cfg = conf;
+    if (!cfg.preview) return;
+    el("testNav").hidden = false;
+    document.body.classList.add("testing");
+    for (const a of el("testNav").querySelectorAll("a")) {
+      const target = a.dataset.screen;
+      a.href =
+        location.pathname +
+        "?r=" +
+        encodeURIComponent(currentSlug) +
+        (target === "client" ? "" : "&vista=" + target);
+      if (target === currentView) a.setAttribute("aria-current", "page");
+    }
+    if (privateQA && cfg.sampleTable && currentSlug === "nigusina") {
+      el("testNav").querySelector("[data-screen=client]").textContent = "Mesa 1";
+      if (currentView === "client" && !detectTableFromUrl() && !qr) URL_PARAMS.set("mesa", "1");
+    }
+  }
+  function failedStart() {
+    el("openingTitle").textContent = "No se pudo abrir esta pantalla";
+    el("openingMessage").textContent =
+      "Comprueba la conexión y vuelve a cargar. Si el enlace es privado, ábrelo con la cuenta que tiene acceso.";
+    el("opening").hidden = false;
+  }
+  async function start() {
+    try {
+      await configure();
+      if (currentView === "client") {
+        restoreCart();
+        const ok = await pullAll();
+        if (!ok && el("clientShell").classList.contains("hidden")) failedStart();
+        else el("opening").hidden = true;
+        if (cfg.configured) subscribe();
+        return;
+      }
+      const prefix = loginPrefix();
+      const kitchen = currentView === "cocina";
+      if (kitchen) el("admLoginTitle").textContent = "Acceso a cocina";
+      document.title =
+        currentView === "superadmin"
+          ? "EREINEXO SUPER ADMIN QR"
+          : (kitchen ? "Cocina" : "Administración") + " · " + currentSlug;
+      if (privateQA && cfg.profile) {
+        const email = el(prefix + "Email"),
+          pass = el(prefix + "PinInput");
+        email.value = cfg.profile.address;
+        email.readOnly = true;
+        const first = cfg.profile.first;
+        pass.autocomplete = first ? "new-password" : "current-password";
+        pass.placeholder = first ? "Mínimo 12 caracteres" : "Tu contraseña de prueba";
+        const message = el(prefix + "Intro");
+        message.hidden = false;
+        message.textContent = first
+          ? "Primer acceso. Elige una contraseña de prueba de 12 a 64 caracteres para este perfil."
+          : "Usa la contraseña que elegiste para este perfil de prueba.";
+        el(prefix + "LoginSubmitBtn").textContent = first ? "Activar y entrar" : "Entrar";
+        if (cfg.profile.session) {
+          const restored = await login(currentView === "superadmin", true);
+          if (restored) {
+            el("opening").hidden = true;
+            return;
+          }
+        }
+      }
+      el("opening").hidden = true;
+      el(prefix + "LoginModal").classList.add("open");
+    } catch (error) {
+      failedStart();
+    }
+  }
   function context() {
     const seat = detectTableFromUrl();
     if (currentView === "client" && !device) {
@@ -112,16 +190,23 @@ const CloudSync = (() => {
     }
   }
   async function request(path, body) {
-    if (!cfg)
-      cfg = await fetch("/api/config", { cache: "no-store", signal: AbortSignal.timeout(8000) }).then((r) =>
-        r.json(),
-      );
+    if (!cfg) await configure();
     if (!cfg.configured) throw Error("Vista previa sin base de pruebas. Pedidos desactivados.");
-    const r = await fetch(cfg.url + path, {
+    const demo =
+      privateQA &&
+      cfg.preview &&
+      cfg.sampleTable &&
+      currentView === "client" &&
+      currentSlug === "nigusina" &&
+      detectTableFromUrl() === "1" &&
+      !qr &&
+      path === "/rest/v1/rpc/nigusina_api";
+    const r = await fetch(demo ? "/private-qa/api/mesa" : cfg.url + path, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         apikey: cfg.anonKey,
+        ...(demo ? { "x-qa-table": "one" } : {}),
         ...(token ? { Authorization: "Bearer " + token } : {}),
       },
       body: JSON.stringify(body),
@@ -135,6 +220,8 @@ const CloudSync = (() => {
       const reason = await r.json().catch(() => ({}));
       const err = new Error(
         {
+          activation: "Usa entre 12 y 64 caracteres y un máximo de 72 bytes.",
+          offline: "No se pudo contactar con la base de pruebas. Vuelve a intentarlo.",
           P0002: "No se encontró una cuenta verificada.",
           stale: "Hubo otro cambio. Recarga antes de continuar.",
           "changed price": "El precio cambió. Revisa el carrito.",
@@ -168,15 +255,27 @@ const CloudSync = (() => {
       return false;
     }
   }
-  async function login(superUser) {
+  async function login(superUser, resume = false) {
     const prefix = superUser ? "superAdmin" : "admin",
       error = el(prefix + "PinError"),
       pass = el(prefix + "PinInput");
     const button = el(prefix + "LoginSubmitBtn");
     error.style.display = "none";
+    if (button.disabled) return false;
     button.disabled = true;
     try {
+      if (
+        privateQA &&
+        cfg.profile?.first &&
+        !resume &&
+        (pass.value.length < 12 || pass.value.length > 64 || new TextEncoder().encode(pass.value).length > 72)
+      ) {
+        error.textContent = "Usa de 12 a 64 caracteres y un máximo de 72 bytes.";
+        error.style.display = "block";
+        return false;
+      }
       const a = await request("/auth/v1/token?grant_type=password", {
+        ...(privateQA ? { view: currentView, resume, nonce: cfg.nonce } : {}),
         email: el(prefix + "Email").value.trim(),
         password: pass.value,
       });
@@ -197,12 +296,16 @@ const CloudSync = (() => {
         subscribe();
       }
       el(prefix + "LoginModal").classList.remove("open");
+      return true;
     } catch (e) {
       token = null;
-      error.textContent = cfg?.configured
-        ? "No se pudo iniciar sesión. Verifica tus datos y permisos."
-        : e.message;
+      error.textContent = privateQA
+        ? "No se pudo entrar. Verifica la contraseña y la conexión. Si el problema continúa, recarga la página."
+        : cfg?.configured
+          ? "No se pudo iniciar sesión. Verifica tus datos y permisos."
+          : e.message;
       error.style.display = "block";
+      return false;
     } finally {
       button.disabled = false;
       pass.value = "";
@@ -211,7 +314,7 @@ const CloudSync = (() => {
   async function logout() {
     clearInterval(poll);
     try {
-      if (token) await request("/auth/v1/logout?scope=local", {});
+      if (token) await request("/auth/v1/logout?scope=local", privateQA ? { view: currentView } : {});
     } catch (e) {
       console.warn("No se pudo revocar la sesión remota.");
     } finally {
@@ -227,6 +330,7 @@ const CloudSync = (() => {
       const result = await rpc("snapshot", { revision });
       if (ticket !== version) return false;
       if (result.paused) {
+        el("opening").hidden = true;
         showPausedScreen(result.name);
         revision = null;
         return true;
@@ -271,6 +375,7 @@ const CloudSync = (() => {
           renderStickyBar();
         }
         renderClientLiveOrders();
+        el("opening").hidden = true;
       } else if (currentView === "cocina") {
         applyKitchenDesign();
         KdsCtrl.render();
@@ -353,10 +458,7 @@ const CloudSync = (() => {
     context,
     code: (t) => codes[t],
     role: () => role,
-    init: async () => {
-      await pullAll();
-      if (cfg?.configured !== false) subscribe();
-    },
+    init: start,
     pushOrder: (payload) => rpc("submit", payload),
     clearOrders: async () => {
       if (await write("archive")) {

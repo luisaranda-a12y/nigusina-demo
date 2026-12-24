@@ -885,3 +885,108 @@ body[data-view="superadmin"] .sa-kpi-label {
     grid-column: 1/-1;
   }
 }
+
+/* Development navigation is enabled solely by the preview configuration. */
+#opening {
+  max-width: 460px;
+  margin: min(20vh, 140px) auto;
+  padding: 24px;
+  color: #e4ebf4;
+  background: #112339;
+  border-radius: 16px;
+  font:
+    16px/1.6 system-ui,
+    sans-serif;
+}
+#opening h1 {
+  font-size: 22px;
+}
+#opening a {
+  display: inline-block;
+  color: #9ce9ff;
+  padding: 12px 0;
+  text-decoration: underline;
+}
+.test-intro {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0 0 20px;
+}
+body.testing {
+  --preview-bar: 54px;
+  padding-top: var(--preview-bar);
+  overflow-x: clip;
+}
+#testNav {
+  z-index: 59;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--preview-bar);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px;
+  font:
+    600 14px/1.2 system-ui,
+    sans-serif;
+  color: #dcecff;
+  background: #0a2444;
+  border-bottom: 1px solid #ffffff35;
+}
+#testNav span {
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  color: #8de6ff;
+  margin-right: 18px;
+}
+#testNav a {
+  display: grid;
+  min-height: 44px;
+  place-items: center;
+  color: #edf6ff;
+  text-decoration: none;
+  padding: 0 14px;
+  border-radius: 9px;
+}
+#testNav a:hover {
+  background: #20466f;
+}
+#testNav a[aria-current="page"] {
+  background: #96e6ff;
+  color: #042543;
+}
+body.testing :is(.site-header, .admin-mobile-bar, .admin-sidebar, .kds-header, .design-sample) {
+  top: var(--preview-bar);
+}
+body.testing #kdsShell:fullscreen .kds-header {
+  top: 0;
+}
+body.testing :is(#adminLoginModal, #superAdminLoginModal) {
+  top: var(--preview-bar);
+}
+body.testing .admin-sidebar-backdrop {
+  top: var(--preview-bar);
+}
+body.testing .cat-nav {
+  scroll-margin-top: 150px;
+}
+body.testing .product-grid,
+body.testing .section-heading {
+  scroll-margin-top: 160px;
+}
+@media (max-width: 630px) {
+  #testNav {
+    gap: 2px;
+    font-size: clamp(11px, 3.2vw, 14px);
+  }
+  #testNav span {
+    display: none;
+  }
+  #testNav a {
+    padding: 0 3px;
+    flex: auto;
+  }
+}
