@@ -2995,7 +2995,10 @@ const MiniQR = (function () {
     const aligns = info[6];
     for (const r of aligns) {
       for (const c of aligns) {
-        if (isFunc[r][c]) continue;
+        // From version 7 onwards the intermediate alignment marks cross the
+        // timing lines. Skip just the three corners occupied by finders.
+        const last = size - 7;
+        if ((r === 6 && (c === 6 || c === last)) || (c === 6 && r === last)) continue;
         for (let dr = -2; dr <= 2; dr++)
           for (let dc = -2; dc <= 2; dc++)
             setMod(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1, true);
