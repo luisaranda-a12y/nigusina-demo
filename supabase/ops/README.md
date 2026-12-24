@@ -22,6 +22,14 @@ La preparación y el ensayo se hacen sin tocar la publicación ni los datos real
 - Configurar las variables de producción únicamente para el entorno real. Verificar el menú y los paneles. Regenerar los QR desde Mesas / QR en el dominio definitivo, cotejar cada mesa y retirar los impresos antiguos. Sin QR vigente la consulta de la carta sigue disponible, pero los pedidos se rechazan.
 - Validar autenticación, aislamiento y recuperación de acceso antes de reabrir. Conservar en privado la trazabilidad y verificar alertas. Cualquier pedido real de prueba requiere autorización aparte.
 
+## Ejecución conjunta y ensayo
+
+El módulo `cutover.cjs` prepara la operación para una base que todavía usa el esquema anterior. No se conecta a ningún servicio. La función recibe la huella SHA-256 de la copia verificada y una lista privada de objetos con `tenant`, `kind` y `emailHash`. Esta última propiedad es la huella SHA-256 hexadecimal en minúsculas del correo designado por el titular, sin espacios en los extremos, en minúsculas y codificado en UTF-8. Los datos de asignación son privados aunque se usen huellas. Mantenerlos fuera del repositorio, los registros y las vistas del navegador.
+
+Enviar el resultado completo dentro de una única transacción al servicio de migración. No dividirlo ni ejecutar fragmentos por separado. La operación bloquea brevemente las tablas, repite la comprobación previa y compara la copia. Busca una identidad confirmada, activa y única por correo. Aplica ambas migraciones en orden, asigna los roles por UUID y exige que los controles de aceptación sean satisfactorios antes de confirmar. Registrar que ambas migraciones ya se aplicaron en conjunto y evitar ejecutarlas de nuevo. Si falta una cuenta, queda una mesa abierta o la copia difiere, resolver la causa antes de repetir.
+
+La prueba local de restauración usa PostgreSQL 17, GnuPG y las dependencias de pruebas `pg` y `jsqr`. Crea identidades efímeras y prueba los rechazos, la lectura de los QR en dos tamaños, la carta, la aprobación, la cocina y el cierre de una cuenta por mesa en la copia aislada. Al terminar revierte los cambios y vuelve a comparar las cuatro tablas. Los QR del ensayo se descartan. Los QR definitivos se obtienen tras la migración desde Administración → Mesas / QR, en el dominio real.
+
 ## Recuperación
 
 Antes de confirmar la migración, cancelar la transacción. Tras confirmarla, suspender escrituras, capturar los cambios posteriores y restaurar en una instancia nueva y aislada. Conciliar los cambios posteriores sin perder los pedidos recibidos. Mantener los privilegios mínimos, regenerar los identificadores necesarios y vincular solo identidades verificadas. Probar la versión compatible y redirigir el servicio únicamente tras validar la recuperación. No restablecer permisos anónimos amplios ni credenciales comprometidas.

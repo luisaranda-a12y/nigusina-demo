@@ -7,6 +7,7 @@ const { execFileSync } = require("node:child_process");
 const fs = require("node:fs"),
   path = require("node:path"),
   assert = require("node:assert/strict");
+const cutover = require("../supabase/ops/cutover.cjs");
 const read = (file) => fs.readFileSync(file, "utf8");
 const home = process.argv[2];
 let phase = "archive";
@@ -38,6 +39,67 @@ function openArchive() {
 }
 const sql = (name) => read("supabase/ops/" + name + ".sql");
 const check = (row) => assert(Object.values(row).every((v) => Number(v) === 0));
+// Called inside the existing isolated transaction, just before rollback.
+async function exerciseService(c) {
+  const decode = require("./qr.cjs");
+  const accounts = (
+    await c.query(`select tenant,kind,uid as sub,gen_random_uuid() as session_id from nig_private.members`)
+  ).rows;
+  for (const a of accounts) await c.query("insert into auth.sessions values ($1,$2)", [a.session_id, a.sub]);
+  async function rpc(who, op, payload) {
+    await c.query("set local role " + (who ? "authenticated" : "anon"));
+    await c.query("select set_config('request.jwt.claims',$1,true)", [JSON.stringify(who || {})]);
+    const { rows } = await c.query("select public.nigusina_api($1,$2) as val", [op, payload]);
+    await c.query("reset role");
+    return rows[0].val;
+  }
+  const dash = await rpc(
+    accounts.find((a) => a.kind === "commercial"),
+    "dashboard",
+    { view: "superadmin" },
+  );
+  let services = 0;
+  for (const { slug, status } of dash.restaurants) {
+    if (status !== "ACTIVO") continue;
+    const owner = accounts.find((a) => a.kind === "owner" && a.tenant === slug),
+      cook = accounts.find((a) => a.kind === "kitchen" && a.tenant === slug);
+    const settings = await rpc(owner, "snapshot", { slug, view: "admin" });
+    for (const seat of settings.config.tables) {
+      const guest = { slug, seat, view: "client", device: randomUUID(), qr: settings.codes[seat] };
+      const link = new URL("https://nigusina-demo.vercel.app/");
+      link.search = new URLSearchParams({ r: slug, mesa: seat });
+      link.hash = "q=" + guest.qr;
+      for (const px of [240, 420]) assert(decode(link.href, px) === link.href);
+      const menu = await rpc(null, "snapshot", guest);
+      assert(menu.validTable);
+      const food = menu.config.products.find((x) => x.available === true);
+      assert(food);
+      const rec = await rpc(null, "submit", {
+        ...guest,
+        request: randomUUID(),
+        cart: [{ productId: food.id, qty: 1, addonIds: [] }],
+        expected: food.price,
+      });
+      const ticket = { slug, id: rec.id, view: "admin" };
+      await rpc(owner, "status", { ...ticket, version: 1, status: "EN_COCINA" });
+      const incoming = await rpc(cook, "snapshot", { slug, view: "cocina" });
+      assert(incoming.orders.some((t) => t.id === rec.id));
+      await rpc(cook, "status", { ...ticket, view: "cocina", version: 2, status: "LISTO" });
+      await rpc(owner, "status", { ...ticket, version: 3, status: "SERVIDO" });
+      await rpc(null, "status", { ...guest, id: rec.id, version: 4, status: "PIDIO_CUENTA" });
+      await rpc(owner, "status", { ...ticket, version: 5, status: "CERRADA", tip: 0, method: "test" });
+      const closed = await rpc(null, "snapshot", guest);
+      assert(closed.orders.some((t) => t.id === rec.id && t.status === "CERRADA"));
+      services++;
+    }
+  }
+  console.log(
+    "PASS isolated QR at two sizes, menu, verified seat, ticket, KDS, service & close for",
+    services,
+    "tables",
+  );
+}
+
 async function run() {
   const snapshot = openArchive();
   phase = "isolated connection";
@@ -66,7 +128,8 @@ async function run() {
       "begin;set local time zone 'UTC'; set local log_statement='none';set local log_parameter_max_length_on_error=0; set local log_min_error_statement='panic';",
     );
     await c.query(`create schema auth;
-  create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz);
+  create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,
+    banned_until timestamptz,deleted_at timestamptz);
   create table auth.sessions(id uuid primary key,user_id uuid,not_after timestamptz);
   create function auth.jwt() returns jsonb language sql as $$ select current_setting('request.jwt.claims')::jsonb $$;
   create function auth.uid() returns uuid language sql as $$ select (auth.jwt()->>'sub')::uuid $$;`);
@@ -127,6 +190,56 @@ async function run() {
     assert((await ask("select to_regnamespace('nig_private') is null as ok")).ok);
     await compare();
     console.log("PASS rollback restores all four tables after both migrations");
+    phase = "atomic release rehearsal";
+    const checksum = JSON.parse(read(path.join(home, "manifest.json"))).checksum;
+    const operators = (
+      await c.query(`select slug as tenant,kind from public.nigusina_restaurants
+      cross join (values ('owner'),('kitchen')) roles(kind) union all select '*','commercial'`)
+    ).rows;
+    for (const op of operators) {
+      const email = randomUUID() + "@example.invalid";
+      op.emailHash = createHash("sha256").update(email).digest("hex");
+      await c.query("insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())", [
+        randomUUID(),
+        email,
+      ]);
+    }
+    const blocked = async (query, pattern) => {
+      await c.query("savepoint refuse");
+      await assert.rejects(c.query(query), pattern);
+      await c.query("rollback to refuse");
+      assert((await ask("select to_regnamespace('nig_private') is null as ok")).ok);
+      await compare();
+    };
+    await blocked(cutover("0".repeat(64), operators), /backup mismatch/);
+    await blocked(
+      cutover(
+        checksum,
+        operators.filter((op) => op.kind !== "commercial"),
+      ),
+      /failed acceptance/,
+    );
+    await c.query("savepoint active_check");
+    await c.query(
+      "update public.nigusina_orders set status='PENDIENTE' where id=(select id from public.nigusina_orders limit 1)",
+    );
+    if ((await ask(sql("preflight"))).open_checks > 0)
+      await assert.rejects(c.query(cutover(checksum, operators)), /failed preflight/);
+    await c.query("rollback to active_check");
+    await compare();
+    await c.query("update auth.users set email_confirmed_at=null");
+    await blocked(cutover(checksum, operators), /unconfirmed operator/);
+    await c.query("update auth.users set email_confirmed_at=now()");
+    await c.query(cutover(checksum, operators));
+    check(await ask(sql("acceptance")));
+    await compare();
+    phase = "service in restored menus";
+    await exerciseService(c);
+    await c.query("rollback to previous");
+    await compare();
+    console.log(
+      "PASS atomic release, rollback and rejection for stale backup, missing role or unverified identity",
+    );
     await migrate();
     phase = "acceptance";
     await compare();
