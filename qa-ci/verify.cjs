@@ -2,7 +2,7 @@
 // workload identity. Never pass the identity to a browser, redirect or third party.
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
-const target = "https://nigusina-demo-1wls1arv3-ereinexo-pro.vercel.app";
+const target = "https://nigusina-demo-fn41ydliu-ereinexo-pro.vercel.app";
 const qa = "https://csxmywbnafviduxmmhpk.supabase.co";
 const identity = process.env.VERCEL_OIDC_TOKEN;
 const print = (...msg) => console.log("QA_CHECK", ...msg);
@@ -27,7 +27,7 @@ async function get(path) {
     signal: AbortSignal.timeout(18000),
   });
   if (!result.ok) {
-    print("HTTP", path, result.status);
+    print("HTTP", new URL(target + path).pathname, result.status);
     throw Error();
   }
   return result;

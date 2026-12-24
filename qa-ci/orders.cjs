@@ -38,7 +38,9 @@ module.exports = async ({ tab, views, print, setStep, profiles }) => {
   setStep("table QR");
   const card = admin.locator("#admQrGrid .qr-card").filter({ hasText: "Abrir mesa 5" });
   assert.equal(await card.count(), 1);
+  setStep("free table");
   assert.match(await card.innerText(), /Mesa Libre/i);
+  setStep("QR canvas");
   const pix = await card
     .locator("canvas")
     .evaluate((c) => ({
@@ -46,14 +48,17 @@ module.exports = async ({ tab, views, print, setStep, profiles }) => {
       height: c.height,
       rgba: Array.from(c.getContext("2d").getImageData(0, 0, c.width, c.height).data),
     }));
+  setStep("decode QR");
   const qr = jsQR(Uint8ClampedArray.from(pix.rgba), pix.width, pix.height)?.data;
   assert(qr && qr === (await card.locator("a").getAttribute("href")));
+  setStep("QR origin and table");
   const url = new URL(qr);
   assert(
     url.origin === new URL(admin.url()).origin &&
       url.searchParams.get("mesa") === "5" &&
       url.searchParams.get("r") === "nigusina",
   );
+  setStep("verify mobile table");
   const guest = await tab(url.pathname + url.search + url.hash);
   await guest.setViewportSize({ width: 390, height: 844 });
   await guest.waitForSelector("#menuContainer .product-card");
