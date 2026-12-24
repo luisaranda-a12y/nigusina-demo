@@ -2,7 +2,7 @@
 // workload identity. Never pass the identity to a browser, redirect or third party.
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
-const target = "https://nigusina-demo-nbloldvpa-ereinexo-pro.vercel.app";
+const target = "https://nigusina-demo-1wls1arv3-ereinexo-pro.vercel.app";
 const qa = "https://csxmywbnafviduxmmhpk.supabase.co";
 const identity = process.env.VERCEL_OIDC_TOKEN;
 const print = (...msg) => console.log("QA_CHECK", ...msg);
@@ -155,6 +155,15 @@ async function test() {
     print("opened", v);
   }
   await page.close();
+  if (process.env.QA_E2E_PROFILES?.startsWith("{")) {
+    await require("./orders.cjs")({
+      tab,
+      views,
+      print,
+      setStep: (s) => (step = s),
+      profiles: JSON.parse(process.env.QA_E2E_PROFILES),
+    });
+  }
   step = "runtime";
   assert.equal(connectionErrors + errors, 0);
   print("PASS", replies, "QA responses, zero JS or API errors");
