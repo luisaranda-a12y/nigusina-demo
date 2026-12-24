@@ -2,7 +2,7 @@
 // workload identity. Never pass the identity to a browser, redirect or third party.
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
-const target = "https://nigusina-demo-iz9estcff-ereinexo-pro.vercel.app";
+const target = "https://nigusina-demo-nbloldvpa-ereinexo-pro.vercel.app";
 const qa = "https://csxmywbnafviduxmmhpk.supabase.co";
 const identity = process.env.VERCEL_OIDC_TOKEN;
 const print = (...msg) => console.log("QA_CHECK", ...msg);
@@ -130,6 +130,25 @@ async function test() {
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   }
   print("live QA menu", n, "products, four viewports");
+  step = "cart, reload and QR gating";
+  await page.locator(".product-card .btn-gold").first().click();
+  await page.click("#pmAddBtn");
+  await page.click("#viewOrderBtn");
+  assert(await page.isDisabled("#sendWhatsAppBtn"));
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.waitForSelector("#clientShell .product-card");
+  await page.click("#viewOrderBtn");
+  assert.equal(await page.evaluate(() => cart.length), 1);
+  assert(await page.isDisabled("#sendWhatsAppBtn"));
+  await page.click("#closeCartModalBtn");
+  print("anonymous cart persisted, submission disabled without QR");
+  step = "second catalog";
+  const other = await tab("/?r=otro-qa");
+  await other.waitForSelector("#clientShell .product-card");
+  assert.equal(await other.locator(".product-card").count(), 1);
+  assert.equal(await other.evaluate(() => cart.length), 0);
+  await other.close();
+  print("second tenant catalog distinct");
   for (const v of ["admin", "cocina", "superadmin"]) {
     step = "screen " + v;
     await tab("/?r=nigusina&vista=" + v, v);

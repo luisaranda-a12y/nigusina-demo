@@ -1,0 +1,27 @@
+# Transición de NIGUSINA
+
+La preparación y el ensayo se hacen sin tocar la publicación ni los datos reales. Los scripts de comprobación devuelven conteos, sin nombres de personas ni códigos de mesa. El archivo `supabase/qa/base.sql` se usa únicamente en bases vacías de pruebas.
+
+## Copia lógica anterior al cambio
+
+1. Usar una conexión de lectura con los permisos del operador, zona horaria UTC, codificación UTF-8 y una instantánea consistente. Ejecutar `business_snapshot.sql` con parámetros enlazados. El primero se reserva para la clave **pública** OpenPGP del destinatario. Con el segundo nulo y el tercero en cero se obtienen el tamaño y la huella SHA-256.
+2. Verificar que hay una fila. Para obtener cada parte, pasar la clave pública, la huella y el índice de parte empezando en cero. El tamaño de cada bloque antes del cifrado es de 100 000 bytes. Decodificar base64 y guardar cada parte cifrada como `archive/0000.gpg`, `archive/0001.gpg` y así sucesivamente. Si una consulta queda sin filas, detener el proceso y rehacer la copia desde una instantánea estable.
+3. El manifiesto privado `manifest.json` registra `format` igual a `NIGUSINA business v1`, `checksum` en hexadecimal, `total` en bytes y `parts` como entero. Mantener la clave privada en custodia separada con acceso restringido. Nunca subir el directorio de recuperación a Git, al frontend ni a Vercel.
+4. Se conservan las cuatro tablas de negocio del esquema heredado salvo los campos de acceso obsoletos. La copia omite cuentas y sesiones de Auth, objetos de Storage, secretos y configuración de infraestructura. Si existen usuarios u objetos en el momento del cambio, exigir copias y procedimientos adicionales del proveedor. Tras la migración, la recuperación debe incluir también las tablas privadas, las secuencias de mesa, las membresías y los recibos.
+5. En un equipo privado con GnuPG y PostgreSQL 17 de prueba, montar temporalmente el llavero del destinatario en `key/` dentro del directorio de recuperación. Desde la raíz del repositorio ejecutar `node tests/recovery.cjs /ruta/privada` con la variable `QA_SOCKET` apuntando a un socket Unix de prueba, puerto 5477, roles anon y authenticated, y permisos para crear una base desechable. El programa autentica cada parte, compara la huella, reconstruye las filas y compara el JSONB de cada tabla. Ensaya migración, reversión y altas simuladas. Todo el ensayo termina con ROLLBACK.
+
+## Preparación y cambio autorizado
+
+- Verificar que el commit validado, la rama y los dos proyectos Supabase son los previstos. Registrar el despliegue y el estado del servicio. Bloquear la publicación si faltan un respaldo actualizado y un ensayo verificado.
+- Preparar cuentas de Supabase Auth con correo confirmado para las personas designadas por el titular. No convertir PIN en contraseñas. Mantener la identidad comercial separada de las cuentas de restaurantes. No copiar cuentas ficticias de QA.
+- Programar mantenimiento. Detener escrituras y cerrar cuentas pendientes por el procedimiento normal. Repetir el inventario y la copia. Exigir cero en cada columna de `preflight.sql`.
+- En una transacción administrada y solo con autorización de producción, obtener bloqueos sobre las cuatro tablas, repetir las condiciones previas, aplicar en orden `tenant_boundary` y `retire_legacy_access` y registrar las versiones. Con el conector que confirma migraciones por separado, preparar en su lugar una única operación transaccional revisada.
+- Con parámetros enlazados y el rol de operador de base de datos, usar `select nig_private.enroll_operator($1::uuid,$2::text,$3::text)` para cada UUID confirmado, restaurante y rol autorizado. La cuenta comercial usa el ámbito global y rol commercial. Cada restaurante usa owner y kitchen, y staff cuando corresponda. Las cuentas de navegador no tienen permisos para esta operación.
+- Comparar recuentos, importes, fechas, planes, catálogos, cuentas y pagos con el inventario. Revisar que `acceptance.sql` devuelve exclusivamente ceros para los restaurantes operativos. Si algo falla, ejecutar ROLLBACK. Confirmar solo después de pasar las verificaciones y disponer del despliegue compatible.
+- Revocar cualquier acceso compartido heredado y cambiar credenciales reutilizadas en otros sistemas. Revisar sesiones y actividad. La retirada de los PIN en la nueva base no elimina los valores que pudieron circular en el pasado.
+- Configurar las variables de producción únicamente para el entorno real. Verificar el menú y los paneles. Regenerar los QR desde Mesas / QR en el dominio definitivo, cotejar cada mesa y retirar los impresos antiguos. Sin QR vigente la consulta de la carta sigue disponible, pero los pedidos se rechazan.
+- Validar autenticación, aislamiento y recuperación de acceso antes de reabrir. Conservar en privado la trazabilidad y verificar alertas. Cualquier pedido real de prueba requiere autorización aparte.
+
+## Recuperación
+
+Antes de confirmar la migración, cancelar la transacción. Tras confirmarla, suspender escrituras, capturar los cambios posteriores y restaurar en una instancia nueva y aislada. Conciliar los cambios posteriores sin perder los pedidos recibidos. Mantener los privilegios mínimos, regenerar los identificadores necesarios y vincular solo identidades verificadas. Probar la versión compatible y redirigir el servicio únicamente tras validar la recuperación. No restablecer permisos anónimos amplios ni credenciales comprometidas.
