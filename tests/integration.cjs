@@ -174,21 +174,46 @@ async function test() {
   const logo = await sa.locator("#saSize").screenshot();
   await sa.setInputFiles("#saLogoFile", { name: "blank.png", mimeType: "image/png", buffer: logo });
   await sa.waitForSelector("#identityPreview img");
+  // Check actual layout. The saved number can be correct even if CSS stretches the header logo.
+  const checkLogo = async (size) => {
+    assert.equal(await sa.inputValue("#saSize"), String(size));
+    assert.equal(await sa.textContent("#saSizeValue"), size + " px");
+    for (const selector of ["#saCorporateLogo img", "#identityPreview img"]) {
+      const img = sa.locator(selector);
+      await img.evaluate((el) => el.decode());
+      const { width, height } = await img.boundingBox();
+      assert.deepEqual([width, height], [size, size], selector);
+    }
+    assert(await sa.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  };
+  await sa.locator("#saSize").press("Home");
+  await checkLogo(32);
+  await sa.setViewportSize({ width: 360, height: 844 });
+  await sa.locator("#saSize").press("End");
+  await checkLogo(100);
+  await sa.setViewportSize({ width: 1440, height: 960 });
   await sa.locator("#saSize").evaluate((n) => {
     n.value = "70";
     n.dispatchEvent(new Event("input"));
   });
   await sa.selectOption("#saAppearance", "white");
+  await checkLogo(70);
   await write(sa, "#saSaveIdentity", "identity");
+  await sa.locator("#saSize").press("Home");
+  await checkLogo(32);
+  await write(sa, "#saRefreshBtn", "dashboard");
+  await checkLogo(70);
   await sa.fill("#saManualPayInfo", "QA");
   await write(sa, "#saSaveBillingConfigBtn", "billing");
   await sa.reload();
   await login(sa, "operator", true);
   await section(sa, "settings");
-  assert.equal(await sa.inputValue("#saSize"), "70");
+  await checkLogo(70);
   assert.equal(await sa.inputValue("#saManualPayInfo"), "QA");
   assert.equal(await sa.locator("#identityPreview img").count(), 1);
   await sa.click("#saRemoveLogo");
+  assert(await sa.isHidden("#saCorporateLogo"));
+  assert.equal(await sa.locator("#identityPreview img, #saCorporateLogo img").count(), 0);
   await write(sa, "#saSaveIdentity", "identity");
   await section(sa, "payments");
   for (const currency of ["USD", "HNL"]) {

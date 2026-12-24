@@ -460,19 +460,22 @@ function drawIdentity() {
   document.body.style.setProperty("--action-ink", ink(white ? main : ink(main, d.cyan), "#ffffff"));
   const box = el("identityPreview"),
     logo = el("saCorporateLogo");
-  box.replaceChildren();
-  logo.replaceChildren();
+  el("saSizeValue").value = d.size + " px";
   logo.hidden = !d.logo;
-  if (d.logo) {
-    const img = new Image();
-    img.width = d.size;
-    img.height = d.size;
-    img.src = d.logo;
-    img.alt = "Logotipo EREINEXO";
-    box.append(img);
-    logo.append(img.cloneNode());
+  for (const container of [logo, box]) {
+    let img = container.querySelector("img");
+    if (!d.logo) {
+      img?.remove();
+      continue;
+    }
+    if (!img) {
+      img = new Image();
+      img.alt = "Logotipo EREINEXO";
+      container.prepend(img);
+    }
+    if (img.getAttribute("src") !== d.logo) img.src = d.logo;
+    img.width = img.height = d.size;
   }
-  box.append("EREINEXO SUPER ADMIN QR");
 }
 function fillIdentity(raw) {
   const d = { ...baseIdentity, ...raw };

@@ -129,14 +129,23 @@ body[data-corporate="white"] {
   justify-content: space-between;
 }
 #saCorporateLogo {
-  width: auto;
-  height: auto;
-  border: 0;
-  background: none;
+  flex: none;
 }
 #saCorporateLogo img,
 #identityPreview img {
+  flex: none;
   object-fit: contain;
+}
+#saSizeValue {
+  float: right;
+  color: var(--adm-muted);
+  font-variant-numeric: tabular-nums;
+}
+#saSize {
+  display: block;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--action);
 }
 .contract {
   display: grid;

@@ -2479,7 +2479,7 @@ button {
 <div id="superAdminShell" class="superadmin-shell">
   <header class="sa-header">
     <div style="display:flex;align-items:center;gap:12px;">
-      <div class="admin-brand-logo" id="saCorporateLogo" hidden></div>
+      <div id="saCorporateLogo" hidden></div>
       <div>
         <h1 style="font-family:var(--font-serif);font-size:22px;margin:0;color:#F6F1E7;">EREINEXO SUPER ADMIN QR</h1>
         <span class="admin-badge">Administración comercial</span>
@@ -2498,11 +2498,15 @@ button {
       <button type="button" class="btn-adm-primary" id="saQuickAdd">Registrar restaurante</button></section>
     <section data-sa-section="subscriptions" id="subscriptionList" class="admin-card"></section>
     <section class="admin-card" data-sa-section="settings"><h2>Identidad corporativa</h2>
-      <div id="identityPreview"></div>
+      <div id="identityPreview">EREINEXO SUPER ADMIN QR</div>
       <div class="form-grid">
         <label>Modo<select class="light-input" id="saAppearance"><option value="blue">Azul</option><option value="white">Blanco</option></select></label>
         <label>Logotipo oficial<input class="light-input" id="saLogoFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
-        <label>Tamaño del logo<input class="light-input" type="range" min="32" max="100" id="saSize"></label>
+        <div>
+          <label for="saSize">Tamaño del logo</label>
+          <output id="saSizeValue" for="saSize"></output>
+          <input class="light-input" type="range" min="32" max="100" id="saSize">
+        </div>
         <label>Azul principal<input class="light-input" type="color" id="saBlue"></label>
         <label>Acento<input class="light-input" type="color" id="saCyan"></label>
       </div>
