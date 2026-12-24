@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda&family=Cinzel&family=Dancing+Script&family=Inter&family=Lora&family=Montserrat&family=Oswald&family=Playfair+Display&family=Poppins&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg-deep: #0C0C0F;
@@ -1856,9 +1857,22 @@ button {
 .btn-ord-mini.success { background: #059669; color: #fff; border-color: #059669; }
 .btn-ord-mini.danger { color: #B91C1C; border-color: rgba(185,28,28,0.3); }
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="/assets/themes.css">
 </head>
 <body>
+<nav id="testNav" aria-label="Vistas de prueba" hidden>
+  <span>PRUEBAS</span>
+  <a data-screen="client" href="?r=nigusina">Menú</a>
+  <a data-screen="admin" href="?r=nigusina&amp;vista=admin">Administración</a>
+  <a data-screen="cocina" href="?r=nigusina&amp;vista=cocina">Cocina</a>
+  <a data-screen="superadmin" href="?vista=superadmin">EREINEXO</a>
+</nav>
+<section id="opening" aria-live="polite">
+  <h1 id="openingTitle">Abriendo el menú…</h1>
+  <p id="openingMessage">Conectando con el restaurante.</p>
+  <a href="">Volver a cargar</a>
+  <noscript>Activa JavaScript para consultar el menú.</noscript>
+</section>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <div id="clientStatusPopup" class="client-status-popup" role="alert" aria-live="assertive">
@@ -1870,7 +1884,8 @@ button {
 </div>
 
 <!-- ==================== CLIENT MENU VIEW ==================== -->
-<div id="clientShell" class="client-shell">
+<div id="clientConnection" hidden role="status"></div>
+<div id="clientShell" class="client-shell hidden menu-theme">
   <header class="site-header">
     <div class="container header-inner">
       <div class="brand-group">
@@ -1943,7 +1958,7 @@ button {
     <div style="font-size:40px;margin-bottom:10px;">⏸</div>
     <h2 id="pausedBrandTitle" style="font-family:var(--font-serif);font-size:28px;margin:0 0 10px;color:var(--gold);">Restaurante en Pausa</h2>
     <p style="font-size:14.5px;color:var(--text-secondary);margin:0 0 18px;line-height:1.6;">
-      Este menú digital se encuentra temporalmente pausado. Por favor consulta directamente con el personal del restaurante o contacta a soporte de <strong>EREINEXO Creative Studio</strong>.
+      Este menú digital se encuentra temporalmente pausado. Por favor consulta directamente con el personal del restaurante o contacta a soporte de <strong>EREINEXO</strong>.
     </p>
     <span class="admin-badge">Plataforma EREINEXO SaaS</span>
   </div>
@@ -2001,7 +2016,7 @@ button {
       <span id="cartSubtotalLabel">Subtotal</span>
       <span class="amount" id="cartSubtotalAmount">$0.00</span>
     </div>
-    <button id="sendWhatsAppBtn" class="btn-whatsapp" type="button">Enviar pedido</button>
+<p id="orderSync" role="status"></p>    <button id="sendWhatsAppBtn" class="btn-whatsapp" type="button">Enviar pedido</button>
     <div id="waSuccessBox" style="display:none;margin-top:14px;">
       <p id="waSuccessTitle" style="color:var(--success);font-weight:700;font-size:13.5px;margin:0 0 6px;"></p>
       <div id="waPreviewBox" class="wa-preview-box"></div>
@@ -2020,8 +2035,9 @@ button {
       <h3 class="modal-title" id="admLoginTitle">Acceso Administrativo</h3>
       <button id="closeAdminLoginBtn" class="btn-close" type="button" aria-label="Cerrar">×</button>
     </div>
-    <p style="font-size:13px;color:var(--text-secondary);margin:0 0 14px;">Ingresa el PIN del propietario para administrar el menú, mesas y códigos QR. <br><span style="color:var(--gold);">PIN de demostración: <strong>2026</strong></span></p>
-    <input id="adminPinInput" class="dark-input" type="password" inputmode="numeric" placeholder="PIN (demo: 2026)" style="margin-bottom:10px;">
+    <p class="test-intro" id="adminIntro" hidden></p>
+    <label>Correo electrónico<input id="adminEmail" class="dark-input" type="email" autocomplete="username"></label>
+    <label>Contraseña<input id="adminPinInput" class="dark-input" type="password" autocomplete="current-password"></label>
     <p id="adminPinError" style="display:none;color:var(--danger);font-size:12.5px;margin:0 0 10px;"></p>
     <button id="adminLoginSubmitBtn" class="btn-gold" type="button" style="width:100%;">Ingresar al panel</button>
   </div>
@@ -2050,6 +2066,7 @@ button {
       </button>
       <button class="admin-tab" data-tab="menu" type="button"><span>🍽 Menú y Productos</span></button>
       <button class="admin-tab" data-tab="staff" type="button"><span>🧑‍🍳 Meseros y Turno</span></button>
+      <button class="admin-tab" data-tab="kitchen" type="button"><span>▦ Cocina · KDS</span></button>
       <button class="admin-tab" data-tab="settings" type="button"><span>⚙️ Configuración / Drive</span></button>
     </nav>
 
@@ -2102,7 +2119,7 @@ button {
           <button id="copyOrdersSheetsBtn" class="btn-adm-secondary" type="button">📋 Copiar para Google Sheets</button>
           <label class="btn-adm-secondary" style="cursor:pointer;">⬆ Cargar historial JSON<input id="importOrdersJsonInput" type="file" accept="application/json" style="display:none;"></label>
           <a id="openDriveCrmLink" class="btn-adm-secondary" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:none;">📁 Abrir Drive / CRM</a>
-          <button id="clearOrdersBtn" class="btn-adm-danger" type="button">Limpiar historial</button>
+          <button id="clearOrdersBtn" class="btn-adm-danger" type="button">Archivar cuentas cerradas</button>
         </div>
         <div class="adm-table-wrap">
           <table class="adm-table">
@@ -2231,7 +2248,7 @@ button {
             <input id="waiterNameInput" class="light-input" type="text" placeholder="Ej. Sofía Ramírez">
           </div>
           <div class="field">
-            <label for="waiterPinInput">PIN / ID de Mesero</label>
+            <label for="waiterPinInput">Identificador de personal (opcional)</label>
             <input id="waiterPinInput" class="light-input" type="text" placeholder="Ej. M-104 o 4580">
           </div>
           <div class="field full">
@@ -2242,11 +2259,56 @@ button {
         <div style="margin-top:12px;">
           <button id="addWaiterBtn" class="btn-adm-primary" type="button">+ Registrar Mesero</button>
         </div>
+        <h3>Acceso a cocina y servicio</h3>
+        <p>Utiliza un correo verificado en Supabase Auth. El identificador del mesero solo sirve para los reportes.</p>
+        <div class="form-grid">
+          <label>Correo del personal<input type="email" class="light-input" id="memberEmail"></label>
+          <label>Permisos<select class="light-input" id="memberRole"><option value="kitchen">Cocina</option><option value="staff">Servicio</option><option value="revoke">Retirar acceso</option></select></label>
+        </div>
+        <button type="button" class="btn-adm-secondary" id="memberSave">Actualizar acceso</button>
         <div id="admStaffGrid" class="staff-grid"></div>
         <div id="admStaffSummaryWrap" style="margin-top:22px;"></div>
       </section>
 
-      <!-- TAB 5: SETTINGS & DRIVE -->
+      <section id="admTab-kitchen" class="admin-card" style="display:none">
+        <h2>Pantalla de cocina</h2>
+        <p>Configura la pantalla de este restaurante. El ejemplo cambia al instante y los dispositivos se actualizan cuando guardas.</p>
+        <div class="designer-layout">
+          <div>
+          <div class="field full">
+            <label for="setKitchenMode">Dónde se preparan los pedidos</label>
+            <select id="setKitchenMode" class="light-input">
+              <option value="integrated">Caja y cocina en la misma pantalla</option>
+              <option value="dedicated">Pantalla independiente en cocina</option>
+            </select>
+            <div id="kitchenModeLinkBox" class="kitchen-mode-box" style="display:none;">
+              <p style="margin:0 0 8px;font-size:13px;font-weight:700;color:var(--adm-text);">Acceso de cocina · requiere iniciar sesión</p>
+              <input id="kitchenLinkInput" class="light-input" type="text" readonly style="margin-bottom:8px;font-size:12.5px;">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="copyKitchenLinkBtn" class="btn-adm-secondary" type="button">Copiar enlace</button>
+                <a id="openKitchenScreenLink" class="btn-adm-primary" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Abrir cocina</a>
+              </div>
+            </div>
+          </div>
+
+            <div id="kitchenFields"></div>
+            <div class="k-actions">
+              <button type="button" id="saveKitchen" class="btn-adm-primary">Guardar cocina</button>
+              <button type="button" id="undoKitchen" class="btn-adm-secondary">Cancelar</button>
+              <button type="button" id="resetKitchen" class="btn-adm-secondary">Restaurar diseño</button>
+            </div>
+            <p id="kitchenFeedback" role="status"></p>
+          </div>
+          <aside class="design-sample">
+            <h3>Vista previa de cocina</h3>
+            <p id="kitchenSummary"></p>
+            <div id="kitchenPreview" class="k-board"></div>
+            <p id="kitchenHint" role="status"></p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- SETTINGS & DRIVE -->
       <section id="admTab-settings" class="admin-card" style="display:none;">
         <h2>Configuración General, Impuestos y Drive</h2>
         <div class="form-grid">
@@ -2285,34 +2347,20 @@ button {
           <div class="field">
             <label for="setDispatchMode">Canal al enviar pedido</label>
             <select id="setDispatchMode" class="light-input">
-              <option value="internal">Interno en el panel (el cliente no ve WhatsApp)</option>
-              <option value="whatsapp">WhatsApp de caja (con código de verificación)</option>
+              <option value="internal">Pedidos internos</option>
             </select>
           </div>
           <div class="field">
             <label for="setPrepTime">Tiempo estimado de preparación (visible al cliente)</label>
             <input id="setPrepTime" class="light-input" type="text" placeholder="15–20 min">
           </div>
-          <div class="field">
-            <label for="setWhatsapp">Número de WhatsApp de caja (solo si usas canal WhatsApp)</label>
-            <input id="setWhatsapp" class="light-input" type="text" placeholder="19295550199">
-          </div>
-          <div class="field">
-            <label for="setGoldColor">Color de acento dorado</label>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <input id="setGoldColor" type="color" style="width:52px;height:40px;border:1px solid var(--adm-border);border-radius:8px;cursor:pointer;">
-              <input id="setGoldHex" class="light-input" type="text">
-            </div>
-          </div>
+
           <div class="field">
             <label for="setLogoFile">Subir logotipo (opcional)</label>
             <input id="setLogoFile" class="light-input" type="file" accept="image/*">
             <div id="setLogoPreviewWrap" style="margin-top:6px;display:flex;align-items:center;gap:10px;"></div>
           </div>
-          <div class="field">
-            <label for="setAdminPin">Cambiar PIN administrativo</label>
-            <input id="setAdminPin" class="light-input" type="text" placeholder="2026">
-          </div>
+
           <div class="field">
             <label for="setBannerMode">Estilo del Banner Principal</label>
             <select id="setBannerMode" class="light-input">
@@ -2330,22 +2378,21 @@ button {
             <input id="setDriveCrmUrl" class="light-input" type="url" placeholder="https://drive.google.com/drive/folders/... o enlace a Google Sheets">
             <p class="helper-muted">Se mostrará como botón directo en el Historial de Pedidos para archivar tus reportes CSV/JSON.</p>
           </div>
-          <div class="field full">
-            <label for="setKitchenMode">Modo de operación de Cocina</label>
-            <select id="setKitchenMode" class="light-input">
-              <option value="integrated">Modo Integrado (Caja controla aprobar, cocina y listo desde Pedidos en Vivo)</option>
-              <option value="dedicated">Cocina Independiente (Tablet dedicada en cocina)</option>
-            </select>
-            <div id="kitchenModeLinkBox" class="kitchen-mode-box" style="display:none;">
-              <p style="margin:0 0 8px;font-size:13px;font-weight:700;color:var(--adm-text);">📺 Enlace de Pantalla de Cocina (KDS)</p>
-              <input id="kitchenLinkInput" class="light-input" type="text" readonly style="margin-bottom:8px;font-size:12.5px;">
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button id="copyKitchenLinkBtn" class="btn-adm-secondary" type="button">📋 Copiar enlace de Cocina</button>
-                <a id="openKitchenScreenLink" class="btn-adm-primary" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">↗ Abrir Pantalla Cocina</a>
-              </div>
-            </div>
-          </div>
         </div>
+        <section id="restaurantDesigner">
+          <h2>Diseño del menú</h2>
+          <div id="presets"></div>
+          <div class="designer-layout">
+            <div id="designFields"></div>
+            <aside class="design-sample">
+              <h3>Vista previa del menú</h3>
+              <div id="designPreview" class="menu-theme"></div>
+              <p id="contrastHint" role="status"></p>
+            </aside>
+          </div>
+          <button class="btn-adm-secondary" type="button" id="designReset">Restaurar diseño</button>
+          <button class="btn-adm-secondary" type="button" id="designCancel">Cancelar cambios</button>
+        </section>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;">
           <button id="saveSettingsBtn" class="btn-adm-primary" type="button">Guardar cambios</button>
           <button id="exportJsonBtn" class="btn-adm-secondary" type="button">Exportar respaldo JSON</button>
@@ -2418,10 +2465,11 @@ button {
 <div id="superAdminLoginModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="saLoginTitle">
   <div class="modal-panel" style="max-width:410px;">
     <div class="modal-header">
-      <h3 class="modal-title" id="saLoginTitle">EREINEXO · Súper Admin</h3>
+      <h3 class="modal-title" id="saLoginTitle">EREINEXO SUPER ADMIN QR</h3>
     </div>
-    <p style="font-size:13px;color:var(--text-secondary);margin:0 0 14px;">Ingresa la clave maestra de la plataforma SaaS para gestionar todos los restaurantes.</p>
-    <input id="superAdminPinInput" class="dark-input" type="password" placeholder="Clave maestra" style="margin-bottom:10px;">
+    <p class="test-intro" id="superAdminIntro" hidden></p>
+    <label>Correo electrónico<input id="superAdminEmail" class="dark-input" type="email" autocomplete="username"></label>
+    <label>Contraseña<input id="superAdminPinInput" class="dark-input" type="password" autocomplete="current-password"></label>
     <p id="superAdminPinError" style="display:none;color:var(--danger);font-size:12.5px;margin:0 0 10px;"></p>
     <button id="superAdminLoginSubmitBtn" class="btn-gold" type="button" style="width:100%;">Ingresar a Súper Admin</button>
   </div>
@@ -2431,10 +2479,10 @@ button {
 <div id="superAdminShell" class="superadmin-shell">
   <header class="sa-header">
     <div style="display:flex;align-items:center;gap:12px;">
-      <div class="admin-brand-logo">E</div>
+      <div id="saCorporateLogo" hidden></div>
       <div>
-        <h1 style="font-family:var(--font-serif);font-size:22px;margin:0;color:#F6F1E7;">EREINEXO Creative Studio</h1>
-        <span class="admin-badge">Súper Admin Multi-Restaurante</span>
+        <h1 style="font-family:var(--font-serif);font-size:22px;margin:0;color:#F6F1E7;">EREINEXO SUPER ADMIN QR</h1>
+        <span class="admin-badge">Administración comercial</span>
       </div>
     </div>
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -2444,9 +2492,37 @@ button {
     </div>
   </header>
 
-  <main class="sa-container">
-    <!-- TABLERO RESUMEN DE CAJA -->
-    <div class="sa-kpi-grid" id="saKpiGrid">
+  <nav class="sa-nav" aria-label="Administración comercial"></nav>
+  <main class="sa-container"><h2 id="saPageTitle"></h2>
+    <section data-sa-section="overview" id="saWelcome"><strong>Actividad comercial</strong>
+      <button type="button" class="btn-adm-primary" id="saQuickAdd">Registrar restaurante</button>
+      <div id="saDemos" class="admin-card" hidden>
+        <h2>Restaurantes de demostración</h2>
+        <p>Abre cada panel en una pestaña nueva e inicia sesión con tu cuenta de EREINEXO. La sesión solo funciona en el restaurante y el panel que elijas.</p>
+        <div id="saDemoList"></div>
+      </div>
+    </section>
+    <section data-sa-section="subscriptions" id="subscriptionList" class="admin-card"></section>
+    <section class="admin-card" data-sa-section="settings"><h2>Identidad corporativa</h2>
+      <div id="identityPreview">EREINEXO SUPER ADMIN QR</div>
+      <div class="form-grid">
+        <label>Modo<select class="light-input" id="saAppearance"><option value="blue">Azul</option><option value="white">Blanco</option></select></label>
+        <label>Logotipo oficial<input class="light-input" id="saLogoFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+        <div>
+          <label for="saSize">Tamaño del logo</label>
+          <output id="saSizeValue" for="saSize"></output>
+          <input class="light-input" type="range" min="32" max="100" id="saSize">
+        </div>
+        <label>Azul principal<input class="light-input" type="color" id="saBlue"></label>
+        <label>Acento<input class="light-input" type="color" id="saCyan"></label>
+      </div>
+      <div class="sa-actions">
+        <button type="button" class="btn-adm-secondary" id="saRemoveLogo">Eliminar logo</button>
+        <button type="button" class="btn-adm-secondary" id="saReset">Restaurar valores</button>
+        <button type="button" class="btn-adm-primary" id="saSaveIdentity">Guardar identidad</button>
+      </div>
+    </section>
+    <div class="sa-kpi-grid" data-sa-section="overview" id="saKpiGrid">
       <div class="sa-kpi-card">
         <span class="sa-kpi-label">Total cobrado este mes</span>
         <span class="sa-kpi-value" id="saKpiMonthTotal" style="color:#059669;">$0.00</span>
@@ -2468,9 +2544,9 @@ button {
         <span class="sa-kpi-sub">Acción de cobro inmediata</span>
       </div>
     </div>
-
-    <section class="admin-card">
-      <h2>Crear Nuevo Restaurante (10 segundos)</h2>
+<section class="admin-card" data-sa-section="overview"><h2>Próximos vencimientos</h2><div id="saUpcoming"></div></section>
+    <section class="admin-card" data-sa-section="register">
+      <h2>Alta de restaurante</h2>
       <div class="form-grid">
         <div class="field">
           <label for="saNewName">Nombre del restaurante</label>
@@ -2481,8 +2557,7 @@ button {
           <input id="saNewSlug" class="light-input" type="text" placeholder="la-marisqueria-dorada">
         </div>
         <div class="field">
-          <label for="saNewPin">PIN inicial del Admin</label>
-          <input id="saNewPin" class="light-input" type="text" value="2026">
+<label for="saOwner">Correo del propietario verificado en Supabase Auth</label><input id="saOwner" type="email" class="light-input">
         </div>
         <div class="field">
           <label for="saNewTax">% de Tax por defecto</label>
@@ -2491,17 +2566,14 @@ button {
         <div class="field">
           <label for="saNewPlan">Plan de suscripción</label>
           <select id="saNewPlan" class="light-input">
-            <option value="Prueba 7 Días">Prueba 7 Días</option>
-            <option value="Plan Pro ($299 + $59/mes)">Plan Pro ($299 + $59/mes)</option>
-            <option value="Plan Sin Pago Inicial ($89/mes)">Plan Sin Pago Inicial ($89/mes)</option>
-            <option value="Personalizado">Personalizado</option>
+<option value="Plan Pro ($299 + $59/mes)">Plan Pro · USD 299 de instalación + USD 59 al mes</option>
           </select>
         </div>
         <div class="field">
           <label for="saNewAmount">Monto mensual</label>
           <div style="display:flex;gap:8px;">
-            <input id="saNewAmount" class="light-input" type="number" step="0.01" min="0" value="0">
-            <select id="saNewCurrency" class="light-input" style="max-width:95px;">
+            <input id="saNewAmount" class="light-input" type="number" step="0.01" min="0" value="59" readonly>
+            <select disabled id="saNewCurrency" class="light-input" style="max-width:95px;">
               <option value="USD">USD</option>
               <option value="HNL">HNL</option>
             </select>
@@ -2532,11 +2604,10 @@ button {
       </div>
     </section>
 
-    <section class="admin-card">
+    <section class="admin-card" data-sa-section="restaurants">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
         <h2 style="margin:0;">Restaurantes Registrados y Semáforo de Cobros</h2>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <button id="saOpenRegisterPaymentBtn" class="btn-adm-primary" type="button">💵 Registrar Pago</button>
           <span id="saCountBadge" class="admin-badge" style="color:#7A5C18;">0 restaurantes</span>
         </div>
       </div>
@@ -2548,7 +2619,7 @@ button {
               <th>Slug</th>
               <th>Estado / Semáforo</th>
               <th>Vencimiento / Monto</th>
-              <th>Cuentas / PIN</th>
+              <th>Acceso</th>
               <th>Acciones Rápidas</th>
             </tr>
           </thead>
@@ -2557,14 +2628,15 @@ button {
       </div>
     </section>
 
-    <section class="admin-card">
+    <section class="admin-card" data-sa-section="payments">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
         <h2 style="margin:0;">Historial de Pagos y Comprobantes</h2>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <select id="saPayFilterRest" class="light-input" style="width:auto;min-width:160px;padding:7px 10px;font-size:13px;">
+          <select id="saPayFilterRest" class="light-input" style="width:auto;min-width:135px;padding:7px 10px;font-size:13px;">
             <option value="">Todos los restaurantes</option>
           </select>
           <input id="saPayFilterMonth" class="light-input" type="month" style="width:auto;padding:7px 10px;font-size:13px;">
+          <button id="saOpenRegisterPaymentBtn" class="btn-adm-primary" type="button">💵 Registrar Pago</button>
           <button id="saDownloadPaymentsCsvBtn" class="btn-adm-secondary" type="button">⬇ Descargar CSV de Pagos</button>
         </div>
       </div>
@@ -2586,9 +2658,9 @@ button {
       </div>
     </section>
 
-    <section class="admin-card">
+    <section class="admin-card" data-sa-section="settings">
       <h2>Enlaces Globales de Cobro (Stripe / Zelle / Transferencia)</h2>
-      <p class="helper-muted" style="margin-bottom:14px;">Guardados en Supabase (<code>id = 'superadmin_config'</code>). Se usan para autocompletar planes y mensajes de cobro. No se usan claves secretas.</p>
+<p class="helper-muted">Enlaces de Stripe e instrucciones para transferencias.</p>
       <div class="form-grid">
         <div class="field full">
           <label for="saStripeSetup299">Instalación Plan Pro ($299 pago único)</label>
@@ -2598,10 +2670,7 @@ button {
           <label for="saStripePro59">Mensualidad Plan Pro ($59/mes)</label>
           <input id="saStripePro59" class="light-input" type="url">
         </div>
-        <div class="field full">
-          <label for="saStripeNoInit89">Plan Sin Pago Inicial ($89/mes)</label>
-          <input id="saStripeNoInit89" class="light-input" type="url">
-        </div>
+
         <div class="field full">
           <label for="saManualPayInfo">Instrucciones manuales de Zelle / Transferencia Bancaria (EE. UU. / Honduras)</label>
           <textarea id="saManualPayInfo" class="light-input" rows="3" placeholder="Zelle: correo@... | Banco BAC / Ficohsa cuenta #..."></textarea>
@@ -2612,16 +2681,7 @@ button {
       </div>
     </section>
 
-    <section class="admin-card">
-      <h2>Seguridad de Súper Admin</h2>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
-        <div class="field" style="flex:1;min-width:220px;">
-          <label for="saMasterKeyInput">Clave maestra de Súper Admin</label>
-          <input id="saMasterKeyInput" class="light-input" type="text" placeholder="EREINEXO2026">
-        </div>
-        <button id="saSaveMasterKeyBtn" class="btn-adm-primary" type="button">Actualizar clave maestra</button>
-      </div>
-    </section>
+<section data-sa-section="security" class="admin-card"><h2>Acceso comercial</h2><p>Cuenta autenticada con Supabase Auth</p><strong id="saUser"></strong><p>Solo puedes administrar contratos y pagos de la plataforma.</p><button id="saEnd" class="btn-adm-secondary" type="button">Cerrar esta sesión</button></section>
   </main>
 </div>
 
@@ -2641,10 +2701,7 @@ button {
       <div class="field full">
         <label for="saEditPlan">Plan</label>
         <select id="saEditPlan" class="light-input">
-          <option value="Prueba 7 Días">Prueba 7 Días</option>
-          <option value="Plan Pro ($299 + $59/mes)">Plan Pro ($299 + $59/mes)</option>
-          <option value="Plan Sin Pago Inicial ($89/mes)">Plan Sin Pago Inicial ($89/mes)</option>
-          <option value="Personalizado">Personalizado</option>
+<option value="Plan Pro ($299 + $59/mes)">Plan Pro · USD 299 + USD 59 al mes</option>
         </select>
       </div>
       <div class="field">
@@ -2776,33 +2833,27 @@ button {
 </div>
 
 <!-- ==================== KITCHEN DISPLAY SYSTEM (?r=<slug>&vista=cocina) ==================== -->
-<div id="kdsShell" class="kds-shell">
+<div id="kdsShell" class="kds-shell k-board">
   <header class="kds-header">
-    <div style="display:flex;align-items:center;gap:12px;">
-      <div class="admin-brand-logo">👨‍🍳</div>
-      <div>
-        <h1 id="kdsBrandTitle" style="font-family:var(--font-serif);font-size:26px;margin:0;color:var(--gold);">Cocina en Vivo</h1>
-        <span class="admin-badge">Pantalla de Cocina (KDS)</span>
-      </div>
+    <div class="k-heading">
+      <span class="k-eyebrow">COCINA &nbsp; / &nbsp; <span id="kdsCount" aria-live="polite"></span></span>
+      <h1 id="kdsBrandTitle">Cocina</h1>
     </div>
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <span id="kdsCloudBadge" class="cloud-pill local">🟡 Conectando nube...</span>
-      <button id="kdsSoundBtn" class="btn-adm-secondary" type="button" style="background:#1F2937;color:#F6F1E7;border-color:var(--gold);">🔊 Activar Sonido</button>
-      <button id="kdsRefreshBtn" class="btn-adm-secondary" type="button" style="background:#1F2937;color:#F6F1E7;border-color:rgba(255,255,255,0.2);">🔄 Actualizar</button>
+    <div class="k-actions">
+      <span id="kdsCloudBadge" class="cloud-pill local">Conectando…</span>
+      <button id="kdsSoundBtn" type="button" aria-pressed="false">Activar sonido</button>
+      <button id="kdsRefreshBtn" type="button">Actualizar</button>
+      <button id="kdsFullscreen" type="button">Pantalla completa</button>
+      <button id="logoutKitchen" type="button">Salir</button>
     </div>
   </header>
   <div id="kdsGrid" class="kds-grid"></div>
 </div>
 
+<script src="/assets/purify.min.js"></script>
+<script src="/assets/cloud.js"></script>
+<script src="/assets/design.js"></script>
 <script>
-
-/* ============================================================================
-   CONFIGURACIÓN NUBE (SUPABASE)
-   Si conectaste Supabase desde Vercel, se detecta automáticamente vía /api/config.
-   También puedes pegar tus 2 llaves públicas aquí si lo prefieres.
-   ============================================================================ */
-let SUPABASE_URL = "https://nkigsojybikbjomniqlo.supabase.co";
-let SUPABASE_ANON_KEY = "sb_publishable_W1c9PhEn1yd5Ixbix80HUw_ufBDvgKN";
 /* ============================================================================
    PURE JAVASCRIPT ISO/IEC 18004 QR CODE GENERATOR (Byte Mode, ECC Level M)
    Self-contained, zero external CDN dependencies, scannable by any camera.
@@ -2873,7 +2924,7 @@ const MiniQR = (function () {
       const headerBits = 4 + (ver <= 9 ? 8 : 16);
       if (Math.ceil((headerBits + bytes.length * 8 + 4) / 8) <= dataCap) break;
     }
-    if (ver > 10) ver = 10;
+    if (ver > 10) throw Error("Dirección demasiado larga para el QR");
     const info = VERSIONS_M[ver];
     const dataCap = info[2] * info[3] + info[4] * info[5];
 
@@ -2954,7 +3005,10 @@ const MiniQR = (function () {
     const aligns = info[6];
     for (const r of aligns) {
       for (const c of aligns) {
-        if (isFunc[r][c]) continue;
+        // From version 7 onwards the intermediate alignment marks cross the
+        // timing lines. Skip just the three corners occupied by finders.
+        const last = size - 7;
+        if ((r === 6 && (c === 6 || c === last)) || (c === 6 && r === last)) continue;
         for (let dr = -2; dr <= 2; dr++)
           for (let dc = -2; dc <= 2; dc++)
             setMod(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1, true);
@@ -3056,19 +3110,19 @@ const DEFAULT_STATE = {
     heroTitleEs: "Sabores contemporáneos servidos en tu mesa",
     heroTitleEn: "Contemporary flavors served at your table",
     heroDescEs: "Explora nuestra carta, personaliza cada plato y envía tu pedido directo a cocina sin esperas.",
-    heroDescEn: "Explore our menu, customize each dish, and send your order directly via WhatsApp without waiting.",
+    heroDescEn: "Explore our menu, customize each dish, and send your order directly to the kitchen without waiting.",
     noticeEs: "El pago se realiza en caja. Impuestos y propina se cobran aparte.",
     noticeEn: "Payment is made at the register. Taxes and gratuity are charged separately.",
     goldColor: "#C8A253",
     currency: "$",
-    whatsappNumber: "19295550199",
+
     dispatchMode: "internal",
     prepTime: "15–20 min",
     logoDataUrl: "",
     bannerMode: "image",
     bannerImageDataUrl: DEMO_PHOTOS.ribeye,
     driveCrmUrl: "",
-    adminPin: "2026",
+
     qrBaseUrl: "",
     taxRate: 15,
     defaultTipRate: 10,
@@ -3191,8 +3245,8 @@ const DEFAULT_STATE = {
   ],
   tables: ["1", "2", "3", "4", "5", "6"],
   waiters: [
-    { id: "w-1", name: "Sofía Ramírez", pin: "101", photo: "" },
-    { id: "w-2", name: "Mateo Silva", pin: "102", photo: "" }
+    { id: "w-1", name: "Sofía Ramírez", photo: "" },
+    { id: "w-2", name: "Mateo Silva", photo: "" }
   ],
   tableWaiterMap: {},
   tableAccountSeq: {},
@@ -3210,40 +3264,6 @@ const URL_PARAMS = new URLSearchParams(window.location.search);
 const currentSlug = (URL_PARAMS.get("r") || "nigusina").trim().toLowerCase().replace(/[^a-z0-9-]/g, "") || "nigusina";
 const rawVista = (URL_PARAMS.get("vista") || "").trim().toLowerCase();
 const currentView = rawVista === "superadmin" ? "superadmin" : (rawVista === "admin" ? "admin" : (rawVista === "cocina" ? "cocina" : "client"));
-const SUPERADMIN_KEY_STORAGE = "ereinexo_superadmin_master_key_v1";
-
-const STORAGE_KEY = `nigusina_qr_menu_v2_${currentSlug}`;
-
-function safeLoadState() {
-  try {
-    let raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw && currentSlug === "nigusina") {
-      raw = window.localStorage.getItem("nigusina_qr_menu_v1");
-    }
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && parsed.settings && Array.isArray(parsed.products)) {
-        parsed.settings = { ...DEFAULT_STATE.settings, ...parsed.settings };
-        if (!Array.isArray(parsed.waiters)) parsed.waiters = JSON.parse(JSON.stringify(DEFAULT_STATE.waiters));
-        if (!parsed.tableWaiterMap || typeof parsed.tableWaiterMap !== "object") parsed.tableWaiterMap = {};
-        if (!parsed.tableAccountSeq || typeof parsed.tableAccountSeq !== "object") parsed.tableAccountSeq = {};
-        return parsed;
-      }
-    }
-  } catch (e) {}
-  return JSON.parse(JSON.stringify(DEFAULT_STATE));
-}
-
-function safeSaveState(st, pushCloud = true) {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
-  } catch (e) {
-    showToast("Aviso: almacenamiento local lleno (usa fotos más livianas o exporta JSON).");
-  }
-  if (pushCloud && typeof CloudSync !== "undefined") {
-    CloudSync.pushConfig(st);
-  }
-}
 
 const OrderEngine = {
   round2(num) {
@@ -3282,154 +3302,9 @@ const OrderEngine = {
     const finalTotal = this.round2(subtotal + taxAmount + tipAmount);
     return { subtotal, taxRate, taxAmount, tipAmount, finalTotal };
   },
-  validateAndCreateOrder({ table, cartItems, kitchenNotes, state }) {
-    if (!table || !String(table).trim()) {
-      return { ok: false, error: "Debes seleccionar una mesa antes de enviar el pedido." };
-    }
-    if (!Array.isArray(cartItems) || cartItems.length === 0) {
-      return { ok: false, error: "Tu pedido está vacío." };
-    }
-    const tableKey = String(table).trim();
-    const prodMap = new Map(state.products.map(p => [p.id, p]));
-    const validatedItems = [];
-    for (const ci of cartItems) {
-      const p = prodMap.get(ci.productId);
-      if (!p || !p.available) {
-        return { ok: false, error: `El producto "${p ? p.nameEs : ci.productId}" no está disponible.` };
-      }
-      const qty = parseInt(ci.qty, 10);
-      if (!Number.isFinite(qty) || qty <= 0) {
-        return { ok: false, error: "Cantidad inválida en el pedido." };
-      }
-      const addons = (ci.addonIds || [])
-        .map(id => (p.addons || []).find(a => a.id === id))
-        .filter(Boolean);
-      const unitPrice = this.calcItemUnitPrice(p, ci.addonIds);
-      validatedItems.push({
-        productId: p.id,
-        nameEs: p.nameEs,
-        nameEn: p.nameEn,
-        qty,
-        basePrice: this.round2(p.price),
-        addons,
-        unitPrice,
-        lineTotal: this.round2(unitPrice * qty),
-        note: (ci.note || "").trim()
-      });
-    }
-    const roundSubtotal = this.round2(validatedItems.reduce((s, it) => s + it.lineTotal, 0));
-    const nowIso = new Date().toISOString();
-    const prepTime = (state.settings && state.settings.prepTime) ? state.settings.prepTime : "15–20 min";
 
-    // Check for existing active account for this table
-    const existing = (state.orders || []).find(o =>
-      String(o.table) === tableKey && o.status !== "CERRADA" && o.status !== "RECHAZADO"
-    );
-
-    if (existing) {
-      if (!Array.isArray(existing.rounds) || existing.rounds.length === 0) {
-        existing.rounds = [{
-          roundNumber: 1,
-          createdAt: existing.createdAt || nowIso,
-          status: existing.status || "PENDIENTE",
-          kitchenNotes: existing.kitchenNotes || "",
-          items: existing.items || [],
-          subtotal: Number(existing.subtotal || 0)
-        }];
-      }
-      const nextRoundNum = existing.rounds.length + 1;
-      const taggedItems = validatedItems.map(it => ({ ...it, round: nextRoundNum }));
-      existing.rounds.push({
-        roundNumber: nextRoundNum,
-        createdAt: nowIso,
-        status: "PENDIENTE",
-        kitchenNotes: (kitchenNotes || "").trim(),
-        items: taggedItems,
-        subtotal: roundSubtotal
-      });
-      existing.items = existing.rounds.flatMap(r => (r.items || []).map(it => ({ ...it, round: r.roundNumber })));
-      existing.subtotal = this.round2(existing.rounds.reduce((s, r) => s + Number(r.subtotal || 0), 0));
-      if ((kitchenNotes || "").trim()) {
-        existing.kitchenNotes = [existing.kitchenNotes, `R${nextRoundNum}: ${(kitchenNotes || "").trim()}`].filter(Boolean).join(" | ");
-      }
-      existing.status = "PENDIENTE";
-      return { ok: true, order: existing, isNewRound: true, roundNumber: nextRoundNum };
-    }
-
-    if (!state.tableAccountSeq || typeof state.tableAccountSeq !== "object") state.tableAccountSeq = {};
-    const nextSeq = (state.tableAccountSeq[tableKey] || 0) + 1;
-    state.tableAccountSeq[tableKey] = nextSeq;
-    const cleanTbl = tableKey.replace(/[^A-Za-z0-9]/g, "").toUpperCase() || "X";
-    const orderNumber = `CTA-M${cleanTbl}-${String(nextSeq).padStart(2, "0")}`;
-
-    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    let code = "";
-    for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
-    const verifyCode = `NG-${code}`;
-
-    const assignedWaiterId = (state.tableWaiterMap && state.tableWaiterMap[tableKey]) || "";
-    const assignedWaiter = (state.waiters || []).find(w => w.id === assignedWaiterId);
-    const taggedItems = validatedItems.map(it => ({ ...it, round: 1 }));
-
-    const order = {
-      orderNumber,
-      verifyCode,
-      prepTime,
-      table: tableKey,
-      createdAt: nowIso,
-      items: taggedItems,
-      rounds: [{
-        roundNumber: 1,
-        createdAt: nowIso,
-        status: "PENDIENTE",
-        kitchenNotes: (kitchenNotes || "").trim(),
-        items: taggedItems,
-        subtotal: roundSubtotal
-      }],
-      kitchenNotes: (kitchenNotes || "").trim(),
-      subtotal: roundSubtotal,
-      taxRate: Number(state.settings?.taxRate ?? 15),
-      tipAmount: 0,
-      paymentMethod: "",
-      closedAt: null,
-      waiterId: assignedWaiter ? assignedWaiter.id : "",
-      waiterName: assignedWaiter ? assignedWaiter.name : "Sin asignar",
-      managerName: (state.settings && state.settings.currentManager) ? state.settings.currentManager : "Encargado Principal"
-    };
-    return { ok: true, order, isNewRound: false, roundNumber: 1 };
-  },
-  buildWhatsAppMessage(order, settings, lang = "es") {
-    const cur = settings.currency || "$";
-    const lines = [];
-    lines.push(`*${settings.brandName} — NUEVO PEDIDO*`);
-    lines.push(`Pedido: *${order.orderNumber}* · Código: *${order.verifyCode || "NG-0000"}*`);
-    lines.push(`Mesa: *${order.table}*`);
-    lines.push(`Tiempo estimado: *${order.prepTime || settings.prepTime || "15–20 min"}*`);
-    lines.push(`------------------------------`);
-    for (const it of order.items) {
-      const title = lang === "en" ? it.nameEn : it.nameEs;
-      lines.push(`• ${it.qty}x ${title} (${cur}${it.basePrice.toFixed(2)} c/u) = ${cur}${it.lineTotal.toFixed(2)}`);
-      if (it.addons && it.addons.length > 0) {
-        const adText = it.addons.map(a => {
-          const aname = lang === "en" ? a.nameEn : a.nameEs;
-          const ap = Number(a.price);
-          return ap === 0 ? aname : `${aname} (${ap > 0 ? "+" : ""}${cur}${ap.toFixed(2)})`;
-        }).join(", ");
-        lines.push(`  Extras: ${adText}`);
-      }
-      if (it.note) lines.push(`  Nota: ${it.note}`);
-    }
-    if (order.kitchenNotes) {
-      lines.push(`------------------------------`);
-      lines.push(`Indicaciones cocina: ${order.kitchenNotes}`);
-    }
-    lines.push(`------------------------------`);
-    lines.push(`*SUBTOTAL: ${cur}${order.subtotal.toFixed(2)}*`);
-    lines.push(`(Pago en caja)`);
-    return lines.join("\n");
-  },
   exportOrdersToCsv(orders, currency = "$", defaultTaxRate = 15) {
-    const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const esc = v => `"${sheetValue(v).replace(/"/g, '""')}"`;
     const headers = [
       "Cuenta #", "Fecha y Hora", "Mesa", "Rondas", "Mesero", "Encargado de Turno",
       "Productos", "Extras y Notas", "Indicaciones Cocina",
@@ -3467,7 +3342,7 @@ const OrderEngine = {
     return "\uFEFF" + rows.join("\n");
   },
   exportOrdersToTsv(orders, currency = "$", defaultTaxRate = 15) {
-    const clean = v => String(v ?? "").replace(/[\t\r\n]+/g, " ");
+    const clean = v => sheetValue(v).replace(/[\t\r\n]+/g, " ");
     const headers = [
       "Cuenta #", "Fecha y Hora", "Mesa", "Rondas", "Mesero", "Encargado de Turno",
       "Productos", "Extras y Notas", "Indicaciones Cocina",
@@ -3525,7 +3400,7 @@ const I18N = {
   es: {
     allCats: "Todos",
     tableBadge: t => `Mesa ${t}`,
-    noTableBadge: "Elegir mesa",
+    noTableBadge: "Escanear QR",
     selectTableLabel: "Selecciona tu mesa para iniciar tu pedido:",
     selectTableHint: "O escanea el código QR de tu mesa",
     soldOut: "Agotado",
@@ -3586,26 +3461,6 @@ function showToast(msg) {
   showToast._t = setTimeout(() => el.classList.remove("show"), 3200);
 }
 
-function applyThemeTokens() {
-  const g = appState.settings.goldColor || "#C8A253";
-  document.documentElement.style.setProperty("--gold", g);
-  document.documentElement.style.setProperty("--gold-hover", g);
-  document.documentElement.style.setProperty("--gold-soft", `${g}29`);
-  document.documentElement.style.setProperty("--gold-border", `${g}55`);
-}
-
-function detectTableFromUrl() {
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const m = params.get("mesa") || params.get("table");
-    if (m && m.trim()) {
-      selectedTable = m.trim();
-      if (!appState.tables.includes(selectedTable)) {
-        appState.tables.push(selectedTable);
-      }
-    }
-  } catch (e) {}
-}
 
 function renderClientHeaderAndHero() {
   const s = appState.settings;
@@ -3658,22 +3513,10 @@ function renderClientHeaderAndHero() {
   document.getElementById("langEnBtn").classList.toggle("active", currentLang === "en");
 
   // Table selector
-  document.getElementById("tableSelectorLabel").textContent = t.selectTableLabel;
-  document.getElementById("tableSelectorHint").textContent = t.selectTableHint;
-  const grid = document.getElementById("tableGrid");
-  grid.innerHTML = "";
-  for (const tbl of appState.tables) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "table-chip" + (selectedTable === tbl ? " selected" : "");
-    btn.textContent = t.tableBadge(tbl);
-    btn.addEventListener("click", () => {
-      selectedTable = tbl;
-      renderClientHeaderAndHero();
-      renderStickyBar();
-    });
-    grid.appendChild(btn);
-  }
+  document.getElementById("tableSelectorLabel").textContent = selectedTable?t.tableBadge(selectedTable):t.selectTableHint;
+  document.getElementById("tableSelectorHint").textContent = selectedTable?"QR verificado":el("testNav").hidden?"":"En pruebas, entra en Administración → Mesas / QR y pulsa Abrir mesa.";
+  el("tableGrid").hidden=true;
+  el("tableSelectorSection").hidden=!!selectedTable;tb.disabled=!!selectedTable;
 }
 
 function renderCategories() {
@@ -3732,7 +3575,7 @@ function renderMenu() {
       const media = document.createElement("div");
       media.className = "product-media";
       const img = document.createElement("img");
-      img.src = p.image || DEMO_PHOTOS.ribeye;
+      img.loading="lazy";if(p.image)img.src=p.image;else img.hidden=true;
       img.alt = currentLang === "en" ? p.nameEn : p.nameEs;
       media.appendChild(img);
 
@@ -3796,6 +3639,7 @@ function renderMenu() {
 }
 
 function renderStickyBar() {
+  saveCart();
   const t = I18N[currentLang];
   const totalQty = cart.reduce((s, x) => s + x.qty, 0);
   let subtotal = 0;
@@ -3906,6 +3750,7 @@ function updateProductModalPrice() {
 }
 
 function addCurrentModalToCart() {
+  if(intent)return showToast("Reintenta el pedido pendiente primero.");
   const p = appState.products.find(x => x.id === activeModalProductId);
   if (!p || !p.available) {
     showToast("Este producto no está disponible.");
@@ -4019,70 +3864,13 @@ function renderCartModal() {
   }
 
   let subtotal = 0;
-  try { subtotal = OrderEngine.calcCartSubtotal(cart, appState.products); } catch (e) {}
+  try { subtotal = OrderEngine.calcCartSubtotal(cart, appState.products); } catch (e) { el("orderSync").textContent=e.message; }
   document.getElementById("cartSubtotalAmount").textContent = fmtPrice(subtotal);
-  document.getElementById("sendWhatsAppBtn").disabled = !(cart.length > 0 && Boolean(selectedTable));
+  document.getElementById("sendWhatsAppBtn").disabled = sending||!(cart.length > 0 && Boolean(selectedTable));
+  el("kitchenNotes").disabled=!!intent;el("cartItemsList").inert=!!intent;if(intent)el("sendWhatsAppBtn").textContent=sending?"Enviando…":"Reintentar envío";
 }
 
-function handleSendWhatsApp() {
-  const kitchenNotes = document.getElementById("kitchenNotes").value;
-  const res = OrderEngine.validateAndCreateOrder({
-    table: selectedTable,
-    cartItems: cart,
-    kitchenNotes,
-    state: appState
-  });
-  if (!res.ok) {
-    showToast(res.error);
-    return;
-  }
-  if (!res.isNewRound) {
-    res.order.status = "PENDIENTE";
-    appState.orderCounter += 1;
-    appState.orders.unshift(res.order);
-  }
-  rememberClientOrder(res.order.orderNumber);
-  safeSaveState(appState, false);
-  if (typeof CloudSync !== "undefined") {
-    CloudSync.pushOrder(res.order);
-  }
 
-  const msg = OrderEngine.buildWhatsAppMessage(res.order, appState.settings, "es");
-  const phone = String(appState.settings.whatsappNumber || "").replace(/\D/g, "");
-  const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
-
-  const readyTxt = res.isNewRound
-    ? (currentLang === "en"
-        ? `Round ${res.roundNumber} added to account ${res.order.orderNumber}!`
-        : `¡Ronda ${res.roundNumber} agregada a tu cuenta ${res.order.orderNumber}!`)
-    : I18N[currentLang].waReady(res.order.orderNumber, res.order.prepTime, res.order.verifyCode);
-
-  document.getElementById("waSuccessTitle").textContent = readyTxt;
-  document.getElementById("waPreviewBox").textContent = msg;
-  const directLink = document.getElementById("waDirectLink");
-  directLink.href = waUrl;
-  const mode = appState.settings.dispatchMode || "internal";
-  if (mode === "whatsapp") {
-    directLink.style.display = "inline-flex";
-    directLink.textContent = currentLang === "en" ? "Open Confirmation Channel" : "Abrir confirmación";
-    try { window.open(waUrl, "_blank", "noopener,noreferrer"); } catch (e) {}
-  } else {
-    directLink.style.display = "none";
-  }
-  document.getElementById("waSuccessBox").style.display = "block";
-
-  cart = [];
-  document.getElementById("kitchenNotes").value = "";
-  renderMenu();
-  renderStickyBar();
-  renderCartModal();
-  renderClientLiveOrders();
-  if (document.getElementById("adminShell").classList.contains("active")) {
-    renderAdminOrders();
-    renderAdminTables();
-  }
-  document.getElementById("waSuccessBox").style.display = "block";
-}
 
 /* ==================== ADMIN PANEL ==================== */
 function closeAdminMobileDrawer() {
@@ -4102,6 +3890,7 @@ function openAdminPanel() {
 }
 
 function closeAdminPanel() {
+  if(!el("testNav").hidden){ location.assign("?r="+currentSlug); return; }
   closeAdminMobileDrawer();
   document.getElementById("adminShell").classList.remove("active");
   document.getElementById("clientShell").classList.remove("hidden");
@@ -4127,7 +3916,7 @@ function showPausedScreen(brandName) {
 
 function switchAdminTab(tabName) {
   document.querySelectorAll(".admin-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
-  ["tables", "orders", "menu", "staff", "settings"].forEach(t => {
+  ["tables", "orders", "menu", "staff", "settings", "kitchen"].forEach(t => {
     const sec = document.getElementById(`admTab-${t}`);
     if (sec) sec.style.display = t === tabName ? "block" : "none";
   });
@@ -4135,6 +3924,7 @@ function switchAdminTab(tabName) {
   if (tabName === "tables") renderAdminTables();
   if (tabName === "orders") renderAdminOrders();
   if (tabName === "staff") renderAdminStaff();
+  if (tabName === "kitchen") previewKitchen();
 }
 
 function renderAdminAll() {
@@ -4165,10 +3955,7 @@ function renderAdminAll() {
   document.getElementById("setHeroTitleEn").value = s.heroTitleEn;
   document.getElementById("setDispatchMode").value = s.dispatchMode || "internal";
   document.getElementById("setPrepTime").value = s.prepTime || "15–20 min";
-  document.getElementById("setWhatsapp").value = s.whatsappNumber;
-  document.getElementById("setGoldColor").value = s.goldColor;
-  document.getElementById("setGoldHex").value = s.goldColor;
-  document.getElementById("setAdminPin").value = s.adminPin;
+  initDraft(s);
   document.getElementById("setBannerMode").value = s.bannerMode || "image";
   document.getElementById("setDriveCrmUrl").value = s.driveCrmUrl || "";
   const kmSel = document.getElementById("setKitchenMode");
@@ -4189,16 +3976,16 @@ function renderAdminAll() {
 function renderLogoPreview() {
   const wrap = document.getElementById("setLogoPreviewWrap");
   wrap.innerHTML = "";
-  if (appState.settings.logoDataUrl) {
+  if (designDraft.logoDataUrl) {
     const img = document.createElement("img");
-    img.src = appState.settings.logoDataUrl;
+    img.src = designDraft.logoDataUrl;
     img.className = "adm-thumb";
     img.style.width = "48px"; img.style.height = "48px"; img.style.borderRadius = "50%";
     const clr = document.createElement("button");
     clr.type = "button"; clr.className = "btn-adm-danger"; clr.textContent = "Quitar logo";
     clr.addEventListener("click", () => {
-      appState.settings.logoDataUrl = "";
-      safeSaveState(appState);
+      designDraft.logoDataUrl = "";
+      previewDesign();
       renderLogoPreview();
     });
     wrap.append(img, clr);
@@ -4209,18 +3996,18 @@ function renderBannerPreview() {
   const wrap = document.getElementById("setBannerPreviewWrap");
   if (!wrap) return;
   wrap.innerHTML = "";
-  if (appState.settings.bannerImageDataUrl) {
+  if (designDraft.bannerImageDataUrl) {
     const img = document.createElement("img");
-    img.src = appState.settings.bannerImageDataUrl;
+    img.src = designDraft.bannerImageDataUrl;
     img.className = "adm-thumb";
     img.style.width = "120px"; img.style.height = "68px";
     const clr = document.createElement("button");
     clr.type = "button"; clr.className = "btn-adm-danger"; clr.textContent = "Quitar imagen banner";
     clr.addEventListener("click", () => {
-      appState.settings.bannerImageDataUrl = "";
-      appState.settings.bannerMode = "solid";
+      designDraft.bannerImageDataUrl = "";
+      designDraft.bannerMode = "solid";
       document.getElementById("setBannerMode").value = "solid";
-      safeSaveState(appState);
+      previewDesign();
       renderBannerPreview();
       showToast("Imagen de banner eliminada");
     });
@@ -4263,9 +4050,10 @@ function renderAdminCategories() {
     });
     const db = document.createElement("button");
     db.type = "button"; db.className = "btn-adm-danger"; db.textContent = "Eliminar";
-    db.addEventListener("click", () => {
+    db.addEventListener("click", async () => {
+      if(cnt)return showToast("Reasigna los productos antes de eliminar la categoría.");
       appState.categories = appState.categories.filter(x => x.id !== c.id);
-      safeSaveState(appState);
+      if(!await safeSaveState(appState))return;
       renderAdminCategories();
       showToast("Categoría eliminada");
     });
@@ -4306,7 +4094,7 @@ function renderAdminProducts() {
     const tr = document.createElement("tr");
     const tdImg = document.createElement("td");
     const img = document.createElement("img");
-    img.src = p.image || DEMO_PHOTOS.ribeye; img.className = "adm-thumb"; img.alt = p.nameEs;
+    img.loading="lazy";if(p.image)img.src=p.image;else img.hidden=true; img.className = "adm-thumb"; img.alt = p.nameEs;
     tdImg.appendChild(img);
 
     const tdName = document.createElement("td");
@@ -4323,9 +4111,9 @@ function renderAdminProducts() {
     pill.type = "button";
     pill.className = "status-pill " + (p.available ? "ok" : "off");
     pill.textContent = p.available ? "Disponible" : "Agotado";
-    pill.addEventListener("click", () => {
+    pill.addEventListener("click", async () => {
       p.available = !p.available;
-      safeSaveState(appState);
+      if(!await safeSaveState(appState))return;
       renderAdminProducts();
       showToast(`Estado actualizado: ${p.nameEs}`);
     });
@@ -4353,9 +4141,9 @@ function renderAdminProducts() {
     });
     const db = document.createElement("button");
     db.type = "button"; db.className = "btn-adm-danger"; db.textContent = "Eliminar";
-    db.addEventListener("click", () => {
+    db.addEventListener("click", async () => {
       appState.products = appState.products.filter(x => x.id !== p.id);
-      safeSaveState(appState);
+      if(!await safeSaveState(appState))return;
       renderAdminProducts();
       showToast("Producto eliminado");
     });
@@ -4366,10 +4154,12 @@ function renderAdminProducts() {
 }
 
 function buildTableUrl(table) {
-  const customBase = (appState.settings.qrBaseUrl || "").trim();
-  const base = customBase || `${window.location.origin}${window.location.pathname}`;
-  const cleanBase = base.split("?")[0];
-  return `${cleanBase}?r=${encodeURIComponent(currentSlug)}&mesa=${encodeURIComponent(table)}`;
+  const base=new URL(location.pathname,location.origin);
+  const custom=appState.settings.qrBaseUrl;
+  let target=base;
+  try { if(custom && new URL(custom).origin===location.origin)target=new URL(custom) } catch(e){showToast("URL no válida")}
+  target.search=new URLSearchParams({r: currentSlug,mesa:table});target.hash="q="+(CloudSync.code(table)||"");
+  return target.href;
 }
 
 function downloadTableQrPng(table) {
@@ -4408,7 +4198,7 @@ function downloadTableQrPng(table) {
   ctx.fillText("Escanea el código para ver el menú", 300, 668);
   ctx.fillStyle = "#8E877B";
   ctx.font = "400 15px sans-serif";
-  ctx.fillText("Scan to view menu & order via WhatsApp", 300, 700);
+  ctx.fillText("Scan to view menu & order", 300, 700);
 
   const a = document.createElement("a");
   a.download = `${appState.settings.brandName.replace(/\s+/g, "_")}_QR_Mesa_${table}.png`;
@@ -4447,13 +4237,15 @@ function renderAdminTables() {
 
     const canvas = document.createElement("canvas");
     const url = buildTableUrl(tbl);
-    MiniQR.drawToCanvas(canvas, url, 170);
+    const scannable=!!CloudSync.code(tbl)&&new TextEncoder().encode(url).length<=213;
+    if(scannable) MiniQR.drawToCanvas(canvas,url,240);
+    else canvas.hidden=true;
 
     const linkTxt = document.createElement("div");
     linkTxt.style.fontSize = "11px";
     linkTxt.style.color = "var(--adm-muted)";
     linkTxt.style.wordBreak = "break-all";
-    linkTxt.textContent = url;
+    linkTxt.textContent = scannable?url:"QR no disponible. Revisa la URL y el identificador de mesa.";
 
     const waiterWrap = document.createElement("div");
     waiterWrap.style.width = "100%";
@@ -4472,15 +4264,10 @@ function renderAdminTables() {
       if (appState.tableWaiterMap[tbl] === w.id) opt.selected = true;
       wSel.appendChild(opt);
     }
-    wSel.addEventListener("change", () => {
+    wSel.addEventListener("change", async () => {
       appState.tableWaiterMap[tbl] = wSel.value;
-      if (activeAcc) {
-        const w = waiters.find(x => x.id === wSel.value);
-        activeAcc.waiterId = w ? w.id : "";
-        activeAcc.waiterName = w ? w.name : "Sin asignar";
-        if (typeof CloudSync !== "undefined") CloudSync.pushOrder(activeAcc);
-      }
-      safeSaveState(appState);
+      if(!await safeSaveState(appState))return;
+      if(activeAcc&&!await CloudSync.updateOrderStatus(activeAcc,activeAcc.status,{waiter:wSel.value}))return;
       showToast(`Mesero actualizado para Mesa ${tbl}`);
     });
     waiterWrap.appendChild(wSel);
@@ -4488,16 +4275,23 @@ function renderAdminTables() {
     const actions = document.createElement("div");
     actions.style.display = "flex"; actions.style.gap = "6px"; actions.style.flexWrap = "wrap"; actions.style.justifyContent = "center";
 
+    if(scannable && !el("testNav").hidden){
+      const openTable = document.createElement("a");
+      openTable.className = "btn-adm-primary";
+      openTable.href = url;
+      openTable.textContent = "Abrir mesa " + tbl;
+      actions.append(openTable);
+    }
     const dlBtn = document.createElement("button");
-    dlBtn.type = "button"; dlBtn.className = "btn-adm-primary"; dlBtn.textContent = "Descargar QR PNG";
+    dlBtn.disabled=!scannable;dlBtn.type = "button"; dlBtn.className = "btn-adm-primary"; dlBtn.textContent = "Descargar QR PNG";
     dlBtn.addEventListener("click", () => downloadTableQrPng(tbl));
 
     const rmBtn = document.createElement("button");
     rmBtn.type = "button"; rmBtn.className = "btn-adm-danger"; rmBtn.textContent = "Eliminar";
-    rmBtn.addEventListener("click", () => {
+    rmBtn.addEventListener("click", async () => {
       appState.tables = appState.tables.filter(x => x !== tbl);
       if (selectedTable === tbl) selectedTable = "";
-      safeSaveState(appState);
+      if(!await safeSaveState(appState))return;
       renderAdminTables();
       showToast(`Mesa ${tbl} eliminada`);
     });
@@ -4543,7 +4337,7 @@ function playNotificationChime(isUrgent = false) {
       osc.start(ctx.currentTime + idx * 0.14);
       osc.stop(ctx.currentTime + idx * 0.14 + 0.26);
     });
-  } catch (e) {}
+  } catch (e) { console.warn("No se completó la operación local."); }
 }
 
 function showClientStatusPopup(order, newStatus) {
@@ -4561,7 +4355,7 @@ function showClientStatusPopup(order, newStatus) {
   pop.classList.add("show");
   playNotificationChime(newStatus === "LISTO");
   if (navigator.vibrate) {
-    try { navigator.vibrate(newStatus === "LISTO" ? [200, 100, 200] : [140]); } catch (e) {}
+    try { navigator.vibrate(newStatus === "LISTO" ? [200, 100, 200] : [140]); } catch (e) { console.warn("No se completó la operación local."); }
   }
   clearTimeout(showClientStatusPopup._t);
   showClientStatusPopup._t = setTimeout(() => pop.classList.remove("show"), 6500);
@@ -4570,26 +4364,24 @@ function showClientStatusPopup(order, newStatus) {
 function triggerAdminBillAlert(order) {
   playNotificationChime(true);
   if (navigator.vibrate) {
-    try { navigator.vibrate([250, 100, 250, 100, 250]); } catch (e) {}
+    try { navigator.vibrate([250, 100, 250, 100, 250]); } catch (e) { console.warn("No se completó la operación local."); }
   }
   const modal = document.getElementById("billAlertModal");
   const body = document.getElementById("billAlertBody");
   if (modal && body && document.getElementById("adminShell").classList.contains("active")) {
-    body.innerHTML = `La <strong>Mesa ${order.table}</strong> (${order.orderNumber}) solicita su cuenta.<br>Subtotal acumulado: <strong style="color:var(--gold);">${fmtPrice(order.subtotal)}</strong>.`;
+    setMarkup(body,`La <strong>Mesa ${order.table}</strong> (${order.orderNumber}) solicita su cuenta.<br>Subtotal acumulado: <strong style="color:var(--gold);">${fmtPrice(order.subtotal)}</strong>.`);
     modal.classList.add("open");
   }
 }
 
-const MY_ORDERS_KEY = `nigusina_my_orders_v2_${currentSlug}`;
-const MY_ORDERS_LEGACY_KEY = "nigusina_my_orders_v1";
-const DISMISSED_CLOSED_KEY = "nigusina_dismissed_closed_v1";
+const myOrdersKey = () => "receipts:"+currentSlug+":"+detectTableFromUrl();
+const dismissedKey = () => "dismissed:"+currentSlug+":"+detectTableFromUrl();
 const CLOSED_GRACE_MS = 20 * 60 * 1000; // 20 minutes
 
 function getClientOrderIds() {
   try {
-    const cur = JSON.parse(window.localStorage.getItem(MY_ORDERS_KEY) || "[]");
-    const leg = JSON.parse(window.localStorage.getItem(MY_ORDERS_LEGACY_KEY) || "[]");
-    return Array.from(new Set([...(Array.isArray(cur) ? cur : []), ...(Array.isArray(leg) ? leg : [])]));
+    const cur = JSON.parse(window.localStorage.getItem(myOrdersKey()) || "[]");
+    return Array.isArray(cur)?cur:[];
   } catch (e) { return []; }
 }
 function rememberClientOrder(orderNum) {
@@ -4597,13 +4389,13 @@ function rememberClientOrder(orderNum) {
   ids.unshift(orderNum);
   const trimmed = ids.slice(0, 20);
   try {
-    window.localStorage.setItem(MY_ORDERS_KEY, JSON.stringify(trimmed));
-    window.localStorage.setItem(MY_ORDERS_LEGACY_KEY, JSON.stringify(trimmed));
-  } catch (e) {}
+    window.localStorage.setItem(myOrdersKey(), JSON.stringify(trimmed));
+
+  } catch (e) { console.warn("No se completó la operación local."); }
 }
 function getDismissedClosedIds() {
   try {
-    const arr = JSON.parse(window.localStorage.getItem(DISMISSED_CLOSED_KEY) || "[]");
+    const arr = JSON.parse(window.localStorage.getItem(dismissedKey()) || "[]");
     return new Set(Array.isArray(arr) ? arr : []);
   } catch (e) { return new Set(); }
 }
@@ -4611,8 +4403,8 @@ function dismissClosedAccount(orderNum) {
   const set = getDismissedClosedIds();
   set.add(orderNum);
   try {
-    window.localStorage.setItem(DISMISSED_CLOSED_KEY, JSON.stringify(Array.from(set).slice(-50)));
-  } catch (e) {}
+    window.localStorage.setItem(dismissedKey(), JSON.stringify(Array.from(set).slice(-50)));
+  } catch (e) { console.warn("No se completó la operación local."); }
   renderClientLiveOrders();
 }
 function pruneExpiredClosedClientOrderIds() {
@@ -4628,25 +4420,13 @@ function pruneExpiredClosedClientOrderIds() {
   });
   if (kept.length !== ids.length) {
     try {
-      window.localStorage.setItem(MY_ORDERS_KEY, JSON.stringify(kept));
-      window.localStorage.setItem(MY_ORDERS_LEGACY_KEY, JSON.stringify(kept));
-    } catch (e) {}
+      window.localStorage.setItem(myOrdersKey(), JSON.stringify(kept));
+
+    } catch (e) { console.warn("No se completó la operación local."); }
   }
 }
 
-function requestBillForAccount(orderNumber) {
-  const ord = (appState.orders || []).find(o => o.orderNumber === orderNumber);
-  if (!ord) return;
-  ord.status = "PIDIO_CUENTA";
-  safeSaveState(appState, false);
-  renderClientLiveOrders();
-  if (typeof CloudSync !== "undefined") {
-    CloudSync.pushOrder(ord);
-  }
-  playNotificationChime(false);
-  showToast(currentLang === "en" ? "Bill requested! Your waiter is on the way." : "¡Cuenta solicitada! Tu mesero va en camino.");
-}
-
+function requestBillForAccount(n){return updateOrderStatusLocalAndCloud(n,"PIDIO_CUENTA")}
 function renderClientLiveOrders() {
   const sec = document.getElementById("clientLiveOrdersSection");
   if (!sec) return;
@@ -4704,14 +4484,14 @@ function renderClientLiveOrders() {
     const closedHead = document.createElement("div");
     closedHead.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;";
     const msgWrap = document.createElement("div");
-    msgWrap.innerHTML = `
+    setMarkup(msgWrap,`
       <p style="margin:0;color:#6EE7B7;font-weight:700;font-size:15px;">
         ${currentLang === "en" ? "✅ Tab Closed · Thank you for visiting!" : "✅ Cuenta Cerrada · ¡Gracias por tu visita!"}
       </p>
       <p style="margin:3px 0 0;font-size:12.5px;color:var(--text-muted);">
-        ${o.orderNumber} · Mesa ${o.table} · ${fmtPrice(o.subtotal)}
+        ${o.orderNumber} · Mesa ${o.table} · ${fmtPrice(OrderEngine.calcFinancials(o).finalTotal)}
       </p>
-    `;
+    `);
     const dismissBtn = document.createElement("button");
     dismissBtn.type = "button";
     dismissBtn.setAttribute("aria-label", currentLang === "en" ? "Dismiss" : "Cerrar aviso");
@@ -4742,7 +4522,7 @@ function renderClientLiveOrders() {
   const topLine = document.createElement("div");
   topLine.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;";
   const accLeft = document.createElement("div");
-  accLeft.innerHTML = `<strong style="color:var(--gold);">${o.orderNumber}</strong> · Mesa ${o.table} <span style="color:var(--text-primary);font-weight:700;">· Subtotal: ${fmtPrice(o.subtotal)}</span>`;
+  setMarkup(accLeft,`<strong style="color:var(--gold);">${o.orderNumber}</strong> · Mesa ${o.table} <span style="color:var(--text-primary);font-weight:700;">· Subtotal: ${fmtPrice(o.subtotal)}</span>`);
   const pill = document.createElement("span");
   pill.className = `ord-status-pill ${st}`;
   pill.textContent = getOrderStatusLabel(st, currentLang) + (st === "EN_COCINA" && o.prepTime ? ` · ${o.prepTime}` : "");
@@ -4756,7 +4536,7 @@ function renderClientLiveOrders() {
     const rLine = document.createElement("div");
     rLine.style.cssText = "font-size:12.5px;color:var(--text-secondary);";
     const itemsTxt = (r.items || []).map(i => `${i.qty}x ${currentLang === "en" ? (i.nameEn || i.nameEs) : i.nameEs}`).join(", ");
-    rLine.innerHTML = `<span class="round-chip">Ronda ${r.roundNumber}</span> ${itemsTxt}`;
+    setMarkup(rLine,`<span class="round-chip">Ronda ${r.roundNumber}</span> ${itemsTxt}`);
     roundsWrap.appendChild(rLine);
   }
   row.appendChild(roundsWrap);
@@ -4775,9 +4555,9 @@ function renderClientLiveOrders() {
     const mc = document.getElementById("menuContainer");
     if (mc) mc.scrollIntoView({ behavior: "smooth", block: "start" });
   });
-  actBar.appendChild(addMoreBtn);
+  if(!["PIDIO_CUENTA","EN_COCINA","LISTO"].includes(st))actBar.appendChild(addMoreBtn);
 
-  if (st !== "PIDIO_CUENTA") {
+  if (["SERVIDO","LISTO"].includes(st)) {
     const billBtn = document.createElement("button");
     billBtn.type = "button";
     billBtn.className = "btn-bill-request";
@@ -4789,46 +4569,30 @@ function renderClientLiveOrders() {
   sec.appendChild(row);
 }
 
-function updateOrderStatusLocalAndCloud(orderNumber, newStatus) {
-  const ord = (appState.orders || []).find(o => o.orderNumber === orderNumber);
-  if (!ord) return;
-  ord.status = newStatus;
-  if (newStatus === "CERRADA") {
-    ord.closedAt = new Date().toISOString();
-  }
-  safeSaveState(appState, false);
-  renderAdminOrders();
-  renderAdminTables();
-  renderClientLiveOrders();
-  if (typeof CloudSync !== "undefined") {
-    CloudSync.pushOrder(ord);
-  }
-  showToast(`Cuenta ${orderNumber} → ${getOrderStatusLabel(newStatus, "es")}`);
-}
 
-let activeClosingOrderNum = null;
+let activeClosingOrderNum = null,closingVersion;
 function openCloseAccountModal(orderNumber) {
   const ord = (appState.orders || []).find(o => o.orderNumber === orderNumber);
   if (!ord) return;
-  activeClosingOrderNum = orderNumber;
+  activeClosingOrderNum = orderNumber; closingVersion=ord.version;
   const fin = OrderEngine.calcFinancials(ord, appState.settings.taxRate ?? 15);
   const defaultTipPct = Number(appState.settings.defaultTipRate ?? 10);
   const suggestedTip = OrderEngine.round2(fin.subtotal * (defaultTipPct / 100));
 
   document.getElementById("closeAccSub").textContent = `${ord.orderNumber} · Mesa ${ord.table} · Turno: ${ord.managerName || appState.settings.currentManager || "Encargado"}`;
-  document.getElementById("closeAccSummaryBox").innerHTML = `
+  setMarkup(document.getElementById("closeAccSummaryBox"),`
     <div>Subtotal: <strong>${fmtPrice(fin.subtotal)}</strong></div>
     <div>Tax (${fin.taxRate}%): <strong>${fmtPrice(fin.taxAmount)}</strong></div>
-  `;
+  `);
   const tipInput = document.getElementById("closeAccTipAmount");
   tipInput.value = (ord.tipAmount > 0 ? ord.tipAmount : suggestedTip).toFixed(2);
 
   const wSel = document.getElementById("closeAccWaiter");
-  wSel.innerHTML = `<option value="">Sin asignar</option>`;
+  setMarkup(wSel,`<option value="">Sin asignar</option>`);
   for (const w of (appState.waiters || [])) {
     const opt = document.createElement("option");
     opt.value = w.id;
-    opt.textContent = `${w.name} (${w.pin || w.id})`;
+    opt.textContent = `${w.name} (${w.staffId || w.id})`;
     if (ord.waiterId === w.id) opt.selected = true;
     wSel.appendChild(opt);
   }
@@ -4859,7 +4623,7 @@ function renderAdminStaff() {
   const orders = (appState.orders || []).filter(o => o.status !== "RECHAZADO");
 
   if (waiters.length === 0) {
-    grid.innerHTML = `<p class="helper-muted">No hay meseros registrados aún.</p>`;
+    setMarkup(grid,`<p class="helper-muted">No hay meseros registrados aún.</p>`);
   } else {
     for (const w of waiters) {
       const card = document.createElement("div");
@@ -4878,15 +4642,15 @@ function renderAdminStaff() {
 
       const info = document.createElement("div");
       info.style.flex = "1";
-      info.innerHTML = `<strong style="display:block;font-size:14px;">${w.name}</strong><span style="font-size:12px;color:var(--adm-muted);">PIN / ID: ${w.pin || "—"}</span>`;
+      setMarkup(info,`<strong style="display:block;font-size:14px;">${w.name}</strong><span style="font-size:12px;color:var(--adm-muted);">ID: ${w.staffId || "—"}</span>`);
 
       const rm = document.createElement("button");
       rm.type = "button";
       rm.className = "btn-adm-danger";
       rm.textContent = "Eliminar";
-      rm.addEventListener("click", () => {
+      rm.addEventListener("click", async () => {
         appState.waiters = (appState.waiters || []).filter(x => x.id !== w.id);
-        safeSaveState(appState);
+        if(!await safeSaveState(appState))return;
         renderAdminStaff();
         renderAdminTables();
         renderAdminOrders();
@@ -4929,7 +4693,7 @@ function renderAdminStaff() {
       </tr>`;
     }).join("");
 
-    sumWrap.innerHTML = `
+    setMarkup(sumWrap,`
       <h3 style="margin:0 0 10px;font-family:var(--font-serif);font-size:21px;">Resumen de Mesas Atendidas y Propinas por Mesero</h3>
       <div class="adm-table-wrap">
         <table class="adm-table">
@@ -4944,7 +4708,7 @@ function renderAdminStaff() {
           <tbody>${rowsHtml || `<tr><td colspan="4" class="helper-muted">Sin actividad registrada aún.</td></tr>`}</tbody>
         </table>
       </div>
-    `;
+    `);
   }
 }
 
@@ -4954,8 +4718,7 @@ function updateKitchenModeLinkUI() {
   const inp = document.getElementById("kitchenLinkInput");
   const lnk = document.getElementById("openKitchenScreenLink");
   if (!sel || !box || !inp || !lnk) return;
-  const isDed = sel.value === "dedicated";
-  box.style.display = isDed ? "block" : "none";
+  box.style.display = "block";
   const url = `${window.location.origin}${window.location.pathname}?r=${encodeURIComponent(currentSlug)}&vista=cocina`;
   inp.value = url;
   lnk.href = url;
@@ -4990,7 +4753,7 @@ function renderAdminOrders() {
       const fin = OrderEngine.calcFinancials(br, defaultTax);
       const ban = document.createElement("div");
       ban.className = "urgent-bill-banner";
-      ban.innerHTML = `<div><strong>🚨 ¡MESA ${br.table} PIDE LA CUENTA!</strong> (${br.orderNumber}) · Total con Tax (${fin.taxRate}%): <strong>${fmtPrice(fin.subtotal + fin.taxAmount)}</strong></div>`;
+      setMarkup(ban,`<div><strong>🚨 ¡MESA ${br.table} PIDE LA CUENTA!</strong> (${br.orderNumber}) · Total con Tax (${fin.taxRate}%): <strong>${fmtPrice(fin.subtotal + fin.taxAmount)}</strong></div>`);
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn-adm-primary";
@@ -5010,7 +4773,7 @@ function renderAdminOrders() {
   if (badge) badge.textContent = `${orders.length} cuentas · ${fmtPrice(totalRev)}`;
   const driveLink = document.getElementById("openDriveCrmLink");
   if (driveLink) {
-    if (appState.settings.driveCrmUrl && appState.settings.driveCrmUrl.trim()) {
+    if (appState.settings.driveCrmUrl && /^https:\/\//i.test(appState.settings.driveCrmUrl.trim())) {
       driveLink.href = appState.settings.driveCrmUrl.trim();
       driveLink.style.display = "inline-flex";
     } else {
@@ -5036,16 +4799,16 @@ function renderAdminOrders() {
     if (st === "PIDIO_CUENTA") tr.style.background = "#FEF2F2";
 
     const td1 = document.createElement("td");
-    td1.innerHTML = `<strong>${o.orderNumber}</strong><div style="font-size:11px;color:var(--adm-muted);">${new Date(o.createdAt).toLocaleString()}</div>`;
+    setMarkup(td1,`<strong>${o.orderNumber}</strong><div style="font-size:11px;color:var(--adm-muted);">${new Date(o.createdAt).toLocaleString()}</div>`);
 
     const td2 = document.createElement("td");
-    td2.innerHTML = `<strong>Mesa ${o.table}</strong><div><span class="round-chip">${rounds.length} ${rounds.length === 1 ? "Ronda" : "Rondas"}</span></div>`;
+    setMarkup(td2,`<strong>Mesa ${o.table}</strong><div><span class="round-chip">${rounds.length} ${rounds.length === 1 ? "Ronda" : "Rondas"}</span></div>`);
 
     const tdStaff = document.createElement("td");
     const wSel = document.createElement("select");
     wSel.className = "light-input";
     wSel.style.cssText = "font-size:12px;padding:4px 6px;margin-bottom:4px;min-width:130px;";
-    wSel.innerHTML = `<option value="">Mesero: Sin asignar</option>`;
+    setMarkup(wSel,`<option value="">Mesero: Sin asignar</option>`);
     for (const w of waiters) {
       const opt = document.createElement("option");
       opt.value = w.id;
@@ -5055,13 +4818,7 @@ function renderAdminOrders() {
     }
     wSel.disabled = st === "CERRADA";
     wSel.addEventListener("change", () => {
-      const w = waiters.find(x => x.id === wSel.value);
-      o.waiterId = w ? w.id : "";
-      o.waiterName = w ? w.name : "Sin asignar";
-      if (!o.managerName) o.managerName = appState.settings.currentManager || "Encargado Principal";
-      safeSaveState(appState, false);
-      if (typeof CloudSync !== "undefined") CloudSync.pushOrder(o);
-      showToast(`Mesero asignado a ${o.orderNumber}`);
+      CloudSync.updateOrderStatus(o,o.status,{waiter:wSel.value});
     });
     const mgrDiv = document.createElement("div");
     mgrDiv.style.cssText = "font-size:11px;color:var(--adm-muted);";
@@ -5069,12 +4826,12 @@ function renderAdminOrders() {
     tdStaff.append(wSel, mgrDiv);
 
     const td4 = document.createElement("td");
-    td4.innerHTML = rounds.map(r =>
+    setMarkup(td4,rounds.map(r =>
       `<div style="margin-bottom:3px;"><span class="round-chip">R${r.roundNumber}</span> ${(r.items || []).map(i => `${i.qty}x ${i.nameEs}`).join(", ")}</div>`
-    ).join("") + (o.kitchenNotes ? `<div style="font-size:11.5px;color:var(--adm-muted);">Nota: ${o.kitchenNotes}</div>` : "");
+    ).join("") + (o.kitchenNotes ? `<div style="font-size:11.5px;color:var(--adm-muted);">Nota: ${o.kitchenNotes}</div>` : ""));
 
     const td5 = document.createElement("td");
-    td5.innerHTML = `
+    setMarkup(td5,`
       <div class="fin-box">
         <div>Subtotal: <strong>${fmtPrice(fin.subtotal)}</strong></div>
         <div>Tax (${fin.taxRate}%): <strong>${fmtPrice(fin.taxAmount)}</strong></div>
@@ -5082,7 +4839,7 @@ function renderAdminOrders() {
         <div class="fin-total">Total: ${fmtPrice(fin.finalTotal)}</div>
         ${o.paymentMethod ? `<div style="font-size:11px;color:#059669;font-weight:700;">Pagó: ${o.paymentMethod}</div>` : ""}
       </div>
-    `;
+    `);
 
     const td6 = document.createElement("td");
     const pill = document.createElement("span");
@@ -5102,7 +4859,7 @@ function renderAdminOrders() {
       if ((appState.settings.kitchenMode || "integrated") === "dedicated") {
         const sentBadge = document.createElement("div");
         sentBadge.className = "kitchen-sent-badge";
-        sentBadge.textContent = "👨‍🍳 Enviado a pantalla de cocina";
+        sentBadge.textContent = "En preparación · Cocina independiente";
         td6.appendChild(sentBadge);
       }
       const bReady = document.createElement("button"); bReady.type = "button"; bReady.className = "btn-ord-mini success"; bReady.textContent = "Marcar Listo";
@@ -5127,25 +4884,14 @@ function renderAdminOrders() {
   }
 }
 
-function compressUploadedImage(file, maxW, callback, quality = 0.8) {
-  const reader = new FileReader();
-  reader.onload = () => {
-    const img = new Image();
-    img.onload = () => {
-      const scale = Math.min(1, maxW / img.width);
-      const c = document.createElement("canvas");
-      c.width = Math.round(img.width * scale);
-      c.height = Math.round(img.height * scale);
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      callback(c.toDataURL("image/jpeg", quality));
-    };
-    img.src = reader.result;
-  };
-  reader.readAsDataURL(file);
-}
 
 /* ==================== EVENT WIRING ==================== */
 function bindEvents() {
+  el("memberSave").onclick=async()=>{
+    if(await CloudSync.write("member",{email:el("memberEmail").value.trim(),kind:el("memberRole").value})){
+      el("memberEmail").value="";showToast("Permisos actualizados")
+    }
+  };
   document.getElementById("langEsBtn").addEventListener("click", () => {
     currentLang = "es"; renderClientHeaderAndHero(); renderCategories(); renderMenu(); renderStickyBar();
   });
@@ -5182,50 +4928,12 @@ function bindEvents() {
       if (adminAuthenticated) openAdminPanel();
     });
   }
-  document.getElementById("closeAdminLoginBtn").addEventListener("click", () => document.getElementById("adminLoginModal").classList.remove("open"));
-  document.getElementById("adminLoginSubmitBtn").addEventListener("click", () => {
-    const pin = document.getElementById("adminPinInput").value.trim();
-    if (pin === String(appState.settings.adminPin || "2026")) {
-      adminAuthenticated = true;
-      document.getElementById("adminLoginModal").classList.remove("open");
-      if (currentView === "cocina") {
-        KdsCtrl.open();
-      } else {
-        openAdminPanel();
-      }
-    } else {
-      const err = document.getElementById("adminPinError");
-      err.textContent = "PIN incorrecto. Intenta nuevamente.";
-      err.style.display = "block";
-    }
-  });
-
-  // Super Admin Login & Actions
-  const saLoginBtn = document.getElementById("superAdminLoginSubmitBtn");
-  if (saLoginBtn) {
-    saLoginBtn.addEventListener("click", async () => {
-      const key = document.getElementById("superAdminPinInput").value.trim();
-      const expected = window.localStorage.getItem(SUPERADMIN_KEY_STORAGE) || "EREINEXO2026";
-      if (key === expected) {
-        document.getElementById("superAdminLoginModal").classList.remove("open");
-        document.getElementById("superAdminShell").classList.add("active");
-        document.getElementById("saMasterKeyInput").value = expected;
-        if (typeof SuperAdminCtrl !== "undefined") await SuperAdminCtrl.loadAndRender();
-      } else {
-        const err = document.getElementById("superAdminPinError");
-        err.textContent = "Clave maestra incorrecta.";
-        err.style.display = "block";
-      }
-    });
-  }
-  const saRefreshBtn = document.getElementById("saRefreshBtn");
-  if (saRefreshBtn) saRefreshBtn.addEventListener("click", () => SuperAdminCtrl.loadAndRender());
-  const saLogoutBtn = document.getElementById("saLogoutBtn");
-  if (saLogoutBtn) saLogoutBtn.addEventListener("click", () => {
-    document.getElementById("superAdminShell").classList.remove("active");
-    document.getElementById("superAdminPinInput").value = "";
-    document.getElementById("superAdminLoginModal").classList.add("open");
-  });
+  el("closeAdminLoginBtn").onclick=()=>location.assign("?r="+currentSlug);
+  el("adminLoginSubmitBtn").onclick=()=>CloudSync.login(false);
+  el("superAdminLoginSubmitBtn").onclick=()=>CloudSync.login(true);
+  for (const id of ["saLogoutBtn","logoutAdminBtn","logoutKitchen","saEnd"])el(id).onclick=CloudSync.logout;
+  el("saRefreshBtn").onclick=SuperAdminCtrl.loadAndRender;
+  for (const prefix of ["superAdmin","admin"])el(prefix+"PinInput").onkeydown=e=>{if(e.key==="Enter")el(prefix+"LoginSubmitBtn").click()};
   const saNewName = document.getElementById("saNewName");
   const saNewSlug = document.getElementById("saNewSlug");
   if (saNewName && saNewSlug) {
@@ -5239,8 +4947,7 @@ function bindEvents() {
   }
   const saCreateBtn = document.getElementById("saCreateRestaurantBtn");
   if (saCreateBtn) saCreateBtn.addEventListener("click", () => SuperAdminCtrl.handleCreate());
-  const saSaveKeyBtn = document.getElementById("saSaveMasterKeyBtn");
-  if (saSaveKeyBtn) saSaveKeyBtn.addEventListener("click", () => SuperAdminCtrl.handleSaveMasterKey());
+
   const saSaveBillingBtn = document.getElementById("saSaveBillingConfigBtn");
   if (saSaveBillingBtn) saSaveBillingBtn.addEventListener("click", () => SuperAdminCtrl.handleSaveBillingConfig());
   const saOpenPayBtn = document.getElementById("saOpenRegisterPaymentBtn");
@@ -5280,6 +4987,7 @@ function bindEvents() {
       }, 0.72);
     });
   }
+  el('saPayRestaurant').addEventListener('change',()=>SuperAdminCtrl.openRegisterPaymentModal(el('saPayRestaurant').value));
   const saPaySave = document.getElementById("saPaySaveBtn");
   if (saPaySave) saPaySave.addEventListener("click", () => SuperAdminCtrl.handleSavePayment());
 
@@ -5296,10 +5004,15 @@ function bindEvents() {
   if (kmSelect) kmSelect.addEventListener("change", updateKitchenModeLinkUI);
   const copyKitchenBtn = document.getElementById("copyKitchenLinkBtn");
   if (copyKitchenBtn) {
-    copyKitchenBtn.addEventListener("click", () => {
+    copyKitchenBtn.addEventListener("click", async () => {
       const url = document.getElementById("kitchenLinkInput").value;
-      if (navigator.clipboard) navigator.clipboard.writeText(url);
-      showToast("Enlace de Pantalla de Cocina copiado");
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("Enlace de cocina copiado");
+      } catch (error) {
+        el("kitchenLinkInput").select();
+        showToast("Selecciona y copia el enlace manualmente");
+      }
     });
   }
 
@@ -5311,7 +5024,7 @@ function bindEvents() {
 
   // Admin Navigation
   document.getElementById("exitAdminBtn").addEventListener("click", closeAdminPanel);
-  document.getElementById("logoutAdminBtn").addEventListener("click", () => { adminAuthenticated = false; closeAdminPanel(); });
+
   document.querySelectorAll(".admin-tab").forEach(b => b.addEventListener("click", () => switchAdminTab(b.dataset.tab)));
   const admHam = document.getElementById("admHamburgerBtn");
   const admBd = document.getElementById("adminSidebarBackdrop");
@@ -5354,16 +5067,16 @@ function bindEvents() {
   }
   const saveMgrBtn = document.getElementById("saveShiftManagerBtn");
   if (saveMgrBtn) {
-    saveMgrBtn.addEventListener("click", () => {
+    saveMgrBtn.addEventListener("click", async () => {
       appState.settings.currentManager = document.getElementById("setCurrentManager").value.trim() || "Encargado Principal";
-      safeSaveState(appState);
+      if(!await safeSaveState(appState))return;
       renderAdminOrders();
       showToast(`Encargado de turno: ${appState.settings.currentManager}`);
     });
   }
   const addWaiterBtn = document.getElementById("addWaiterBtn");
   if (addWaiterBtn) {
-    addWaiterBtn.addEventListener("click", () => {
+    addWaiterBtn.addEventListener("click", async () => {
       const name = document.getElementById("waiterNameInput").value.trim();
       const pin = document.getElementById("waiterPinInput").value.trim();
       if (!name) { showToast("Ingresa el nombre del mesero"); return; }
@@ -5371,14 +5084,14 @@ function bindEvents() {
       appState.waiters.push({
         id: "w-" + Date.now(),
         name,
-        pin: pin || String(100 + appState.waiters.length + 1),
+        staffId: pin,
         photo: pendingWaiterPhoto || ""
       });
       document.getElementById("waiterNameInput").value = "";
       document.getElementById("waiterPinInput").value = "";
       if (wPhotoIn) wPhotoIn.value = "";
       pendingWaiterPhoto = "";
-      safeSaveState(appState);
+      if(!await safeSaveState(appState))return;
       renderAdminStaff();
       renderAdminTables();
       renderAdminOrders();
@@ -5395,25 +5108,15 @@ function bindEvents() {
 
   const confirmCloseAcc = document.getElementById("confirmCloseAccountBtn");
   if (confirmCloseAcc) {
-    confirmCloseAcc.addEventListener("click", () => {
+    confirmCloseAcc.addEventListener("click", async () => {
       if (!activeClosingOrderNum) return;
       const ord = (appState.orders || []).find(o => o.orderNumber === activeClosingOrderNum);
       if (!ord) return;
+      if(ord.version!==closingVersion){el("closeAccountModal").classList.remove("open");return showToast("La cuenta cambió. Revisa los importes de nuevo.")}
       const tipAmt = Math.max(0, Number(document.getElementById("closeAccTipAmount").value || 0));
       const payMethod = document.getElementById("closeAccPayMethod").value || "Efectivo";
       const waiterId = document.getElementById("closeAccWaiter").value || "";
-      const waiterObj = (appState.waiters || []).find(w => w.id === waiterId);
-
-      ord.tipAmount = OrderEngine.round2(tipAmt);
-      ord.paymentMethod = payMethod;
-      ord.waiterId = waiterObj ? waiterObj.id : ord.waiterId || "";
-      ord.waiterName = waiterObj ? waiterObj.name : (ord.waiterName || "Sin asignar");
-      ord.managerName = ord.managerName || appState.settings.currentManager || "Encargado Principal";
-      ord.status = "CERRADA";
-      ord.closedAt = new Date().toISOString();
-
-      safeSaveState(appState, false);
-      if (typeof CloudSync !== "undefined") CloudSync.pushOrder(ord);
+      if(!await CloudSync.updateOrderStatus(ord,"CERRADA",{tip:tipAmt,method:payMethod,waiter:waiterId}))return;
       document.getElementById("closeAccountModal").classList.remove("open");
       renderAdminOrders();
       renderAdminTables();
@@ -5433,18 +5136,18 @@ function bindEvents() {
   }
 
   // Settings
-  document.getElementById("setGoldColor").addEventListener("input", e => { document.getElementById("setGoldHex").value = e.target.value; });
-  document.getElementById("setGoldHex").addEventListener("input", e => { if (/^#[0-9A-Fa-f]{6}$/.test(e.target.value)) document.getElementById("setGoldColor").value = e.target.value; });
+
   document.getElementById("setLogoFile").addEventListener("change", e => {
     const f = e.target.files[0];
     if (!f) return;
     compressUploadedImage(f, 240, dataUrl => {
-      appState.settings.logoDataUrl = dataUrl;
-      renderLogoPreview();
+      designDraft.logoDataUrl = dataUrl;
+      renderLogoPreview(); previewDesign();
       showToast("Logo cargado (recuerda guardar cambios)");
     });
   });
-  document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+  document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
+    const before=structuredClone(appState.settings);Object.assign(appState.settings,designDraft);
     appState.settings.brandName = document.getElementById("setBrandName").value.trim() || "NIGUSINA";
     appState.settings.currency = document.getElementById("setCurrency").value.trim() || "$";
     appState.settings.taxRate = Math.max(0, Number(document.getElementById("setTaxRate").value || 15));
@@ -5455,20 +5158,13 @@ function bindEvents() {
     appState.settings.heroTitleEn = document.getElementById("setHeroTitleEn").value.trim();
     appState.settings.dispatchMode = document.getElementById("setDispatchMode").value || "internal";
     appState.settings.prepTime = document.getElementById("setPrepTime").value.trim() || "15–20 min";
-    appState.settings.whatsappNumber = document.getElementById("setWhatsapp").value.replace(/\D/g, "");
-    appState.settings.goldColor = document.getElementById("setGoldColor").value;
-    appState.settings.adminPin = document.getElementById("setAdminPin").value.trim() || "2026";
+
+    appState.settings.design = { ...readDesign(), ...kitchenValues(designFor(before)) };
+    appState.settings.goldColor = appState.settings.design.accent;
+
     appState.settings.bannerMode = document.getElementById("setBannerMode").value || "image";
     appState.settings.driveCrmUrl = document.getElementById("setDriveCrmUrl").value.trim();
-    const kmEl = document.getElementById("setKitchenMode");
-    if (kmEl) {
-      appState.settings.kitchenMode = kmEl.value || "integrated";
-      updateKitchenModeLinkUI();
-    }
-    safeSaveState(appState);
-    if (typeof CloudSync !== "undefined" && CloudSync.updateRestaurantMeta) {
-      CloudSync.updateRestaurantMeta(currentSlug, appState.settings.brandName, appState.settings.adminPin);
-    }
+    if(!await safeSaveState(appState)){appState.settings=before;return}
     applyThemeTokens();
     document.getElementById("admHeaderBrand").textContent = appState.settings.brandName;
     const mb = document.getElementById("admMobileBrand");
@@ -5480,10 +5176,10 @@ function bindEvents() {
     const f = e.target.files[0];
     if (!f) return;
     compressUploadedImage(f, 1280, dataUrl => {
-      appState.settings.bannerImageDataUrl = dataUrl;
-      appState.settings.bannerMode = "image";
+      designDraft.bannerImageDataUrl = dataUrl;
+      designDraft.bannerMode = "image";
       document.getElementById("setBannerMode").value = "image";
-      renderBannerPreview();
+      renderBannerPreview(); previewDesign();
       showToast("Imagen de banner cargada (recuerda guardar cambios)");
     });
   });
@@ -5499,23 +5195,23 @@ function bindEvents() {
   document.getElementById("importJsonInput").addEventListener("change", e => {
     const f = e.target.files[0]; if (!f) return;
     const r = new FileReader();
-    r.onload = () => {
+    r.onload = async () => {
       try {
         const obj = JSON.parse(r.result);
         if (obj && obj.settings && Array.isArray(obj.products)) {
-          appState = obj; safeSaveState(appState); applyThemeTokens(); renderAdminAll(); showToast("Respaldo importado");
+          appState = {...safeLoadState(obj),orders:appState.orders}; if(!await safeSaveState(appState))return; applyThemeTokens(); renderAdminAll(); showToast("Respaldo importado");
         }
       } catch (err) { showToast("Archivo JSON inválido"); }
     };
     r.readAsText(f);
   });
-  document.getElementById("resetDemoBtn").addEventListener("click", () => {
-    appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
-    safeSaveState(appState); applyThemeTokens(); renderAdminAll(); showToast("Datos demo restaurados");
+  document.getElementById("resetDemoBtn").addEventListener("click", async () => {
+    if(!confirm("¿Restaurar catálogo y ajustes de demostración?"))return;appState={...structuredClone(DEFAULT_STATE),orders:appState.orders};
+    if(!await safeSaveState(appState))return; applyThemeTokens(); renderAdminAll(); showToast("Datos demo restaurados");
   });
 
   // Categories CRUD
-  document.getElementById("saveCatBtn").addEventListener("click", () => {
+  document.getElementById("saveCatBtn").addEventListener("click", async () => {
     const es = document.getElementById("catNameEs").value.trim();
     const en = document.getElementById("catNameEn").value.trim() || es;
     if (!es) { showToast("Escribe el nombre de la categoría"); return; }
@@ -5530,7 +5226,7 @@ function bindEvents() {
     }
     document.getElementById("catNameEs").value = "";
     document.getElementById("catNameEn").value = "";
-    safeSaveState(appState);
+    if(!await safeSaveState(appState))return;
     renderAdminCategories();
     showToast("Categoría guardada");
   });
@@ -5567,7 +5263,7 @@ function bindEvents() {
     document.getElementById("cancelProdEditBtn").style.display = "none";
   }
   document.getElementById("cancelProdEditBtn").addEventListener("click", resetProdForm);
-  document.getElementById("saveProdBtn").addEventListener("click", () => {
+  document.getElementById("saveProdBtn").addEventListener("click", async () => {
     const nameEs = document.getElementById("prodNameEs").value.trim();
     const nameEn = document.getElementById("prodNameEn").value.trim() || nameEs;
     const price = OrderEngine.round2(parseFloat(document.getElementById("prodPrice").value));
@@ -5582,7 +5278,7 @@ function bindEvents() {
       descEn: document.getElementById("prodDescEn").value.trim(),
       price,
       available: document.getElementById("prodAvail").value === "true",
-      image: pendingProdImageDataUrl || DEMO_PHOTOS.ribeye,
+      image: pendingProdImageDataUrl || "",
       addons: parseAddonsText(document.getElementById("prodAddonsText").value)
     };
     if (editingProdId) {
@@ -5591,24 +5287,24 @@ function bindEvents() {
     } else {
       appState.products.push(obj);
     }
-    safeSaveState(appState);
+    if(!await safeSaveState(appState))return;
     resetProdForm();
     renderAdminProducts();
     showToast("Producto guardado");
   });
 
   // Tables & QR
-  document.getElementById("qrBaseUrl").addEventListener("change", e => {
+  document.getElementById("qrBaseUrl").addEventListener("change", async e => {
     appState.settings.qrBaseUrl = e.target.value.trim();
-    safeSaveState(appState);
+    if(!await safeSaveState(appState))return;
     renderAdminTables();
   });
-  document.getElementById("addTableBtn").addEventListener("click", () => {
+  document.getElementById("addTableBtn").addEventListener("click", async () => {
     const val = document.getElementById("newTableName").value.trim();
     if (!val) return;
     if (!appState.tables.includes(val)) {
       appState.tables.push(val);
-      safeSaveState(appState);
+      if(!await safeSaveState(appState))return;
       renderAdminTables();
       showToast(`Mesa ${val} agregada`);
     }
@@ -5658,7 +5354,7 @@ function bindEvents() {
         const obj = JSON.parse(r.result);
         const imported = Array.isArray(obj) ? obj : (Array.isArray(obj.orders) ? obj.orders : null);
         if (!imported) { showToast("JSON de pedidos inválido"); return; }
-        const sb = typeof CloudSync !== "undefined" ? CloudSync.getClient() : null;
+
         let added = 0;
         const upsertErrors = [];
         for (const raw of imported) {
@@ -5703,32 +5399,10 @@ function bindEvents() {
             closedAt: packed.closedAt
           };
 
-          if (sb && CloudSync.isOnline()) {
-            const { error } = await sb.from("nigusina_orders").upsert({
-              id: normalized.orderNumber,
-              restaurant_slug: currentSlug,
-              table_name: normalized.table,
-              items: packed,
-              note: normalized.kitchenNotes,
-              subtotal: normalized.subtotal,
-              status: normalized.status,
-              prep_time: normalized.prepTime,
-              verify_code: normalized.verifyCode,
-              created_at: normalized.createdAt
-            });
-            if (error) upsertErrors.push(error.message);
-          } else {
-            const exists = appState.orders.some(x => x.orderNumber === normalized.orderNumber);
-            if (!exists) appState.orders.unshift(normalized);
-          }
-          added++;
+          if(await CloudSync.write('import',{data:normalized,items:packed}))added++;
+          else upsertErrors.push(ordId);
         }
-        if (sb && CloudSync.isOnline()) {
-          await CloudSync.pullAll();
-        } else {
-          safeSaveState(appState, false);
-          renderAdminOrders();
-        }
+        await CloudSync.pullAll(true);
         e.target.value = "";
         if (upsertErrors.length) {
           showToast(`Importado con avisos (${added} procesados, ${upsertErrors.length} error)`);
@@ -5740,12 +5414,7 @@ function bindEvents() {
     r.readAsText(f);
   });
   document.getElementById("clearOrdersBtn").addEventListener("click", () => {
-    appState.orders = [];
-    safeSaveState(appState, false);
-    if (typeof CloudSync !== "undefined") CloudSync.clearOrders();
-    renderAdminOrders();
-    renderClientLiveOrders();
-    showToast("Historial limpiado");
+    if(confirm("¿Archivar las cuentas cerradas y rechazadas?"))CloudSync.clearOrders();
   });
 }
 
@@ -5753,420 +5422,12 @@ function bindEvents() {
 window.NIGUSINA_APP = { OrderEngine, MiniQR, DEFAULT_STATE };
 
 
-/* ==================== SUPABASE CLOUD SYNC ==================== */
-const CloudSync = (function () {
-  let sb = null;
-  let online = false;
-  let pollTimer = null;
 
-  let lastKnownStatuses = new Map();
-  let initialPullDone = false;
-
-  function setBadge(isOnline, msg) {
-    online = isOnline;
-    const text = msg || (isOnline ? "🟢 Conectado en vivo (Supabase)" : "🟡 Modo local (falta Supabase)");
-    const cls = isOnline ? "cloud-pill online" : "cloud-pill local";
-    ["cloudStatusBadge", "saCloudBadge", "kdsCloudBadge"].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) { el.className = cls; el.textContent = text; }
-    });
-  }
-
-  function mapRowToOrder(row) {
-    const rawItems = row.items;
-    const isV2 = rawItems && !Array.isArray(rawItems) && typeof rawItems === "object" && rawItems._v === 2;
-    const flatItems = isV2 ? (Array.isArray(rawItems.flatItems) ? rawItems.flatItems : []) : (Array.isArray(rawItems) ? rawItems : []);
-    const rounds = isV2 && Array.isArray(rawItems.rounds) ? rawItems.rounds : [{
-      roundNumber: 1,
-      createdAt: row.created_at || new Date().toISOString(),
-      status: row.status || "PENDIENTE",
-      kitchenNotes: row.note || "",
-      items: flatItems,
-      subtotal: Number(row.subtotal || 0)
-    }];
-    return {
-      orderNumber: row.id,
-      table: row.table_name,
-      items: flatItems,
-      rounds,
-      kitchenNotes: row.note || "",
-      subtotal: Number(row.subtotal || 0),
-      status: row.status || "PENDIENTE",
-      prepTime: row.prep_time || "15–20 min",
-      verifyCode: row.verify_code || "",
-      createdAt: row.created_at || new Date().toISOString(),
-      waiterId: isV2 ? (rawItems.waiterId || "") : "",
-      waiterName: isV2 ? (rawItems.waiterName || "Sin asignar") : "Sin asignar",
-      managerName: isV2 ? (rawItems.managerName || "") : "",
-      taxRate: isV2 && rawItems.taxRate !== undefined ? Number(rawItems.taxRate) : Number(appState.settings?.taxRate ?? 15),
-      tipAmount: isV2 ? Number(rawItems.tipAmount || 0) : 0,
-      paymentMethod: isV2 ? (rawItems.paymentMethod || "") : "",
-      closedAt: isV2 ? (rawItems.closedAt || null) : null
-    };
-  }
-
-  async function init() {
-    if (!SUPABASE_URL.startsWith("https://") || SUPABASE_ANON_KEY.length < 20 || SUPABASE_ANON_KEY.includes("PEGA_AQUI")) {
-      try {
-        const resp = await fetch("/api/config", { cache: "no-store" });
-        if (resp.ok) {
-          const cfg = await resp.json();
-          if (cfg && cfg.url && cfg.anonKey) {
-            SUPABASE_URL = cfg.url;
-            SUPABASE_ANON_KEY = cfg.anonKey;
-          }
-        }
-      } catch (e) {}
-    }
-
-    const ready =
-      typeof SUPABASE_URL === "string" &&
-      SUPABASE_URL.startsWith("https://") &&
-      typeof SUPABASE_ANON_KEY === "string" &&
-      SUPABASE_ANON_KEY.length > 20 &&
-      !SUPABASE_ANON_KEY.includes("PEGA_AQUI") &&
-      window.supabase &&
-      typeof window.supabase.createClient === "function";
-
-    if (!ready) {
-      setBadge(false, "🟡 Modo local (conecta Supabase)");
-      return;
-    }
-
-    try {
-      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      if (currentView === "superadmin") {
-        const { data, error } = await sb.from("nigusina_state").select("payload").eq("id", "__superadmin__").maybeSingle();
-        if (error) {
-          setBadge(false, "🟡 Falta ejecutar SQL en Supabase");
-          return;
-        }
-        if (data && data.payload && data.payload.masterKey) {
-          try { window.localStorage.setItem(SUPERADMIN_KEY_STORAGE, data.payload.masterKey); } catch (e) {}
-        }
-        setBadge(true, "🟢 Conectado en vivo (Supabase)");
-        return;
-      }
-      const ok = await pullAll();
-      if (ok) {
-        setBadge(true, "🟢 Conectado en vivo (Supabase)");
-        subscribe();
-      } else {
-        setBadge(false, "🟡 Falta ejecutar SQL en Supabase");
-      }
-    } catch (e) {
-      setBadge(false, "🟡 Error al conectar Supabase");
-    }
-  }
-
-  async function pullAll() {
-    if (!sb) return false;
-    try {
-      const [restRes, stRes, ordRes] = await Promise.all([
-        sb.from("nigusina_restaurants").select("*").eq("slug", currentSlug).maybeSingle(),
-        sb.from("nigusina_state").select("payload").eq("id", currentSlug).maybeSingle(),
-        sb.from("nigusina_orders").select("*").eq("restaurant_slug", currentSlug).order("created_at", { ascending: false }).limit(200)
-      ]);
-      if (restRes.error || stRes.error || ordRes.error) return false;
-
-      if (restRes.data) {
-        if (restRes.data.admin_pin) appState.settings.adminPin = restRes.data.admin_pin;
-        if (restRes.data.status === "PAUSADO" && currentView === "client") {
-          showPausedScreen(restRes.data.name || appState.settings.brandName);
-          return true;
-        } else if (restRes.data.status === "ACTIVO" && currentView === "client") {
-          const ps = document.getElementById("pausedScreen");
-          if (ps && ps.classList.contains("active")) {
-            ps.classList.remove("active");
-            document.getElementById("clientShell").classList.remove("hidden");
-          }
-        }
-      } else if (currentSlug === "nigusina") {
-        await sb.from("nigusina_restaurants").upsert({
-          slug: "nigusina",
-          name: appState.settings.brandName || "NIGUSINA",
-          status: "ACTIVO",
-          admin_pin: appState.settings.adminPin || "2026"
-        });
-      }
-
-      let statePayload = stRes.data && stRes.data.payload ? stRes.data.payload : null;
-      if (!statePayload && currentSlug === "nigusina") {
-        const legacyRes = await sb.from("nigusina_state").select("payload").eq("id", "main").maybeSingle();
-        if (legacyRes.data && legacyRes.data.payload) {
-          statePayload = legacyRes.data.payload;
-          await sb.from("nigusina_state").upsert({
-            id: "nigusina",
-            payload: statePayload,
-            updated_at: new Date().toISOString()
-          });
-        }
-      }
-
-      if (statePayload) {
-        const p = statePayload;
-        if (p.settings) appState.settings = { ...appState.settings, ...p.settings };
-        if (restRes.data && restRes.data.admin_pin) appState.settings.adminPin = restRes.data.admin_pin;
-        if (Array.isArray(p.categories) && p.categories.length) appState.categories = p.categories;
-        if (Array.isArray(p.products) && p.products.length) appState.products = p.products;
-        if (Array.isArray(p.tables) && p.tables.length) appState.tables = p.tables;
-        if (Array.isArray(p.waiters)) appState.waiters = p.waiters;
-        if (p.managerOnDuty && !p.settings?.currentManager) appState.settings.currentManager = p.managerOnDuty;
-        if (p.tableWaiterMap && typeof p.tableWaiterMap === "object") appState.tableWaiterMap = p.tableWaiterMap;
-        if (p.tableAccountSeq && typeof p.tableAccountSeq === "object") appState.tableAccountSeq = p.tableAccountSeq;
-        if (typeof p.orderCounter === "number") appState.orderCounter = Math.max(appState.orderCounter, p.orderCounter);
-      } else {
-        await pushConfig(appState);
-      }
-
-      if (Array.isArray(ordRes.data)) {
-        const mapped = ordRes.data.map(mapRowToOrder);
-        if (initialPullDone) {
-          const myIds = new Set(getClientOrderIds());
-          const isAdminOpen = document.getElementById("adminShell").classList.contains("active");
-          const isKdsOpen = document.getElementById("kdsShell").classList.contains("active");
-          for (const o of mapped) {
-            const prevStatus = lastKnownStatuses.get(o.orderNumber);
-            if (prevStatus && prevStatus !== o.status) {
-              if (isAdminOpen && o.status === "PIDIO_CUENTA") {
-                triggerAdminBillAlert(o);
-              }
-              if (isKdsOpen && o.status === "EN_COCINA") {
-                KdsCtrl.notifyNewOrder(o.orderNumber);
-              }
-              if (!isAdminOpen && !isKdsOpen && (myIds.has(o.orderNumber) || (selectedTable && String(o.table) === String(selectedTable)))) {
-                showClientStatusPopup(o, o.status);
-              }
-            } else if (!prevStatus && isAdminOpen && o.status === "PIDIO_CUENTA") {
-              triggerAdminBillAlert(o);
-            } else if (!prevStatus && isKdsOpen && o.status === "EN_COCINA") {
-              KdsCtrl.notifyNewOrder(o.orderNumber);
-            }
-          }
-        }
-        lastKnownStatuses = new Map(mapped.map(o => [o.orderNumber, o.status]));
-        initialPullDone = true;
-        appState.orders = mapped;
-      }
-
-      safeSaveState(appState, false);
-      applyThemeTokens();
-      renderClientHeaderAndHero();
-      renderCategories();
-      renderMenu();
-      renderStickyBar();
-      renderClientLiveOrders();
-      if (document.getElementById("adminShell").classList.contains("active")) {
-        renderAdminOrders();
-        renderAdminTables();
-        renderAdminStaff();
-      }
-      if (document.getElementById("kdsShell").classList.contains("active")) {
-        KdsCtrl.render();
-      }
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  async function pushConfig(st) {
-    if (!sb || !online) return;
-    try {
-      const payload = {
-        settings: st.settings,
-        categories: st.categories,
-        products: st.products,
-        tables: st.tables,
-        waiters: st.waiters || [],
-        managerOnDuty: st.settings?.currentManager || "Encargado Principal",
-        tableWaiterMap: st.tableWaiterMap || {},
-        tableAccountSeq: st.tableAccountSeq || {},
-        orderCounter: st.orderCounter
-      };
-      await sb.from("nigusina_state").upsert({
-        id: currentSlug,
-        payload,
-        updated_at: new Date().toISOString()
-      });
-    } catch (e) {}
-  }
-
-  async function updateRestaurantMeta(slug, name, adminPin) {
-    if (!sb || !online) return;
-    try {
-      await sb.from("nigusina_restaurants").update({ name, admin_pin: adminPin }).eq("slug", slug);
-    } catch (e) {}
-  }
-
-  async function pushOrder(order) {
-    if (!sb || !online) return;
-    try {
-      const packedItems = {
-        _v: 2,
-        rounds: Array.isArray(order.rounds) ? order.rounds : [],
-        flatItems: Array.isArray(order.items) ? order.items : [],
-        waiterId: order.waiterId || "",
-        waiterName: order.waiterName || "Sin asignar",
-        managerName: order.managerName || "",
-        taxRate: Number(order.taxRate ?? 15),
-        tipAmount: Number(order.tipAmount || 0),
-        paymentMethod: order.paymentMethod || "",
-        closedAt: order.closedAt || null
-      };
-      const { error } = await sb.from("nigusina_orders").upsert({
-        id: order.orderNumber,
-        restaurant_slug: currentSlug,
-        table_name: String(order.table),
-        items: packedItems,
-        note: order.kitchenNotes || "",
-        subtotal: Number(order.subtotal || 0),
-        status: order.status || "PENDIENTE",
-        prep_time: order.prepTime || "15–20 min",
-        verify_code: order.verifyCode || "",
-        created_at: order.createdAt || new Date().toISOString()
-      });
-      if (!error) await pushConfig(appState);
-    } catch (e) {}
-  }
-
-  async function updateOrderStatus(orderNumber, newStatus) {
-    if (!sb || !online) return;
-    try {
-      await sb.from("nigusina_orders").update({ status: newStatus }).eq("id", orderNumber).eq("restaurant_slug", currentSlug);
-    } catch (e) {}
-  }
-
-  async function clearOrders() {
-    if (!sb || !online) return;
-    try {
-      await sb.from("nigusina_orders").delete().eq("restaurant_slug", currentSlug);
-    } catch (e) {}
-  }
-
-  function subscribe() {
-    if (!sb) return;
-    try {
-      sb.channel(`nigusina-live-${currentSlug}`)
-        .on("postgres_changes", { event: "*", schema: "public", table: "nigusina_orders", filter: `restaurant_slug=eq.${currentSlug}` }, () => pullAll())
-        .on("postgres_changes", { event: "*", schema: "public", table: "nigusina_state", filter: `id=eq.${currentSlug}` }, () => pullAll())
-        .on("postgres_changes", { event: "*", schema: "public", table: "nigusina_restaurants", filter: `slug=eq.${currentSlug}` }, () => pullAll())
-        .subscribe();
-    } catch (e) {}
-    if (pollTimer) clearInterval(pollTimer);
-    pollTimer = setInterval(() => { if (online) pullAll(); }, 5000);
-  }
-
-  function getClient() { return sb; }
-  function isOnline() { return online; }
-
-  return { init, pullAll, pushConfig, pushOrder, updateOrderStatus, clearOrders, updateRestaurantMeta, getClient, isOnline };
-})();
 
 /* ==================== KITCHEN DISPLAY SYSTEM (KDS) ==================== */
-const KdsCtrl = (function () {
-  let soundEnabled = false;
-  let highlightedIds = new Set();
-
-  function open() {
-    document.getElementById("clientShell").classList.add("hidden");
-    document.getElementById("adminShell").classList.remove("active");
-    document.getElementById("pausedScreen").classList.remove("active");
-    const flBtn = document.getElementById("floatingReturnAdminBtn");
-    if (flBtn) flBtn.style.display = "none";
-    document.getElementById("kdsShell").classList.add("active");
-    const title = document.getElementById("kdsBrandTitle");
-    if (title) title.textContent = `${appState.settings.brandName || "NIGUSINA"} — Cocina`;
-    render();
-  }
-
-  function enableSound() {
-    soundEnabled = true;
-    playNotificationChime(true);
-    const btn = document.getElementById("kdsSoundBtn");
-    if (btn) btn.textContent = "🔊 Sonido Activo";
-    showToast("Alarma sonora de cocina activada");
-  }
-
-  function notifyNewOrder(orderNum) {
-    highlightedIds.add(orderNum);
-    playNotificationChime(true);
-    setTimeout(() => { highlightedIds.delete(orderNum); }, 8000);
-  }
-
-  function render() {
-    const grid = document.getElementById("kdsGrid");
-    if (!grid) return;
-    const title = document.getElementById("kdsBrandTitle");
-    if (title) title.textContent = `${appState.settings.brandName || "NIGUSINA"} — Cocina`;
-
-    const inKitchen = (appState.orders || [])
-      .filter(o => o.status === "EN_COCINA")
-      .sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
-
-    grid.innerHTML = "";
-    if (inKitchen.length === 0) {
-      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:#8E877B;font-size:20px;">✅ No hay comandas pendientes en cocina.<br><span style="font-size:14px;">Cuando Caja apruebe un pedido, aparecerá aquí al instante con alarma sonora.</span></div>`;
-      return;
-    }
-
-    for (const o of inKitchen) {
-      const card = document.createElement("div");
-      card.className = "kds-card" + (highlightedIds.has(o.orderNumber) ? " new-alert" : "");
-
-      const top = document.createElement("div");
-      top.style.cssText = "display:flex;justify-content:space-between;align-items:flex-start;gap:10px;";
-      const tLeft = document.createElement("div");
-      tLeft.innerHTML = `<div class="kds-table-badge">MESA ${o.table}</div><div style="font-size:13px;color:#C5BCAE;margin-top:3px;">${o.orderNumber} · ${new Date(o.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div>`;
-      const rBadge = document.createElement("span");
-      rBadge.className = "admin-badge";
-      const rounds = Array.isArray(o.rounds) && o.rounds.length ? o.rounds : [{ roundNumber: 1, items: o.items || [] }];
-      rBadge.textContent = `${rounds.length} ${rounds.length === 1 ? "Ronda" : "Rondas"}`;
-      top.append(tLeft, rBadge);
-
-      const itemsList = document.createElement("div");
-      itemsList.className = "kds-items-list";
-      itemsList.innerHTML = rounds.map(r => {
-        const lines = (r.items || []).map(it => {
-          const ads = (it.addons || []).map(a => a.nameEs).join(", ");
-          const nt = it.note ? `<div style="font-size:14px;color:#FDE68A;">↳ Nota plato: ${it.note}</div>` : "";
-          return `<div><strong>${it.qty}×</strong> ${it.nameEs}${ads ? ` <span style="font-size:14px;color:#C5BCAE;">(${ads})</span>` : ""}${nt}</div>`;
-        }).join("");
-        return `<div style="border-top:1px solid rgba(255,255,255,0.1);padding-top:8px;"><span class="round-chip">Ronda ${r.roundNumber}</span>${lines}</div>`;
-      }).join("");
-
-      card.append(top, itemsList);
-
-      if (o.kitchenNotes) {
-        const noteBox = document.createElement("div");
-        noteBox.className = "kds-note";
-        noteBox.textContent = `⚠️ NOTA COCINA: ${o.kitchenNotes}`;
-        card.appendChild(noteBox);
-      }
-
-      const readyBtn = document.createElement("button");
-      readyBtn.type = "button";
-      readyBtn.className = "kds-btn-ready";
-      readyBtn.textContent = "🔔 Marcar Listo para Servir";
-      readyBtn.addEventListener("click", () => {
-        highlightedIds.delete(o.orderNumber);
-        updateOrderStatusLocalAndCloud(o.orderNumber, "LISTO");
-        render();
-      });
-      card.appendChild(readyBtn);
-      grid.appendChild(card);
-    }
-  }
-
-  return { open, render, enableSound, notifyNewOrder };
-})();
-
 /* ==================== SUPER ADMIN CONTROLLER (EREINEXO SaaS) ==================== */
 const DEFAULT_BILLING_CONFIG = {
-  stripeSetup299: "https://buy.stripe.com/fZu6oGfnX4fEcpu9B50kE00",
-  stripePro59: "https://buy.stripe.com/00waEW2Bb5jI616dRl0kE01",
-  stripeNoInit89: "https://buy.stripe.com/dRmaEWdfPcMafBG8x10kE02",
-  manualPayInfo: "Zelle (EE. UU.): ereinexo@waniuyenuhn.com | Transferencia Bancaria (Honduras): Solicitar cuenta por WhatsApp."
+  stripeSetup299:"", stripePro59:"", manualPayInfo:""
 };
 
 const SuperAdminCtrl = (function () {
@@ -6189,8 +5450,8 @@ const SuperAdminCtrl = (function () {
       return { cls: "ok", label: "🟢 Al día", code: "OK" };
     }
     const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const due = new Date(r.next_due_date + "T00:00:00");
+    today.setUTCHours(0, 0, 0, 0);
+    const due = new Date(r.next_due_date + "T00:00:00Z");
     const diffDays = Math.round((due - today) / 86400000);
     if (diffDays < 0) return { cls: "due", label: `🔴 Vencido (${Math.abs(diffDays)}d)`, code: "DUE" };
     if (diffDays <= 3) return { cls: "warn", label: `🟡 Por vencer (${diffDays}d)`, code: "WARN" };
@@ -6212,17 +5473,6 @@ const SuperAdminCtrl = (function () {
     return `${prefix}${String(maxNum + 1).padStart(4, "0")}`;
   }
 
-  function add30DaysIso(currentDue) {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    let base = today;
-    if (currentDue) {
-      const parsed = new Date(currentDue + "T00:00:00");
-      if (!isNaN(parsed.getTime()) && parsed > today) base = parsed;
-    }
-    base.setDate(base.getDate() + 30);
-    return base.toISOString().slice(0, 10);
-  }
 
   function applyPlanPreset(mode) {
     const prefix = mode === "edit" ? "saEdit" : "saNew";
@@ -6237,89 +5487,47 @@ const SuperAdminCtrl = (function () {
     } else if (plan.includes("Plan Pro")) {
       amtEl.value = "59";
       linkEl.value = billingConfig.stripePro59 || DEFAULT_BILLING_CONFIG.stripePro59;
-    } else if (plan.includes("Sin Pago Inicial")) {
-      amtEl.value = "89";
-      linkEl.value = billingConfig.stripeNoInit89 || DEFAULT_BILLING_CONFIG.stripeNoInit89;
+
     }
   }
 
-  async function loadBillingConfig() {
-    const sb = CloudSync.getClient();
-    if (!sb) return;
-    try {
-      const { data } = await sb.from("nigusina_state").select("payload").eq("id", "superadmin_config").maybeSingle();
-      if (data && data.payload) {
-        billingConfig = { ...DEFAULT_BILLING_CONFIG, ...data.payload };
-      } else {
-        await sb.from("nigusina_state").upsert({
-          id: "superadmin_config",
-          payload: billingConfig,
-          updated_at: new Date().toISOString()
-        });
-      }
-    } catch (e) {}
+  function loadBillingConfig(data){
+    billingConfig={...DEFAULT_BILLING_CONFIG,...data};
     const s299 = document.getElementById("saStripeSetup299");
     const s59 = document.getElementById("saStripePro59");
-    const s89 = document.getElementById("saStripeNoInit89");
+
     const man = document.getElementById("saManualPayInfo");
     if (s299) s299.value = billingConfig.stripeSetup299 || "";
     if (s59) s59.value = billingConfig.stripePro59 || "";
-    if (s89) s89.value = billingConfig.stripeNoInit89 || "";
+
     if (man) man.value = billingConfig.manualPayInfo || "";
   }
 
   async function handleSaveBillingConfig() {
-    const sb = CloudSync.getClient();
+
     billingConfig = {
       stripeSetup299: document.getElementById("saStripeSetup299").value.trim(),
       stripePro59: document.getElementById("saStripePro59").value.trim(),
-      stripeNoInit89: document.getElementById("saStripeNoInit89").value.trim(),
+
       manualPayInfo: document.getElementById("saManualPayInfo").value.trim()
     };
-    if (sb) {
-      await sb.from("nigusina_state").upsert({
-        id: "superadmin_config",
-        payload: billingConfig,
-        updated_at: new Date().toISOString()
-      });
-    }
-    showToast("✅ Enlaces de cobro guardados en Supabase");
+    if(await CloudSync.write("billing",{data:billingConfig}))showToast("Facturación guardada");
   }
 
   async function loadAndRender() {
-    const sb = CloudSync.getClient();
-    const tbody = document.getElementById("saRestaurantsTbody");
-    const badge = document.getElementById("saCountBadge");
-    if (!tbody) return;
-    if (!sb) {
-      tbody.innerHTML = `<tr><td colspan="6" class="helper-muted">Conectando con Supabase...</td></tr>`;
-      return;
-    }
-    await loadBillingConfig();
-    try {
-      const [restRes, ordRes, payRes] = await Promise.all([
-        sb.from("nigusina_restaurants").select("*").order("created_at", { ascending: true }),
-        sb.from("nigusina_orders").select("id, restaurant_slug"),
-        sb.from("nigusina_payments").select("*").order("paid_at", { ascending: false }).limit(500)
-      ]);
-      if (restRes.error) {
-        tbody.innerHTML = `<tr><td colspan="6" style="color:#B91C1C;">Error leyendo nigusina_restaurants: ${restRes.error.message}</td></tr>`;
-        return;
-      }
-      cachedRestaurants = restRes.data || [];
-      cachedPayments = (payRes && !payRes.error && Array.isArray(payRes.data)) ? payRes.data : [];
-
-      const counts = new Map();
-      for (const o of (ordRes.data || [])) {
-        const sl = o.restaurant_slug || "nigusina";
-        counts.set(sl, (counts.get(sl) || 0) + 1);
-      }
-
+    const tbody=el('saRestaurantsTbody'),badge=el('saCountBadge');
+    try{
+      const d=await CloudSync.rpc('dashboard');
+      if(!Array.isArray(d.restaurants))throw Error('Sin permisos');
+      cachedRestaurants=d.restaurants;cachedPayments=d.payments;
+      el('saCloudBadge').textContent='Sincronizado';el('saUser').textContent=el('superAdminEmail').value;
+      loadBillingConfig(d.billing);fillIdentity(d.identity);
+      renderContracts(cachedRestaurants,openEditRestaurantModal,calcTrafficLight);
       // Update KPIs
       const curMonth = new Date().toISOString().slice(0, 7);
-      const monthTotal = cachedPayments
-        .filter(p => p.status === "CONFIRMADO" && String(p.paid_at || "").slice(0, 7) === curMonth)
-        .reduce((s, p) => s + Number(p.amount || 0), 0);
+      const totals=new Map();
+      for(const p of cachedPayments)if(p.status==="CONFIRMADO"&&p.paid_at.slice(0,7)===curMonth)
+        totals.set(p.currency,(totals.get(p.currency)||0)+Math.round(p.amount*100));
       let okCnt = 0, warnCnt = 0, dueCnt = 0;
       for (const r of cachedRestaurants) {
         const tl = calcTrafficLight(r);
@@ -6331,7 +5539,7 @@ const SuperAdminCtrl = (function () {
       const elOk = document.getElementById("saKpiOk");
       const elWn = document.getElementById("saKpiWarn");
       const elDu = document.getElementById("saKpiDue");
-      if (elMt) elMt.textContent = `$${OrderEngine.round2(monthTotal).toFixed(2)}`;
+      elMt.textContent=[...totals].map(([k,v])=>k+" "+(v/100).toFixed(2)).join("\n")||"USD 0.00";
       if (elOk) elOk.textContent = String(okCnt);
       if (elWn) elWn.textContent = String(warnCnt);
       if (elDu) elDu.textContent = String(dueCnt);
@@ -6341,42 +5549,42 @@ const SuperAdminCtrl = (function () {
       const pRest = document.getElementById("saPayRestaurant");
       if (fRest) {
         const prev = fRest.value;
-        fRest.innerHTML = `<option value="">Todos los restaurantes</option>` + cachedRestaurants.map(r => `<option value="${r.slug}">${r.name || r.slug}</option>`).join("");
+        setMarkup(fRest,`<option value="">Todos los restaurantes</option>` + cachedRestaurants.map(r => `<option value="${r.slug}">${r.name || r.slug}</option>`).join(""));
         fRest.value = prev;
       }
       if (pRest) {
-        pRest.innerHTML = cachedRestaurants.map(r => `<option value="${r.slug}">${r.name || r.slug} (?r=${r.slug})</option>`).join("");
+        setMarkup(pRest,cachedRestaurants.map(r => `<option value="${r.slug}">${r.name || r.slug} (?r=${r.slug})</option>`).join(""));
       }
 
       if (badge) badge.textContent = `${cachedRestaurants.length} ${cachedRestaurants.length === 1 ? "restaurante" : "restaurantes"}`;
       tbody.innerHTML = "";
       if (cachedRestaurants.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="helper-muted">No hay restaurantes registrados aún.</td></tr>`;
+        setMarkup(tbody,`<tr><td colspan="6" class="helper-muted">No hay restaurantes registrados aún.</td></tr>`);
       } else {
         for (const r of cachedRestaurants) {
           const tr = document.createElement("tr");
           const isActive = r.status !== "PAUSADO";
           const tl = calcTrafficLight(r);
-          const cCount = counts.get(r.slug) || 0;
+
           const clientUrl = `${baseSiteUrl()}?r=${encodeURIComponent(r.slug)}`;
           const adminUrl = `${baseSiteUrl()}?r=${encodeURIComponent(r.slug)}&vista=admin`;
           const cur = r.currency || "USD";
           const amt = Number(r.monthly_amount || 0);
 
           const tdName = document.createElement("td");
-          tdName.innerHTML = `<strong>${r.name || r.slug}</strong><div style="font-size:11.5px;color:var(--adm-muted);">${r.plan_name || "Prueba 7 Días"}</div>`;
+          setMarkup(tdName,`<strong>${r.name || r.slug}</strong><div style="font-size:11.5px;color:var(--adm-muted);">${r.plan_name || "Prueba 7 Días"}</div>`);
 
           const tdSlug = document.createElement("td");
-          tdSlug.innerHTML = `<code>?r=${r.slug}</code>`;
+          setMarkup(tdSlug,`<code>?r=${r.slug}</code>`);
 
           const tdStatus = document.createElement("td");
-          tdStatus.innerHTML = `${isActive ? `<span class="status-pill ok">🟢 ACTIVO</span>` : `<span class="status-pill off">⏸ PAUSADO</span>`}<div style="margin-top:4px;"><span class="pay-pill ${tl.cls}">${tl.label}</span></div>`;
+          setMarkup(tdStatus,`${isActive ? `<span class="status-pill ok">🟢 ACTIVO</span>` : `<span class="status-pill off">⏸ PAUSADO</span>`}<div style="margin-top:4px;"><span class="pay-pill ${tl.cls}">${tl.label}</span></div>`);
 
           const tdDue = document.createElement("td");
-          tdDue.innerHTML = `<div style="font-size:12.5px;font-weight:700;">${cur} ${amt.toFixed(2)}/mes</div><div style="font-size:11.5px;color:var(--adm-muted);">Vence: ${r.next_due_date || "Sin definir"}</div>`;
+          setMarkup(tdDue,`<div style="font-size:12.5px;font-weight:700;">${cur} ${amt.toFixed(2)}/mes</div><div style="font-size:11.5px;color:var(--adm-muted);">Vence: ${r.next_due_date || "Sin definir"}</div>`);
 
           const tdCount = document.createElement("td");
-          tdCount.innerHTML = `<div>${cCount} cuentas</div><div style="font-size:11.5px;color:var(--adm-muted);">PIN: <code>${r.admin_pin || "2026"}</code></div>`;
+          tdCount.textContent = "Administración individual";
 
           const tdAct = document.createElement("td");
           const grp = document.createElement("div");
@@ -6393,12 +5601,12 @@ const SuperAdminCtrl = (function () {
           const billMsgBtn = document.createElement("button");
           billMsgBtn.type = "button"; billMsgBtn.className = "btn-ord-mini primary"; billMsgBtn.textContent = "📲 Copiar / Enviar Cobro";
           billMsgBtn.addEventListener("click", () => {
-            const payLink = r.payment_link || billingConfig.stripePro59 || DEFAULT_BILLING_CONFIG.stripePro59;
-            const msg = `Hola 👋 Te saluda *EREINEXO Creative Studio*.\n\nRecordatorio cordial de suscripción para *${r.name || r.slug}*:\n• Monto: *${cur} ${amt.toFixed(2)}*\n• Vencimiento: *${r.next_due_date || "Por confirmar"}*\n• Enlace de pago seguro: ${payLink}\n\n${billingConfig.manualPayInfo ? `También puedes pagar por:\n${billingConfig.manualPayInfo}\n\n` : ""}¡Gracias por confiar en nosotros!`;
+            const payLink = r.payment_link || (amt===59&&cur==="USD"?billingConfig.stripePro59:"");
+            const msg = `Hola 👋 Te saluda *EREINEXO*.\n\nRecordatorio cordial de suscripción para *${r.name || r.slug}*:\n• Monto: *${cur} ${amt.toFixed(2)}*\n• Vencimiento: *${r.next_due_date || "Por confirmar"}*\n• Enlace de pago seguro: ${payLink}\n\n${billingConfig.manualPayInfo ? `También puedes pagar por:\n${billingConfig.manualPayInfo}\n\n` : ""}¡Gracias por confiar en nosotros!`;
             if (navigator.clipboard) navigator.clipboard.writeText(msg);
             const cleanPhone = String(r.owner_phone || "").replace(/\D/g, "");
             if (cleanPhone) {
-              try { window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer"); } catch (e) {}
+              try { window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer"); } catch (e) { console.warn("No se completó la operación local."); }
               showToast("Mensaje copiado y abriendo WhatsApp");
             } else {
               showToast("Mensaje de cobro copiado al portapapeles");
@@ -6411,7 +5619,7 @@ const SuperAdminCtrl = (function () {
           toggleBtn.textContent = isActive ? "⏸ Pausar" : "▶ Activar";
           toggleBtn.addEventListener("click", async () => {
             const nextSt = isActive ? "PAUSADO" : "ACTIVO";
-            await sb.from("nigusina_restaurants").update({ status: nextSt }).eq("slug", r.slug);
+            if(!await CloudSync.write("toggle",{slug:r.slug,status:nextSt}))return;
             showToast(`${r.name || r.slug} → ${nextSt}`);
             loadAndRender();
           });
@@ -6434,29 +5642,17 @@ const SuperAdminCtrl = (function () {
           openAdmBtn.href = adminUrl; openAdmBtn.target = "_blank"; openAdmBtn.rel = "noopener noreferrer";
           openAdmBtn.className = "btn-ord-mini primary"; openAdmBtn.style.textDecoration = "none"; openAdmBtn.textContent = "↗ Admin";
 
-          const resetBtn = document.createElement("button");
-          resetBtn.type = "button"; resetBtn.className = "btn-ord-mini danger"; resetBtn.textContent = "🧹 Reiniciar pedidos";
-          resetBtn.addEventListener("click", async () => {
-            await sb.from("nigusina_orders").delete().eq("restaurant_slug", r.slug);
-            const stQ = await sb.from("nigusina_state").select("payload").eq("id", r.slug).maybeSingle();
-            if (stQ.data && stQ.data.payload) {
-              const p = { ...stQ.data.payload, tableAccountSeq: {}, orderCounter: 100 };
-              await sb.from("nigusina_state").upsert({ id: r.slug, payload: p, updated_at: new Date().toISOString() });
-            }
-            showToast(`Pedidos de ${r.slug} reiniciados`);
-            loadAndRender();
-          });
 
-          grp.append(editBtn, payBtn, billMsgBtn, toggleBtn, cpClientBtn, cpAdminBtn, openAdmBtn, resetBtn);
+          grp.append(editBtn, payBtn, billMsgBtn, toggleBtn, cpClientBtn, cpAdminBtn, openAdmBtn);
           tdAct.appendChild(grp);
           tr.append(tdName, tdSlug, tdStatus, tdDue, tdCount, tdAct);
           tbody.appendChild(tr);
         }
       }
 
-      renderPaymentsTable();
+      renderPaymentsTable();return true;
     } catch (e) {
-      tbody.innerHTML = `<tr><td colspan="6" style="color:#B91C1C;">Error inesperado al cargar restaurantes.</td></tr>`;
+      el("saCloudBadge").textContent="Error de sincronización";return false;
     }
   }
 
@@ -6472,7 +5668,7 @@ const SuperAdminCtrl = (function () {
     });
     tb.innerHTML = "";
     if (list.length === 0) {
-      tb.innerHTML = `<tr><td colspan="7" class="helper-muted">No hay pagos registrados con este filtro.</td></tr>`;
+      setMarkup(tb,`<tr><td colspan="7" class="helper-muted">No hay pagos registrados con este filtro.</td></tr>`);
       return;
     }
     const restMap = new Map(cachedRestaurants.map(r => [r.slug, r.name || r.slug]));
@@ -6482,14 +5678,14 @@ const SuperAdminCtrl = (function () {
       const rName = restMap.get(p.restaurant_slug) || p.restaurant_slug;
       const isConfirmed = p.status === "CONFIRMADO";
 
-      tr.innerHTML = `
+      setMarkup(tr,`
         <td><strong>${recId}</strong></td>
         <td style="font-size:12px;">${new Date(p.paid_at || Date.now()).toLocaleDateString()}</td>
         <td><strong>${rName}</strong></td>
         <td><div>${p.concept || "Mensualidad"}</div><div style="font-size:11.5px;color:var(--adm-muted);">${p.method || "—"}${p.reference_code ? ` · Ref: ${p.reference_code}` : ""}</div></td>
         <td><strong>${p.currency || "USD"} ${Number(p.amount || 0).toFixed(2)}</strong></td>
         <td><span class="status-pill ${isConfirmed ? "ok" : "off"}">${isConfirmed ? "CONFIRMADO" : "POR_VERIFICAR"}</span></td>
-      `;
+      `);
 
       const tdAct = document.createElement("td");
       const grp = document.createElement("div");
@@ -6527,7 +5723,9 @@ const SuperAdminCtrl = (function () {
   function openEditRestaurantModal(r) {
     document.getElementById("saEditSlug").value = r.slug;
     document.getElementById("saEditName").value = r.name || r.slug;
-    document.getElementById("saEditPlan").value = r.plan_name || "Prueba 7 Días";
+    const plan=el('saEditPlan');plan.length=1;
+    if(r.plan_name!==plan.options[0].value)plan.add(new Option(r.plan_name+" · histórico",r.plan_name));
+    plan.value=r.plan_name;el('saEditAmount').readOnly=true;el('saEditCurrency').disabled=true;
     document.getElementById("saEditAmount").value = Number(r.monthly_amount || 0);
     document.getElementById("saEditCurrency").value = r.currency || "USD";
     document.getElementById("saEditDueDate").value = r.next_due_date || "";
@@ -6537,9 +5735,9 @@ const SuperAdminCtrl = (function () {
   }
 
   async function handleSaveEditRestaurant() {
-    const sb = CloudSync.getClient();
+
     const slug = document.getElementById("saEditSlug").value;
-    if (!sb || !slug) return;
+    if (!slug) return;
     const payload = {
       name: document.getElementById("saEditName").value.trim() || slug,
       plan_name: document.getElementById("saEditPlan").value,
@@ -6549,8 +5747,7 @@ const SuperAdminCtrl = (function () {
       owner_phone: document.getElementById("saEditOwnerPhone").value.trim(),
       payment_link: document.getElementById("saEditPaymentLink").value.trim()
     };
-    const { error } = await sb.from("nigusina_restaurants").update(payload).eq("slug", slug);
-    if (error) { showToast(`Error guardando: ${error.message}`); return; }
+    if(!await CloudSync.write("contract",{slug,data:payload}))return;
     document.getElementById("saEditRestModal").classList.remove("open");
     showToast("✅ Suscripción actualizada");
     loadAndRender();
@@ -6575,8 +5772,7 @@ const SuperAdminCtrl = (function () {
   }
 
   async function handleSavePayment() {
-    const sb = CloudSync.getClient();
-    if (!sb) { showToast("Sin conexión a Supabase"); return; }
+
     const slug = document.getElementById("saPayRestaurant").value;
     const concept = document.getElementById("saPayConcept").value;
     const status = document.getElementById("saPayStatus").value;
@@ -6601,14 +5797,9 @@ const SuperAdminCtrl = (function () {
       notes,
       paid_at: new Date().toISOString()
     };
-    const { error } = await sb.from("nigusina_payments").insert(row);
-    if (error) { showToast(`Error guardando pago: ${error.message}`); return; }
-
-    if (status === "CONFIRMADO" && concept === "Mensualidad") {
-      const rest = cachedRestaurants.find(x => x.slug === slug);
-      const nextDue = add30DaysIso(rest ? rest.next_due_date : null);
-      await sb.from("nigusina_restaurants").update({ next_due_date: nextDue, status: "ACTIVO" }).eq("slug", slug);
-    }
+    const save=el('saPaySaveBtn');save.disabled=true;
+    const ok=await CloudSync.write("record",{slug,data:row});save.disabled=false;
+    if(!ok)return;
 
     document.getElementById("saRegisterPayModal").classList.remove("open");
     showToast(`✅ Pago ${receiptId} registrado`);
@@ -6616,17 +5807,9 @@ const SuperAdminCtrl = (function () {
   }
 
   async function confirmPendingPayment(p) {
-    const sb = CloudSync.getClient();
-    if (!sb) return;
-    const matchVal = p.id;
-    const { error } = await sb.from("nigusina_payments").update({ status: "CONFIRMADO" }).eq("id", matchVal);
-    if (error) { showToast(`Error confirmando: ${error.message}`); return; }
-    if (p.concept === "Mensualidad") {
-      const rest = cachedRestaurants.find(x => x.slug === p.restaurant_slug);
-      const nextDue = add30DaysIso(rest ? rest.next_due_date : null);
-      await sb.from("nigusina_restaurants").update({ next_due_date: nextDue, status: "ACTIVO" }).eq("slug", p.restaurant_slug);
-    }
-    showToast(`✅ Pago ${matchVal} confirmado (+30 días si es Mensualidad)`);
+    const matchVal=p.id;
+    if(!await CloudSync.write("confirm",{id:p.id}))return;
+    showToast("Pago confirmado · "+matchVal);
     loadAndRender();
   }
 
@@ -6634,10 +5817,10 @@ const SuperAdminCtrl = (function () {
     const recId = p.id;
     const dateStr = new Date(p.paid_at || Date.now()).toLocaleString();
     const isPaid = p.status === "CONFIRMADO";
-    document.getElementById("receiptCardBody").innerHTML = `
+    setMarkup(document.getElementById("receiptCardBody"),`
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px;border-bottom:2px solid #C8A253;padding-bottom:14px;">
         <div>
-          <h2 style="font-family:var(--font-serif);font-size:26px;margin:0;color:#11100D;">EREINEXO Creative Studio</h2>
+          <h2 style="font-family:var(--font-serif);font-size:26px;margin:0;color:#11100D;">EREINEXO</h2>
           <p style="margin:2px 0 0;font-size:12.5px;color:#666055;">ereinexo@waniuyenuhn.com</p>
           <p style="margin:2px 0 0;font-size:12px;color:#666055;">Plataforma SaaS · Menús Digitales QR</p>
         </div>
@@ -6659,13 +5842,13 @@ const SuperAdminCtrl = (function () {
       <div style="text-align:center;margin-top:22px;">
         <span class="receipt-stamp" style="${isPaid ? "" : "border-color:#B45309;color:#B45309;"}">${isPaid ? "PAGADO" : "POR VERIFICAR"}</span>
       </div>
-    `;
+    `);
     document.getElementById("receiptModal").classList.add("open");
   }
 
   function exportPaymentsCsv() {
     if (!cachedPayments.length) { showToast("No hay pagos para exportar"); return; }
-    const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const esc = v => `"${sheetValue(v).replace(/"/g, '""')}"`;
     const headers = ["Recibo #", "Fecha", "Restaurante Slug", "Concepto", "Método", "Referencia", "Moneda", "Monto", "Estado", "Notas"];
     const rows = [headers.map(esc).join(",")];
     for (const p of cachedPayments) {
@@ -6684,27 +5867,24 @@ const SuperAdminCtrl = (function () {
   }
 
   async function handleCreate() {
-    const sb = CloudSync.getClient();
-    if (!sb) { showToast("Sin conexión a Supabase"); return; }
+
     const name = document.getElementById("saNewName").value.trim();
     const slug = document.getElementById("saNewSlug").value.trim().toLowerCase().replace(/[^a-z0-9-]/g, "");
-    const pin = document.getElementById("saNewPin").value.trim() || "2026";
+
     const taxRate = Math.max(0, Number(document.getElementById("saNewTax").value || 15));
-    const plan = document.getElementById("saNewPlan").value;
-    const monthlyAmount = Math.max(0, Number(document.getElementById("saNewAmount").value || 0));
-    const currency = document.getElementById("saNewCurrency").value || "USD";
+
     const nextDueDate = document.getElementById("saNewDueDate").value || null;
     const ownerPhone = document.getElementById("saNewOwnerPhone").value.trim();
     const paymentLink = document.getElementById("saNewPaymentLink").value.trim();
     const template = document.getElementById("saNewTemplate").value;
 
-    if (!name || !slug) { showToast("Completa nombre y slug válido"); return; }
+    if (!name || !slug||!el("saOwner").value.trim()||!el("saOwner").checkValidity()){showToast("Verifica el nombre, el identificador y el correo del propietario.");return}
 
     const baseState = JSON.parse(JSON.stringify(DEFAULT_STATE));
     baseState.settings.brandName = name;
-    baseState.settings.adminPin = pin;
+
     baseState.settings.taxRate = taxRate;
-    baseState.settings.qrBaseUrl = baseSiteUrl();
+    baseState.settings.qrBaseUrl = "";
     if (template === "empty") {
       baseState.products = [];
       baseState.categories = [
@@ -6714,83 +5894,28 @@ const SuperAdminCtrl = (function () {
       ];
     }
 
-    const { error: rErr } = await sb.from("nigusina_restaurants").upsert({
-      slug, name, status: "ACTIVO", admin_pin: pin,
-      plan_name: plan, monthly_amount: monthlyAmount, currency,
-      next_due_date: nextDueDate, owner_phone: ownerPhone, payment_link: paymentLink
-    });
-    if (rErr) { showToast(`Error: ${rErr.message}`); return; }
-
-    await sb.from("nigusina_state").upsert({
-      id: slug,
-      payload: {
-        settings: baseState.settings,
-        categories: baseState.categories,
-        products: baseState.products,
-        tables: baseState.tables,
-        waiters: baseState.waiters,
-        managerOnDuty: baseState.settings.currentManager,
-        tableWaiterMap: {},
-        tableAccountSeq: {},
-        orderCounter: 100
-      },
-      updated_at: new Date().toISOString()
-    });
-
+    baseState.waiters=[];
+    if(template==="empty")baseState.settings.bannerImageDataUrl="";
+    if(!await CloudSync.write("register",{slug,owner:el('saOwner').value.trim(),data:{name,next_due_date:nextDueDate,owner_phone:ownerPhone,payment_link:paymentLink},config:configOf(baseState)}))return;
+    el('saOwner').value='';selectPage('restaurants');
     document.getElementById("saNewName").value = "";
     document.getElementById("saNewSlug").value = "";
     showToast(`Restaurante "${name}" (?r=${slug}) creado con éxito`);
     loadAndRender();
   }
 
-  async function handleSaveMasterKey() {
-    const newKey = document.getElementById("saMasterKeyInput").value.trim();
-    if (!newKey || newKey.length < 4) { showToast("La clave debe tener al menos 4 caracteres"); return; }
-    try { window.localStorage.setItem(SUPERADMIN_KEY_STORAGE, newKey); } catch (e) {}
-    const sb = CloudSync.getClient();
-    if (sb) {
-      await sb.from("nigusina_state").upsert({
-        id: "__superadmin__",
-        payload: { masterKey: newKey },
-        updated_at: new Date().toISOString()
-      });
-    }
-    showToast("Clave maestra actualizada");
-  }
 
   return {
-    loadAndRender, handleCreate, handleSaveMasterKey, handleSaveBillingConfig,
+    loadAndRender, handleCreate, handleSaveBillingConfig,
     applyPlanPreset, openRegisterPaymentModal, handleSavePayment,
     handleSaveEditRestaurant, renderPaymentsTable, exportPaymentsCsv, setPendingProofImage
   };
 })();
 
 // Boot
-applyThemeTokens();
-detectTableFromUrl();
-bindEvents();
-if (currentView === "superadmin") {
-  document.getElementById("clientShell").classList.add("hidden");
-  document.getElementById("superAdminLoginModal").classList.add("open");
-  CloudSync.init();
-} else if (currentView === "admin" || currentView === "cocina") {
-  document.getElementById("clientShell").classList.add("hidden");
-  CloudSync.init().then(() => {
-    document.getElementById("adminPinInput").value = "";
-    document.getElementById("adminPinError").style.display = "none";
-    document.getElementById("adminLoginModal").classList.add("open");
-  });
-} else {
-  renderClientHeaderAndHero();
-  renderCategories();
-  renderMenu();
-  renderStickyBar();
-  renderClientLiveOrders();
-  setInterval(() => {
-    if (currentView === "client") renderClientLiveOrders();
-  }, 30000);
-  CloudSync.init();
-}
+document.body.dataset.view=currentView;
+initDesigner();initCorporate();bindEvents();initKitchen();
+CloudSync.init();
 </script>
 </body>
 </html>
