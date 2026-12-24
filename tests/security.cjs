@@ -58,6 +58,7 @@ async function run() {
       Object.assign(q, {
         cart: [{ productId: slug, qty: 2, addonIds: ["add"] }],
         expected: 25,
+        notes: "First note",
         request: randomUUID(),
       });
       await denied(rpc(null, "submit", { ...q, expected: 1 }), "P0001");
@@ -92,11 +93,20 @@ async function run() {
     await denied(rpc(a.alpha, "status", { ...adm, status: "CERRADA" }), "P0001");
     await rpc(a.cook, "status", { ...adm, version: 2, view: "cocina", status: "LISTO" });
     await rpc(a.alpha, "status", { ...adm, version: 3, status: "SERVIDO" });
-    const round = await rpc(null, "submit", { ...g, request: randomUUID() });
+    const round = await rpc(null, "submit", { ...g, notes: "Next note", request: randomUUID() });
     assert.equal(round.round, 2);
     assert.equal(round.id, first.id);
-    for (const [i, status] of ["EN_COCINA", "LISTO", "SERVIDO"].entries())
+    for (const [i, status] of ["EN_COCINA", "LISTO", "SERVIDO"].entries()) {
       await rpc(a.alpha, "status", { ...adm, version: 5 + i, status });
+      if (status === "EN_COCINA") {
+        const secondView = await rpc(a.cook, "snapshot", { slug: "alpha", view: "cocina" });
+        const ticket = secondView.orders[0];
+        assert.equal(ticket.items.rounds.length, 1);
+        assert.equal(ticket.items.rounds[0].roundNumber, 2);
+        assert.equal(ticket.items.rounds[0].kitchenNotes, "Next note");
+        assert(!JSON.stringify(ticket).includes("First note"));
+      }
+    }
     await denied(
       rpc(null, "status", { ...g, id: first.id, device: randomUUID(), version: 8, status: "PIDIO_CUENTA" }),
     );

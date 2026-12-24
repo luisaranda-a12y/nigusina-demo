@@ -502,45 +502,227 @@ body[data-view="superadmin"] :is(.admin-card, .modal-panel) {
   display: inline-block;
   padding: 10px;
 }
-#kdsShell,
-#kdsShell .kds-header,
-#kdsShell .kds-card {
+#kitchenFields details {
+  margin: 18px 0;
+}
+#kitchenFields summary {
+  font-weight: 750;
+  margin: 16px 0;
+  cursor: pointer;
+}
+#kitchenFields label {
+  min-width: 0;
+  font-size: 14px;
+}
+#kitchenFields input,
+#kitchenFields select {
+  margin-top: 5px;
+}
+#kitchenFields .form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#kitchenFeedback {
+  font-weight: 650;
+}
+#admTab-kitchen p {
+  line-height: 1.55;
+  font-size: 14px;
+}
+#admTab-kitchen .k-actions button {
+  min-height: 44px;
+}
+#kitchenPreview {
+  border-radius: 18px;
+  padding: 12px;
+  border: 1px solid var(--adm-border);
+}
+.k-actions,
+.k-ticket-head,
+.k-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.k-ticket-head,
+.k-meta {
+  justify-content: space-between;
+}
+.k-heading {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.k-eyebrow {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.k-board {
+  --k-accent: #8ef1d3;
+  --k-warning: #ffcf77;
+  --k-line: color-mix(in srgb, var(--k-ink) 22%, var(--k-paper));
+}
+.k-board[data-tone="light"] {
+  --k-accent: #004b3e;
+  --k-warning: #713800;
+}
+.k-board,
+.k-board .kds-header,
+.k-board .kds-card {
   background: var(--k-paper);
   color: var(--k-ink);
   font-family: var(--k-font);
 }
-#kdsShell .kds-card {
-  border: 2px solid currentColor;
-  padding: var(--k-padding);
-  min-width: 0;
-  overflow-wrap: anywhere;
+.k-board .kds-header {
+  border-bottom: 1px solid var(--k-line);
+}
+#kdsBrandTitle {
+  font: 750 clamp(21px, 2vw, 30px)/1.2 var(--k-font);
+  margin: 3px 0 0;
+}
+.k-board .k-actions button {
+  font: 600 14px var(--k-font);
+  color: inherit;
+  border: 1px solid var(--k-line);
+  background: transparent;
+  border-radius: 11px;
+  padding: 10px 14px;
+  min-height: 46px;
+}
+.k-board .k-actions button:hover,
+.k-board .k-actions button[aria-pressed="true"] {
+  background: var(--k-ink);
+  color: var(--k-paper);
+}
+#kdsShell:fullscreen {
+  overflow-y: auto;
 }
 #kdsShell .kds-grid {
   grid-template-columns: repeat(var(--k-columns), minmax(0, 1fr));
+  align-items: start;
+  margin: 0 auto;
+  max-width: 1920px;
 }
-#kdsShell .kds-items-list,
-#kdsShell .kds-note {
+.k-board .kds-card {
+  --marker: var(--k-warning);
+  border: 1px solid var(--k-line);
+  border-top: 5px solid var(--marker);
+  padding: var(--k-padding);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  gap: 12px;
+}
+.k-board .kds-card[data-step="LISTO"] {
+  --marker: var(--k-accent);
+}
+.k-board .kds-card[data-step="PENDIENTE"] {
+  --marker: var(--k-ink);
+}
+.k-board .kds-table-badge {
+  font-size: calc(var(--k-size) * 1.3);
+  color: inherit;
+  letter-spacing: -0.025em;
+}
+.k-state,
+.k-quantity {
+  background: color-mix(in srgb, var(--marker) 15%, var(--k-paper));
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-weight: 750;
+}
+.k-state {
+  font-size: clamp(14px, calc(var(--k-size) * 0.72), 21px);
+}
+.k-meta {
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(14px, calc(var(--k-size) * 0.66), 21px);
+}
+.k-elapsed {
+  font-weight: 800;
+}
+.k-board .kds-items-list,
+.k-board .kds-note {
   font-size: var(--k-size);
   color: inherit;
 }
-#kdsShell .kds-card :is(span, div),
-#kdsBrandTitle {
-  color: var(--k-ink) !important;
+.k-round {
+  border-top: 1px solid var(--k-line);
+  padding: 12px 0 4px;
 }
-#kdsShell .kds-table-badge {
-  font-size: calc(var(--k-size) * 1.35);
+.k-round-id {
+  font-size: max(14px, 0.65em);
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
-#kdsShell button {
-  min-height: 44px;
+.k-plate {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  margin: 12px 0;
 }
-#kdsShell[data-controls="top"] .kds-btn-ready {
+.k-name {
+  font-weight: 700;
+}
+.k-quantity {
+  line-height: 1.35;
+  padding: 0 5px;
+}
+.k-extra {
+  display: block;
+  font-size: max(15px, 0.8em);
+  font-weight: 500;
+  margin-top: 4px;
+}
+.k-board .kds-note {
+  border: 1px solid var(--marker);
+  background: transparent;
+  padding: 10px;
+}
+.k-board .kds-btn-ready {
+  font-size: clamp(17px, calc(var(--k-size) * 0.86), 26px);
+  min-height: 54px;
+  background: #00634f;
+  color: white;
+  margin: 0;
+}
+.k-board .kds-btn-ready:hover {
+  background: #004d3e;
+}
+.k-board[data-controls="top"] .kds-btn-ready {
   order: -1;
 }
-#logoutKitchen {
-  background: #e7f1ff;
-  color: #102743;
-  padding: 8px;
-  border-radius: 9px;
+#kitchenPreview button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.k-empty {
+  grid-column: 1/-1;
+  padding: 54px 12px;
+  text-align: center;
+  font-size: var(--k-size);
+}
+@media (max-width: 480px) {
+  #kitchenFields .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .k-board .k-actions {
+    gap: 6px;
+  }
+  .k-board .k-actions button {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .k-board .kds-card {
+    padding: min(17px, var(--k-padding));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kds-card.new-alert {
+    animation: none;
+  }
 }
 @media (max-width: 1060px) {
   .designer-layout {
@@ -637,20 +819,6 @@ body[data-view="superadmin"] :is(.admin-card, .modal-panel) {
 #kdsShell .cloud-pill.online {
   color: #74ecc5;
   background: #10372c;
-}
-#kdsShell .kds-btn-ready {
-  background: #00664f;
-}
-#kdsShell .kds-note {
-  background: transparent;
-  border: 2px solid #bd8c2e;
-}
-#kdsShell .kds-items-list span {
-  font-size: 0.8em !important;
-}
-#kdsShell .kds-card .admin-badge {
-  background: transparent;
-  border: 1px solid currentColor;
 }
 #toast {
   pointer-events: none;

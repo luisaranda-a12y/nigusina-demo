@@ -357,13 +357,16 @@ begin
     when who='guest' then (to_jsonb(o)-'items')||jsonb_build_object('items',case when jsonb_typeof(o.items)='object'
       then o.items-'waiterName'-'waiterId'-'managerName'-'paymentMethod' else o.items end)
     else jsonb_build_object('id',o.id,'display_number',o.display_number,'version',o.version,'created_at',o.created_at,
-      'table_name',o.table_name,'note',o.note,'status',o.status,'items',jsonb_build_object('_v',2,'rounds',
-        (select jsonb_agg(jsonb_build_object('roundNumber',rnd->'roundNumber','status',rnd->'status','items',
+      'table_name',o.table_name,'note',case when not (o.items ? 'rounds') then o.note else '' end,
+        'status',o.status,'items',jsonb_build_object('_v',2,'rounds',
+        (select jsonb_agg(jsonb_build_object('roundNumber',rnd->'roundNumber','status',rnd->'status',
+           'createdAt',rnd->'createdAt','kitchenNotes',coalesce(rnd->>'kitchenNotes',case when jsonb_array_length(o.items->'rounds')=1 then o.note end),'items',
            (select jsonb_agg(jsonb_build_object('qty',i->'qty','nameEs',i->'nameEs','note',i->'note',
             'addons',(select jsonb_agg(jsonb_build_object('nameEs',a->'nameEs')) from jsonb_array_elements(i->'addons') a)))
              from jsonb_array_elements(rnd->'items') i)))
         from jsonb_array_elements(coalesce(o.items->'rounds',jsonb_build_array(
-          jsonb_build_object('roundNumber',1,'items',coalesce(o.items->'flatItems',o.items))))) rnd)))
+          jsonb_build_object('roundNumber',1,'items',coalesce(o.items->'flatItems',o.items))))) rnd
+        where rnd->>'status' is null or rnd->>'status'=o.status)))
     end order by o.created_at desc),'[]') into rows_out
     from public.nigusina_orders o where o.restaurant_slug=s and o.archived_at is null and (
       (who='owner' and p->>'view'='admin') or

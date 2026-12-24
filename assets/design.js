@@ -211,6 +211,7 @@ function fillDesign(raw) {
     if (hex) hex.value = d[k];
   }
   previewDesign();
+  previewKitchen();
 }
 function initDraft(s) {
   designDraft = { logoDataUrl: s.logoDataUrl, bannerImageDataUrl: s.bannerImageDataUrl };
@@ -231,13 +232,14 @@ function initDesigner() {
     ],
   ]) {
     const section = document.createElement("details");
-    section.open = label === "Composición";
+    const isKitchen = keys.startsWith("kitchen");
+    section.open = isKitchen || label === "Composición";
     const heading = document.createElement("summary");
     heading.textContent = label;
     const grid = document.createElement("div");
     grid.className = "form-grid";
     section.append(heading, grid);
-    host.append(section);
+    (isKitchen ? el("kitchenFields") : host).append(section);
     for (const k of keys.split(" ")) {
       const label = document.createElement("label");
       label.textContent = labels[k] || bounds[k]?.[0] || options[k][0];
@@ -303,10 +305,13 @@ function initDesigner() {
     el("presets").append(b);
   }
   host.oninput = previewDesign;
-  el("designReset").onclick = () => fillDesign(DESIGN_DEFAULTS);
+  el("designReset").onclick = () => fillDesign({ ...DESIGN_DEFAULTS, ...kitchenValues(readDesign()) });
   el("designCancel").onclick = () => {
+    const pending = kitchenValues(readDesign()),
+      mode = el("setKitchenMode").value;
     renderAdminAll();
-    showToast("Cambios descartados");
+    fillKitchen(pending, mode);
+    showToast("Cambios del menú descartados");
   };
   for (const key of ["setBrandName", "setSubEs", "setHeroTitleEs", "setBannerMode", "setCurrency"])
     el(key).addEventListener("input", previewDesign);
@@ -405,9 +410,7 @@ function previewDesign() {
     ? "Ajustamos el contraste del texto para facilitar la lectura."
     : "";
 }
-function applyKitchenDesign() {
-  const d = designFor(appState.settings),
-    k = el("kdsShell");
+function applyKitchenDesign(k = el("kdsShell"), d = designFor(appState.settings)) {
   for (const [key, value] of Object.entries({
     columns: d.kitchenColumns,
     size: d.kitchenSize + "px",
@@ -418,6 +421,7 @@ function applyKitchenDesign() {
   }))
     k.style.setProperty("--k-" + key, value);
   k.dataset.controls = d.kitchenControls;
+  k.dataset.tone = luminance(d.kitchenBackground) > 0.179 ? "light" : "dark";
 }
 const pages = {
   overview: "Panel general",
@@ -539,3 +543,217 @@ function renderContracts(rows, edit, traffic) {
     }
   }
 }
+
+function kitchenValues(d) {
+  return Object.fromEntries(Object.entries(d).filter(([key]) => key.startsWith("kitchen")));
+}
+function fillKitchen(d, mode) {
+  for (const [key, value] of Object.entries(kitchenValues(d))) {
+    el("design_" + key).value = value;
+    if (el("hex_" + key)) el("hex_" + key).value = value;
+  }
+  el("setKitchenMode").value = mode;
+  updateKitchenModeLinkUI();
+  previewKitchen();
+}
+function initKitchen() {
+  const feedback = el("kitchenFeedback");
+  el("kitchenFields").oninput = el("setKitchenMode").oninput = () => {
+    previewKitchen();
+    feedback.textContent = "Cambios sin guardar";
+  };
+  el("undoKitchen").onclick = () => {
+    fillKitchen(designFor(appState.settings), appState.settings.kitchenMode || "integrated");
+    feedback.textContent = "Se recuperó la configuración guardada.";
+  };
+  el("resetKitchen").onclick = () => {
+    fillKitchen(DESIGN_DEFAULTS, el("setKitchenMode").value);
+    feedback.textContent = "Diseño predeterminado. Guarda para aplicarlo.";
+  };
+  el("saveKitchen").onclick = async () => {
+    const original = appState.settings,
+      changes = kitchenValues(readDesign());
+    const edited = {
+      ...original,
+      design: { ...original.design, ...changes },
+      kitchenMode: el("setKitchenMode").value,
+    };
+    el("admTab-kitchen").inert = true;
+    feedback.textContent = "Guardando…";
+    try {
+      if (await safeSaveState({ ...appState, settings: edited })) {
+        appState.settings = edited;
+        fillKitchen(changes, edited.kitchenMode);
+        renderAdminOrders();
+        feedback.textContent = "Cocina guardada. La pantalla se actualizará en unos segundos.";
+      } else feedback.textContent = "No se confirmó el cambio. Recarga antes de continuar.";
+    } finally {
+      el("admTab-kitchen").inert = false;
+    }
+  };
+  const full = el("kdsFullscreen");
+  full.hidden = !document.fullscreenEnabled;
+  full.onclick = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await el("kdsShell").requestFullscreen();
+    } catch (error) {
+      showToast("Este dispositivo no admite pantalla completa.");
+    }
+  };
+  document.addEventListener("fullscreenchange", () => {
+    full.textContent = document.fullscreenElement ? "Salir de pantalla completa" : "Pantalla completa";
+  });
+}
+function previewKitchen() {
+  const d = readDesign(),
+    root = el("kitchenPreview");
+  applyKitchenDesign(root, d);
+  const order = d.kitchenOrder === "new" ? "recientes primero" : "antiguas primero";
+  el("kitchenSummary").textContent =
+    d.kitchenColumns +
+    (d.kitchenColumns === 1 ? " columna" : " columnas") +
+    " · " +
+    order +
+    " · " +
+    d.kitchenSize +
+    " px";
+  el("kitchenHint").textContent =
+    (ink(d.kitchenBackground, d.kitchenText) !== d.kitchenText ? "Ajustamos el contraste del texto. " : "") +
+    "Ejemplo de una comanda. Las columnas se adaptan al ancho disponible.";
+  const product = appState.products?.find((p) => p.available);
+  root.replaceChildren(
+    kitchenTicket(
+      {
+        table: "1",
+        orderNumber: "Ejemplo",
+        status: "EN_COCINA",
+        createdAt: Date.now() - 180000,
+        rounds: [
+          {
+            roundNumber: 1,
+            kitchenNotes: "Sin sal",
+            items: [{ nameEs: product?.nameEs || "Producto del menú", qty: 2 }],
+          },
+        ],
+      },
+      true,
+    ),
+  );
+}
+function visibleRounds(o) {
+  const rounds = o.rounds?.length ? o.rounds : [{ roundNumber: 1, items: o.items }];
+  return rounds.filter((r) => !r.status || r.status === o.status);
+}
+function firstRoundTime(o) {
+  const time = new Date(visibleRounds(o)[0]?.createdAt || o.createdAt).getTime();
+  return Number.isFinite(time) ? time : Date.now();
+}
+function updateClock(clock) {
+  const minutes = Math.max(0, Math.floor((Date.now() - Number(clock.dataset.since)) / 60000));
+  clock.textContent = minutes < 1 ? "Ahora" : minutes + " min";
+}
+const kitchenSteps = {
+  PENDIENTE: ["Por aprobar", "Aprobar para cocina", "EN_COCINA"],
+  EN_COCINA: ["En cocina", "Marcar listo para servir", "LISTO"],
+  LISTO: ["Listo", "Marcar servido", "SERVIDO"],
+};
+function kitchenTicket(o, example = false) {
+  const make = (parent, tag, cls, txt) => {
+    const n = document.createElement(tag);
+    n.className = cls;
+    if (txt != null) n.textContent = txt;
+    parent.append(n);
+    return n;
+  };
+  const [state, label, next] = kitchenSteps[o.status];
+  const card = document.createElement("article");
+  card.className = "kds-card";
+  card.dataset.step = o.status;
+  const header = make(card, "div", "k-ticket-head");
+  make(header, "strong", "kds-table-badge", "Mesa " + o.table);
+  make(header, "span", "k-state", state);
+  const info = make(card, "div", "k-meta");
+  make(info, "span", "", o.orderNumber);
+  const clock = make(info, "span", "k-elapsed");
+  clock.dataset.since = firstRoundTime(o);
+  clock.title = new Date(firstRoundTime(o)).toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" });
+  updateClock(clock);
+  const list = make(card, "div", "kds-items-list");
+  for (const r of visibleRounds(o)) {
+    const group = make(list, "section", "k-round");
+    make(group, "div", "k-round-id", "Ronda " + r.roundNumber);
+    for (const it of r.items || []) {
+      const row = make(group, "div", "k-plate");
+      make(row, "b", "k-quantity", it.qty + "×");
+      const name = make(row, "div", "k-name", it.nameEs);
+      if (it.addons?.length) make(name, "small", "k-extra", it.addons.map((a) => a.nameEs).join(" · "));
+      if (it.note) make(name, "small", "k-extra", "Nota del plato · " + it.note);
+    }
+    const note = r.kitchenNotes ?? (o.rounds?.length > 1 ? "" : o.kitchenNotes);
+    if (note) make(group, "div", "kds-note", "Nota · " + note);
+  }
+  const action = make(card, "button", "kds-btn-ready", label);
+  action.type = "button";
+  action.disabled = example;
+  if (!example)
+    action.onclick = async () => {
+      if (action.disabled) return;
+      action.disabled = true;
+      try {
+        const ok = await CloudSync.updateOrderStatus(o, next);
+        if (ok) showToast(o.orderNumber + " · " + getOrderStatusLabel(next, "es"));
+      } finally {
+        action.disabled = false;
+      }
+    };
+  return card;
+}
+const KdsCtrl = (() => {
+  let soundEnabled = false,
+    timer;
+  const highlights = new Set();
+  function open() {
+    el("clientShell").classList.add("hidden");
+    el("adminShell").classList.remove("active");
+    el("pausedScreen").classList.remove("active");
+    el("floatingReturnAdminBtn").style.display = "none";
+    el("kdsShell").classList.add("active");
+    clearInterval(timer);
+    timer = setInterval(() => el("kdsGrid").querySelectorAll(".k-elapsed").forEach(updateClock), 15000);
+    render();
+  }
+  function enableSound() {
+    soundEnabled = !soundEnabled;
+    if (soundEnabled) playNotificationChime(true);
+    el("kdsSoundBtn").setAttribute("aria-pressed", String(soundEnabled));
+    el("kdsSoundBtn").textContent = soundEnabled ? "Silenciar" : "Activar sonido";
+  }
+  function notifyNewOrder(number) {
+    highlights.add(number);
+    if (soundEnabled) playNotificationChime(true);
+    setTimeout(() => highlights.delete(number), 8000);
+  }
+  function render() {
+    const grid = el("kdsGrid");
+    el("kdsBrandTitle").textContent = appState.settings.brandName || "Cocina";
+    const orders = (appState.orders || [])
+      .filter((o) => kitchenSteps[o.status] && (o.status === "EN_COCINA" || CloudSync.role() === "staff"))
+      .sort((a, b) => firstRoundTime(a) - firstRoundTime(b));
+    if (designFor(appState.settings).kitchenOrder === "new") orders.reverse();
+    el("kdsCount").textContent = orders.length + (orders.length === 1 ? " comanda" : " comandas");
+    grid.replaceChildren();
+    if (!orders.length) {
+      const empty = document.createElement("div");
+      empty.className = "k-empty";
+      empty.textContent = "Sin comandas pendientes. Los pedidos aprobados en caja aparecerán aquí.";
+      grid.append(empty);
+    }
+    for (const o of orders) {
+      const card = kitchenTicket(o);
+      if (highlights.has(o.orderNumber)) card.classList.add("new-alert");
+      grid.append(card);
+    }
+  }
+  return { open, render, enableSound, notifyNewOrder };
+})();

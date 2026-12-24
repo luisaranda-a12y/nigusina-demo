@@ -2052,6 +2052,7 @@ button {
       </button>
       <button class="admin-tab" data-tab="menu" type="button"><span>🍽 Menú y Productos</span></button>
       <button class="admin-tab" data-tab="staff" type="button"><span>🧑‍🍳 Meseros y Turno</span></button>
+      <button class="admin-tab" data-tab="kitchen" type="button"><span>▦ Cocina · KDS</span></button>
       <button class="admin-tab" data-tab="settings" type="button"><span>⚙️ Configuración / Drive</span></button>
     </nav>
 
@@ -2255,7 +2256,45 @@ button {
         <div id="admStaffSummaryWrap" style="margin-top:22px;"></div>
       </section>
 
-      <!-- TAB 5: SETTINGS & DRIVE -->
+      <section id="admTab-kitchen" class="admin-card" style="display:none">
+        <h2>Pantalla de cocina</h2>
+        <p>Configura la pantalla de este restaurante. El ejemplo cambia al instante y los dispositivos se actualizan cuando guardas.</p>
+        <div class="designer-layout">
+          <div>
+          <div class="field full">
+            <label for="setKitchenMode">Dónde se preparan los pedidos</label>
+            <select id="setKitchenMode" class="light-input">
+              <option value="integrated">Caja y cocina en la misma pantalla</option>
+              <option value="dedicated">Pantalla independiente en cocina</option>
+            </select>
+            <div id="kitchenModeLinkBox" class="kitchen-mode-box" style="display:none;">
+              <p style="margin:0 0 8px;font-size:13px;font-weight:700;color:var(--adm-text);">Acceso de cocina · requiere iniciar sesión</p>
+              <input id="kitchenLinkInput" class="light-input" type="text" readonly style="margin-bottom:8px;font-size:12.5px;">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="copyKitchenLinkBtn" class="btn-adm-secondary" type="button">Copiar enlace</button>
+                <a id="openKitchenScreenLink" class="btn-adm-primary" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Abrir cocina</a>
+              </div>
+            </div>
+          </div>
+
+            <div id="kitchenFields"></div>
+            <div class="k-actions">
+              <button type="button" id="saveKitchen" class="btn-adm-primary">Guardar cocina</button>
+              <button type="button" id="undoKitchen" class="btn-adm-secondary">Cancelar</button>
+              <button type="button" id="resetKitchen" class="btn-adm-secondary">Restaurar diseño</button>
+            </div>
+            <p id="kitchenFeedback" role="status"></p>
+          </div>
+          <aside class="design-sample">
+            <h3>Vista previa de cocina</h3>
+            <p id="kitchenSummary"></p>
+            <div id="kitchenPreview" class="k-board"></div>
+            <p id="kitchenHint" role="status"></p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- SETTINGS & DRIVE -->
       <section id="admTab-settings" class="admin-card" style="display:none;">
         <h2>Configuración General, Impuestos y Drive</h2>
         <div class="form-grid">
@@ -2325,24 +2364,9 @@ button {
             <input id="setDriveCrmUrl" class="light-input" type="url" placeholder="https://drive.google.com/drive/folders/... o enlace a Google Sheets">
             <p class="helper-muted">Se mostrará como botón directo en el Historial de Pedidos para archivar tus reportes CSV/JSON.</p>
           </div>
-          <div class="field full">
-            <label for="setKitchenMode">Modo de operación de Cocina</label>
-            <select id="setKitchenMode" class="light-input">
-              <option value="integrated">Modo Integrado (Caja controla aprobar, cocina y listo desde Pedidos en Vivo)</option>
-              <option value="dedicated">Cocina Independiente (Tablet dedicada en cocina)</option>
-            </select>
-            <div id="kitchenModeLinkBox" class="kitchen-mode-box" style="display:none;">
-              <p style="margin:0 0 8px;font-size:13px;font-weight:700;color:var(--adm-text);">📺 Enlace de Pantalla de Cocina (KDS)</p>
-              <input id="kitchenLinkInput" class="light-input" type="text" readonly style="margin-bottom:8px;font-size:12.5px;">
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button id="copyKitchenLinkBtn" class="btn-adm-secondary" type="button">📋 Copiar enlace de Cocina</button>
-                <a id="openKitchenScreenLink" class="btn-adm-primary" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">↗ Abrir Pantalla Cocina</a>
-              </div>
-            </div>
-          </div>
         </div>
         <section id="restaurantDesigner">
-          <h2>Diseño del menú y cocina</h2>
+          <h2>Diseño del menú</h2>
           <div id="presets"></div>
           <div class="designer-layout">
             <div id="designFields"></div>
@@ -2784,19 +2808,18 @@ button {
 </div>
 
 <!-- ==================== KITCHEN DISPLAY SYSTEM (?r=<slug>&vista=cocina) ==================== -->
-<div id="kdsShell" class="kds-shell">
+<div id="kdsShell" class="kds-shell k-board">
   <header class="kds-header">
-    <div style="display:flex;align-items:center;gap:12px;">
-      <div class="admin-brand-logo">👨‍🍳</div>
-      <div>
-        <h1 id="kdsBrandTitle" style="font-family:var(--font-serif);font-size:26px;margin:0;color:var(--gold);">Cocina en Vivo</h1>
-        <span class="admin-badge">Pantalla de Cocina (KDS)</span>
-      </div>
+    <div class="k-heading">
+      <span class="k-eyebrow">COCINA &nbsp; / &nbsp; <span id="kdsCount" aria-live="polite"></span></span>
+      <h1 id="kdsBrandTitle">Cocina</h1>
     </div>
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <span id="kdsCloudBadge" class="cloud-pill local">🟡 Conectando nube...</span>
-      <button id="kdsSoundBtn" class="btn-adm-secondary" type="button" style="background:#1F2937;color:#F6F1E7;border-color:var(--gold);">🔊 Activar Sonido</button>
-      <button id="kdsRefreshBtn" class="btn-adm-secondary" type="button" style="background:#1F2937;color:#F6F1E7;border-color:rgba(255,255,255,0.2);">🔄 Actualizar</button><button id="logoutKitchen" type="button">Salir</button>
+    <div class="k-actions">
+      <span id="kdsCloudBadge" class="cloud-pill local">Conectando…</span>
+      <button id="kdsSoundBtn" type="button" aria-pressed="false">Activar sonido</button>
+      <button id="kdsRefreshBtn" type="button">Actualizar</button>
+      <button id="kdsFullscreen" type="button">Pantalla completa</button>
+      <button id="logoutKitchen" type="button">Salir</button>
     </div>
   </header>
   <div id="kdsGrid" class="kds-grid"></div>
@@ -3864,7 +3887,7 @@ function showPausedScreen(brandName) {
 
 function switchAdminTab(tabName) {
   document.querySelectorAll(".admin-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
-  ["tables", "orders", "menu", "staff", "settings"].forEach(t => {
+  ["tables", "orders", "menu", "staff", "settings", "kitchen"].forEach(t => {
     const sec = document.getElementById(`admTab-${t}`);
     if (sec) sec.style.display = t === tabName ? "block" : "none";
   });
@@ -3872,6 +3895,7 @@ function switchAdminTab(tabName) {
   if (tabName === "tables") renderAdminTables();
   if (tabName === "orders") renderAdminOrders();
   if (tabName === "staff") renderAdminStaff();
+  if (tabName === "kitchen") previewKitchen();
 }
 
 function renderAdminAll() {
@@ -4658,8 +4682,7 @@ function updateKitchenModeLinkUI() {
   const inp = document.getElementById("kitchenLinkInput");
   const lnk = document.getElementById("openKitchenScreenLink");
   if (!sel || !box || !inp || !lnk) return;
-  const isDed = sel.value === "dedicated";
-  box.style.display = isDed ? "block" : "none";
+  box.style.display = "block";
   const url = `${window.location.origin}${window.location.pathname}?r=${encodeURIComponent(currentSlug)}&vista=cocina`;
   inp.value = url;
   lnk.href = url;
@@ -4800,7 +4823,7 @@ function renderAdminOrders() {
       if ((appState.settings.kitchenMode || "integrated") === "dedicated") {
         const sentBadge = document.createElement("div");
         sentBadge.className = "kitchen-sent-badge";
-        sentBadge.textContent = "👨‍🍳 Enviado a pantalla de cocina";
+        sentBadge.textContent = "En preparación · Cocina independiente";
         td6.appendChild(sentBadge);
       }
       const bReady = document.createElement("button"); bReady.type = "button"; bReady.className = "btn-ord-mini success"; bReady.textContent = "Marcar Listo";
@@ -4945,10 +4968,15 @@ function bindEvents() {
   if (kmSelect) kmSelect.addEventListener("change", updateKitchenModeLinkUI);
   const copyKitchenBtn = document.getElementById("copyKitchenLinkBtn");
   if (copyKitchenBtn) {
-    copyKitchenBtn.addEventListener("click", () => {
+    copyKitchenBtn.addEventListener("click", async () => {
       const url = document.getElementById("kitchenLinkInput").value;
-      if (navigator.clipboard) navigator.clipboard.writeText(url);
-      showToast("Enlace de Pantalla de Cocina copiado");
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("Enlace de cocina copiado");
+      } catch (error) {
+        el("kitchenLinkInput").select();
+        showToast("Selecciona y copia el enlace manualmente");
+      }
     });
   }
 
@@ -5095,16 +5123,11 @@ function bindEvents() {
     appState.settings.dispatchMode = document.getElementById("setDispatchMode").value || "internal";
     appState.settings.prepTime = document.getElementById("setPrepTime").value.trim() || "15–20 min";
 
-    appState.settings.design = readDesign();
+    appState.settings.design = { ...readDesign(), ...kitchenValues(designFor(before)) };
     appState.settings.goldColor = appState.settings.design.accent;
 
     appState.settings.bannerMode = document.getElementById("setBannerMode").value || "image";
     appState.settings.driveCrmUrl = document.getElementById("setDriveCrmUrl").value.trim();
-    const kmEl = document.getElementById("setKitchenMode");
-    if (kmEl) {
-      appState.settings.kitchenMode = kmEl.value || "integrated";
-      updateKitchenModeLinkUI();
-    }
     if(!await safeSaveState(appState)){appState.settings=before;return}
     applyThemeTokens();
     document.getElementById("admHeaderBrand").textContent = appState.settings.brandName;
@@ -5366,102 +5389,6 @@ window.NIGUSINA_APP = { OrderEngine, MiniQR, DEFAULT_STATE };
 
 
 /* ==================== KITCHEN DISPLAY SYSTEM (KDS) ==================== */
-const KdsCtrl = (function () {
-  let soundEnabled = false;
-  let highlightedIds = new Set();
-
-  function open() {
-    document.getElementById("clientShell").classList.add("hidden");
-    document.getElementById("adminShell").classList.remove("active");
-    document.getElementById("pausedScreen").classList.remove("active");
-    const flBtn = document.getElementById("floatingReturnAdminBtn");
-    if (flBtn) flBtn.style.display = "none";
-    document.getElementById("kdsShell").classList.add("active");
-    const title = document.getElementById("kdsBrandTitle");
-    if (title) title.textContent = `${appState.settings.brandName || "NIGUSINA"} — Cocina`;
-    render();
-  }
-
-  function enableSound() {
-    soundEnabled = true;
-    playNotificationChime(true);
-    const btn = document.getElementById("kdsSoundBtn");
-    if (btn) btn.textContent = "🔊 Sonido Activo";
-    showToast("Alarma sonora de cocina activada");
-  }
-
-  function notifyNewOrder(orderNum) {
-    highlightedIds.add(orderNum);
-    playNotificationChime(true);
-    setTimeout(() => { highlightedIds.delete(orderNum); }, 8000);
-  }
-
-  function render() {
-    const grid = document.getElementById("kdsGrid");
-    if (!grid) return;
-    const title = document.getElementById("kdsBrandTitle");
-    if (title) title.textContent = `${appState.settings.brandName || "NIGUSINA"} — Cocina`;
-
-    const inKitchen = (appState.orders || [])
-      .filter(o => o.status === "EN_COCINA" || CloudSync.role()==="staff")
-      .sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
-    if(normalizeDesign(appState.settings.design).kitchenOrder==="new")inKitchen.reverse();
-    grid.innerHTML = "";
-    if (inKitchen.length === 0) {
-      setMarkup(grid,`<div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:#8E877B;font-size:20px;">✅ No hay comandas pendientes en cocina.<br><span style="font-size:14px;">Cuando Caja apruebe un pedido, aparecerá aquí al instante con alarma sonora.</span></div>`);
-      return;
-    }
-
-    for (const o of inKitchen) {
-      const card = document.createElement("div");
-      card.className = "kds-card" + (highlightedIds.has(o.orderNumber) ? " new-alert" : "");
-
-      const top = document.createElement("div");
-      top.style.cssText = "display:flex;justify-content:space-between;align-items:flex-start;gap:10px;";
-      const tLeft = document.createElement("div");
-      setMarkup(tLeft,`<div class="kds-table-badge">MESA ${o.table}</div><div style="font-size:13px;color:#C5BCAE;margin-top:3px;">${o.orderNumber} · ${new Date(o.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div>`);
-      const rBadge = document.createElement("span");
-      rBadge.className = "admin-badge";
-      const rounds = Array.isArray(o.rounds) && o.rounds.length ? o.rounds : [{ roundNumber: 1, items: o.items || [] }];
-      rBadge.textContent = `${rounds.length} ${rounds.length === 1 ? "Ronda" : "Rondas"}`;
-      top.append(tLeft, rBadge);
-
-      const itemsList = document.createElement("div");
-      itemsList.className = "kds-items-list";
-      setMarkup(itemsList,rounds.filter(r=>!r.status||r.status===o.status).map(r => {
-        const lines = (r.items || []).map(it => {
-          const ads = (it.addons || []).map(a => a.nameEs).join(", ");
-          const nt = it.note ? `<div style="font-size:14px;color:#FDE68A;">↳ Nota plato: ${it.note}</div>` : "";
-          return `<div><strong>${it.qty}×</strong> ${it.nameEs}${ads ? ` <span style="font-size:14px;color:#C5BCAE;">(${ads})</span>` : ""}${nt}</div>`;
-        }).join("");
-        return `<div style="border-top:1px solid rgba(255,255,255,0.1);padding-top:8px;"><span class="round-chip">Ronda ${r.roundNumber}</span>${lines}</div>`;
-      }).join(""));
-
-      card.append(top, itemsList);
-
-      if (o.kitchenNotes) {
-        const noteBox = document.createElement("div");
-        noteBox.className = "kds-note";
-        noteBox.textContent = `⚠️ NOTA COCINA: ${o.kitchenNotes}`;
-        card.appendChild(noteBox);
-      }
-
-      const readyBtn = document.createElement("button");
-      readyBtn.type = "button";
-      readyBtn.className = "kds-btn-ready";
-      const actions={PENDIENTE:["Aprobar para cocina","EN_COCINA"],EN_COCINA:["Marcar listo para servir","LISTO"],LISTO:["Marcar servido","SERVIDO"]};
-      const [label,next]=actions[o.status];
-      readyBtn.textContent=label;
-      rBadge.textContent=getOrderStatusLabel(o.status,'es');
-      readyBtn.onclick=()=>updateOrderStatusLocalAndCloud(o.orderNumber,next);
-      card.appendChild(readyBtn);
-      grid.appendChild(card);
-    }
-  }
-
-  return { open, render, enableSound, notifyNewOrder };
-})();
-
 /* ==================== SUPER ADMIN CONTROLLER (EREINEXO SaaS) ==================== */
 const DEFAULT_BILLING_CONFIG = {
   stripeSetup299:"", stripePro59:"", manualPayInfo:""
@@ -5951,7 +5878,7 @@ const SuperAdminCtrl = (function () {
 
 // Boot
 document.body.dataset.view=currentView;
-initDesigner();initCorporate();bindEvents();
+initDesigner();initCorporate();bindEvents();initKitchen();
 if(currentView==='client'){restoreCart();CloudSync.init()}
 else{
  document.title=currentView==='superadmin'?'EREINEXO SUPER ADMIN QR':'Acceso · '+currentSlug;
