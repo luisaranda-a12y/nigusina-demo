@@ -3,4 +3,4 @@ supabase/.temp/
 .env*
 .vercel/
 qa-output/
-
+/public/

@@ -1,4 +1,6 @@
 {
+  "buildCommand": "node qa-ci/build.cjs",
+  "outputDirectory": "public",
   "headers": [
     {
       "source": "/(.*)",
