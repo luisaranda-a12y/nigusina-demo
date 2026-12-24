@@ -37,6 +37,12 @@ async function setup() {
   await pool.query(`insert into nigusina_restaurants(slug,name,plan_name,monthly_amount)values('legacy','Archivo','Histórico',89);
    insert into nigusina_state(id,payload)values('legacy','{"settings":{},"tables":["1"],"products":[],"categories":[]}');
    insert into nigusina_orders(id,table_name,restaurant_slug,status)values('CTA-M1-01','1','legacy','CERRADA');`);
+  // Synthetic, disposable markers only. Legacy contents must disappear without
+  // altering menus, pricing, staffing or historic service.
+  await pool.query(`update nigusina_restaurants set admin_pin=gen_random_uuid()::text where slug='legacy';
+     update nigusina_state set payload=jsonb_set(payload,'{settings,adminPin}',to_jsonb(gen_random_uuid()))
+        ||jsonb_build_object('waiters',jsonb_build_array(jsonb_build_object('id','sample','pin',gen_random_uuid()))) where id='legacy';
+     insert into nigusina_state(id,payload) values ('superadmin_config',jsonb_build_object('masterKey',gen_random_uuid(),'manualPayInfo','preserved'));`);
   for (const f of fs
     .readdirSync("supabase/migrations")
     .filter((x) => x.endsWith(".sql"))

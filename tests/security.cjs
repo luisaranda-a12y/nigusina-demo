@@ -25,6 +25,48 @@ async function run() {
         await client.query("reset role");
         client.release();
       }
+    const legacy = (
+      await pool.query(
+        `select admin_pin='' as retired,payload from public.nigusina_restaurants r join public.nigusina_state s on s.id=r.slug where slug='legacy'`,
+      )
+    ).rows[0];
+    assert(legacy.retired);
+    assert.deepEqual(legacy.payload.waiters, [{ id: "sample" }]);
+    assert(!("adminPin" in legacy.payload.settings));
+    assert.deepEqual(
+      (await pool.query("select payload from public.nigusina_state where id='superadmin_config'")).rows[0]
+        .payload,
+      { manualPayInfo: "preserved" },
+    );
+    await denied(
+      pool.query(
+        "update public.nigusina_restaurants set admin_pin=gen_random_uuid()::text where slug='legacy'",
+      ),
+      "23514",
+    );
+    const enroll = (id, tenant, kind) =>
+      pool.query("select nig_private.enroll_operator($1,$2,$3)", [id, tenant, kind]);
+    for (const role of ["anon", "authenticated"]) {
+      const result = (
+        await pool.query(
+          `select has_function_privilege($1,'nig_private.enroll_operator(uuid,text,text)','EXECUTE') as allowed`,
+          [role],
+        )
+      ).rows[0];
+      assert.equal(result.allowed, false);
+    }
+    await denied(enroll(a.operator.sub, "legacy", "owner"), "P0001");
+    await denied(enroll(randomUUID(), "legacy", "owner"), "P0001");
+    await denied(enroll(a.unknown.sub, "missing", "kitchen"), "P0001");
+    await denied(enroll(a.unknown.sub, "legacy", "commercial"), "P0001");
+    const person = randomUUID();
+    await pool.query("insert into auth.users values($1,'trial@example.invalid',null)", [person]);
+    await denied(enroll(person, "legacy", "owner"), "P0001");
+    await pool.query("update auth.users set email_confirmed_at=now() where id=$1", [person]);
+    await enroll(person, "legacy", "owner");
+    await enroll(person, "legacy", "owner");
+    await denied(enroll(person, "legacy", "kitchen"), "P0001");
+    await denied(enroll(person, "*", "commercial"), "P0001");
     const call = (op, p) => rpc(a.operator, op, p);
     const order = {},
       owned = {};
@@ -121,7 +163,13 @@ async function run() {
     assert.equal((await rpc(a.alpha, "snapshot", adm)).orders.length, 0);
     assert.equal((await pool.query("select count(*) n from nigusina_orders")).rows[0].n, "3");
     const change = { ...adm, config: owned.alpha.config, revision: owned.alpha.revision };
+    change.config.settings.adminPin = randomUUID();
+    change.config.masterKey = randomUUID();
+    change.config.waiters = [{ id: "new", pin: randomUUID() }];
     await rpc(a.alpha, "save", change);
+    const sanitized = (await rpc(a.alpha, "snapshot", { slug: "alpha", view: "admin" })).config;
+    assert.deepEqual(sanitized.waiters, [{ id: "new" }]);
+    assert(!("adminPin" in sanitized.settings) && !("masterKey" in sanitized));
     await denied(rpc(a.alpha, "save", change), "P0001");
     await call("identity", { data: { theme: "white" } });
     await call("billing", { data: { manualPayInfo: "test" } });
