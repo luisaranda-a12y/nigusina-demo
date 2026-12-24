@@ -92,16 +92,17 @@ begin
     if prior.device<>dev or prior.body<>payload then raise exception 'request conflict'; end if;
     return prior.receipt;
   end if;
-  if coalesce(jsonb_array_length(p->'cart'),0) not between 1 and 60 then raise exception 'empty or large cart'; end if;
+  if octet_length(p::text)>80000 or coalesce(jsonb_array_length(p->'cart'),0) not between 1 and 60 then raise exception 'empty or large cart'; end if;
   select * into o from public.nigusina_orders
     where restaurant_slug=s and table_name=t and status not in ('CERRADA','RECHAZADO')
     order by created_at desc limit 1 for update;
   if o.id is not null then
-    if o.status not in ('SERVIDO','LISTO','PENDIENTE') then raise exception 'wait for service'; end if;
+    if o.status not in ('SERVIDO','PENDIENTE') then raise exception 'wait for service'; end if;
     rounds:=coalesce(o.items->'rounds',jsonb_build_array(jsonb_build_object(
       'roundNumber',1,'items',o.items,'subtotal',o.subtotal,'status',o.status,'createdAt',o.created_at)));
   end if;
   n:=jsonb_array_length(rounds)+1;
+  if n>60 then raise exception 'round limit'; end if;
   for line in select value from jsonb_array_elements(p->'cart') loop
     select value into product from jsonb_array_elements(doc->'products')
       where value->>'id'=line->>'productId' and value->'available'='true'::jsonb;
@@ -177,7 +178,7 @@ begin
       on conflict(id) do update set payload=a.payload||excluded.payload,updated_at=clock_timestamp();
   elsif op='register' then
     if s !~ '^[a-z0-9][a-z0-9-]{0,62}$' or s='main' or coalesce(length(trim(d->>'name')),0)=0 then raise exception 'slug'; end if;
-    if nullif(p->>'owner','') is not null then
+    if nullif(p->>'owner','') is null then raise no_data_found; else
       select id into strict user_id from auth.users where lower(email)=lower(p->>'owner') and email_confirmed_at is not null;
       if exists(select from nig_private.members where uid=user_id and tenant='*') then raise insufficient_privilege; end if;
     end if;
@@ -249,6 +250,18 @@ begin
     if tip is null or tip not between 0 and 999999 then raise exception 'invalid tip'; end if;
     x:=x||jsonb_build_object('closedAt',now(),'paymentMethod',left(p->>'method',60),'tipAmount',tip);
   end if;
+  -- A rejected additional round must not void earlier served food.
+  if target='RECHAZADO' and jsonb_array_length(x->'rounds')>1 and
+     exists(select from jsonb_array_elements(x->'rounds') where value->>'status'='SERVIDO') then
+    x:=x||jsonb_build_object('rejectedRounds',coalesce(x->'rejectedRounds','[]')||
+       (select jsonb_agg(value) from jsonb_array_elements(x->'rounds') where value->>'status'='PENDIENTE'),
+       'rounds',(select jsonb_agg(value) from jsonb_array_elements(x->'rounds') where value->>'status'='SERVIDO'),
+       'flatItems',(select jsonb_agg(i) from jsonb_array_elements(x->'rounds') r, lateral jsonb_array_elements(r->'items') i where r->>'status'='SERVIDO'));
+    update public.nigusina_orders set status='SERVIDO',items=x,version=version+1,
+      subtotal=(select sum((value->>'subtotal')::numeric) from jsonb_array_elements(x->'rounds'))
+      where id=o.id and restaurant_slug=s;
+    return '{"ok":true}';
+  end if;
   if target in ('EN_COCINA','LISTO','SERVIDO','RECHAZADO') and x ? 'rounds' then
     x:=jsonb_set(x,'{rounds}',(select jsonb_agg(case when a->>'status' in ('PENDIENTE','EN_COCINA','LISTO')
       then a||jsonb_build_object('status',target) else a end order by i) from jsonb_array_elements(x->'rounds') with ordinality as z(a,i)));
@@ -263,6 +276,7 @@ declare
   s text:=p->>'slug'; who text; usr uuid:=auth.uid(); doc jsonb; cfg jsonb; rev timestamptz;
   rows_out jsonb; access_map jsonb; qr_ok boolean; r public.nigusina_restaurants; imp jsonb;
 begin
+  if jsonb_typeof(p) is distinct from 'object' then raise insufficient_privilege; end if;
   if usr is not null then
     if not exists(select from auth.sessions where user_id=usr and id=(auth.jwt()->>'session_id')::uuid and (not_after is null or not_after>now()))
       then raise insufficient_privilege; end if;
@@ -282,7 +296,20 @@ begin
     qr_ok:=exists(select from nig_private.tables where tenant=s and active and seat=p->>'seat' and access_code::text=p->>'qr');
     if op<>'snapshot' and not qr_ok then raise insufficient_privilege; end if;
   end if;
-  if op='save' and who='owner' then
+  if op='member' and who='owner' then
+    if p->>'kind'='revoke' then
+      delete from nig_private.members m using auth.users u where m.uid=u.id and m.tenant=s
+        and lower(u.email)=lower(p->>'email') and m.kind in ('staff','kitchen');
+    elsif p->>'kind' in ('kitchen','staff') then
+      insert into nig_private.members as m(uid,tenant,kind)
+        select u.id,s,p->>'kind' from auth.users u where lower(u.email)=lower(p->>'email') and u.email_confirmed_at is not null
+        and not exists(select from nig_private.members where uid=u.id and tenant='*')
+        on conflict(uid,tenant) do update set kind=excluded.kind where m.kind in ('kitchen','staff');
+    else raise insufficient_privilege;
+    end if;
+    if not found then raise no_data_found; end if;
+    return '{"ok":true}';
+  elsif op='save' and who='owner' then
     doc:=p->'config';
     if octet_length(doc::text)>8000000 then raise exception 'large config'; end if;
     update public.nigusina_state set payload=(payload||doc)-'orders'-'masterKey',updated_at=clock_timestamp()

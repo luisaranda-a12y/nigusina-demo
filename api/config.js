@@ -1,16 +1,18 @@
+// A preview must explicitly opt into an isolated, branch-specific project.
 module.exports = function handler(req, res) {
-  const url =
-    process.env.NEXT_PUBLIC_SUPABASE_URL ||
-    process.env.SUPABASE_URL ||
-    process.env.VITE_SUPABASE_URL ||
-    "";
-  const anonKey =
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-    process.env.SUPABASE_ANON_KEY ||
-    process.env.SUPABASE_PUBLISHABLE_KEY ||
-    process.env.VITE_SUPABASE_ANON_KEY ||
-    "";
+  const env = process.env;
+  const preview = env.VERCEL_ENV !== "production";
+  const url = preview ? env.QA_SUPABASE_URL : env.SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = preview
+    ? env.QA_SUPABASE_PUBLISHABLE_KEY
+    : env.SUPABASE_PUBLISHABLE_KEY || env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   res.setHeader("Cache-Control", "no-store");
-  res.status(200).json({ url, anonKey });
+  if (
+    !/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(url) ||
+    !/^sb_publishable_[\w-]+$/.test(anonKey) ||
+    (preview && url === "https://nkigsojybikbjomniqlo.supabase.co")
+  ) {
+    return res.status(200).json({ configured: false, preview });
+  }
+  return res.status(200).json({ configured: true, preview, url, anonKey });
 };
