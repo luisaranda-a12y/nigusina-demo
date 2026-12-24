@@ -2495,7 +2495,13 @@ button {
   <nav class="sa-nav" aria-label="Administración comercial"></nav>
   <main class="sa-container"><h2 id="saPageTitle"></h2>
     <section data-sa-section="overview" id="saWelcome"><strong>Actividad comercial</strong>
-      <button type="button" class="btn-adm-primary" id="saQuickAdd">Registrar restaurante</button></section>
+      <button type="button" class="btn-adm-primary" id="saQuickAdd">Registrar restaurante</button>
+      <div id="saDemos" class="admin-card" hidden>
+        <h2>Restaurantes de demostración</h2>
+        <p>Abre cada panel en una pestaña nueva e inicia sesión con tu cuenta de EREINEXO. La sesión solo funciona en el restaurante y el panel que elijas.</p>
+        <div id="saDemoList"></div>
+      </div>
+    </section>
     <section data-sa-section="subscriptions" id="subscriptionList" class="admin-card"></section>
     <section class="admin-card" data-sa-section="settings"><h2>Identidad corporativa</h2>
       <div id="identityPreview">EREINEXO SUPER ADMIN QR</div>

@@ -43,7 +43,9 @@ const check = (row) => assert(Object.values(row).every((v) => Number(v) === 0));
 async function exerciseService(c) {
   const decode = require("./qr.cjs");
   const accounts = (
-    await c.query(`select tenant,kind,uid as sub,gen_random_uuid() as session_id from nig_private.members`)
+    await c.query(`select tenant,kind,uid as sub,gen_random_uuid() as session_id from nig_private.members
+      union all select d.tenant,k.kind,d.uid,gen_random_uuid() from nig_private.active_demos d
+      cross join (values ('owner'),('kitchen')) as k(kind)`)
   ).rows;
   for (const a of accounts) await c.query("insert into auth.sessions values ($1,$2)", [a.session_id, a.sub]);
   async function rpc(who, op, payload) {
@@ -58,12 +60,14 @@ async function exerciseService(c) {
     "dashboard",
     { view: "superadmin" },
   );
-  let services = 0;
+  let services = 0,
+    expected = 0;
   for (const { slug, status } of dash.restaurants) {
     if (status !== "ACTIVO") continue;
     const owner = accounts.find((a) => a.kind === "owner" && a.tenant === slug),
       cook = accounts.find((a) => a.kind === "kitchen" && a.tenant === slug);
     const settings = await rpc(owner, "snapshot", { slug, view: "admin" });
+    expected += settings.config.tables.length;
     for (const seat of settings.config.tables) {
       const guest = { slug, seat, view: "client", device: randomUUID(), qr: settings.codes[seat] };
       const link = new URL("https://nigusina-demo.vercel.app/");
@@ -93,6 +97,7 @@ async function exerciseService(c) {
       services++;
     }
   }
+  assert.equal(services, expected);
   console.log(
     "PASS isolated QR at two sizes, menu, verified seat, ticket, KDS, service & close for",
     services,
@@ -230,6 +235,47 @@ async function run() {
     await c.query("update auth.users set email_confirmed_at=null");
     await blocked(cutover(checksum, operators), /unconfirmed operator/);
     await c.query("update auth.users set email_confirmed_at=now()");
+    const demoSlugs = ["nigusina", "aguabucina"];
+    const planned = operators.filter((a) => a.kind === "commercial" || !demoSlugs.includes(a.tenant));
+    const demoList = demoSlugs.filter((slug) => operators.some((a) => a.tenant === slug));
+    if (demoList.length) {
+      phase = "verified demo access";
+      await c.query("savepoint one_login");
+      await c.query(cutover(checksum, planned, demoList));
+      check(await ask(sql("acceptance")));
+      await compare();
+      assert.equal(
+        Number((await ask("select count(*) as n from nig_private.demo_access")).n),
+        demoList.length,
+      );
+      if (process.env.NIGUSINA_DEMO_FILE) {
+        phase = "approved demo additions";
+        const args = [read(process.env.NIGUSINA_DEMO_FILE)];
+        const result = await ask(sql("import_demo"), args);
+        assert.deepEqual(result, { seats: 3, products: 8, staff: 4 });
+        assert.equal(await ask(sql("import_demo"), args), undefined);
+        const unchanged = await ask(
+          `select bool_and(case when d.id='nigusina' then
+          (d.payload - array['products','waiters','settings'])=((orig->'payload') - array['products','waiters','settings'])
+          and ((d.payload->'products') - 7)=orig#>'{payload,products}'
+          and ((d.payload->'waiters') - 3)=orig#>'{payload,waiters}'
+          and d.payload->'settings'=(orig#>'{payload,settings}' || ($1::jsonb->'settings'))
+          else d.payload=orig->'payload' end) as ok
+          from src, jsonb_array_elements(src.doc->'nigusina_state') orig
+          join public.nigusina_state d on d.id=orig->>'id'`,
+          args,
+        );
+        assert(unchanged.ok);
+        check(await ask(sql("acceptance")));
+        console.log(
+          "PASS NIGUSINA 8 products, 4 staff, 3 seats, no duplicate import, original records preserved",
+        );
+      }
+      await exerciseService(c);
+      await c.query("rollback to one_login");
+      await compare();
+      console.log("PASS separate demo panels using one verified commercial identity");
+    }
     await c.query(cutover(checksum, operators));
     check(await ask(sql("acceptance")));
     await compare();

@@ -202,6 +202,83 @@ async function run() {
     const now = await call("dashboard", {});
     assert.equal(now.payments.length, 1);
     assert(now.restaurants[1].next_due_date > pro.next_due_date);
+    // A demo must be designated by a DB operator, independently from the catalog.
+    const fresh = async () => {
+      const who = { sub: a.operator.sub, session_id: randomUUID() };
+      await pool.query("insert into auth.sessions values ($1,$2)", [who.session_id, who.sub]);
+      return who;
+    };
+    const panels = { slug: "nigusina", view: "admin" },
+      kds = { slug: "nigusina", view: "cocina" };
+    await pool.query(
+      "insert into public.nigusina_restaurants(slug,name,admin_pin) values('nigusina','Demo A',''),('aguabucina','Demo B','')",
+    );
+    await pool.query(`insert into public.nigusina_state(id,payload)
+      select slug,'{"settings":{},"products":[],"categories":[],"tables":["1"]}'::jsonb
+      from public.nigusina_restaurants where slug in ('nigusina','aguabucina')`);
+    await pool.query(
+      "select nig_private.sync_seats(id,payload) from public.nigusina_state where id in ('nigusina','aguabucina')",
+    );
+    const adminDemo = await fresh(),
+      cookDemo = await fresh();
+    await denied(rpc(adminDemo, "snapshot", panels));
+    assert.deepEqual((await call("dashboard", {})).demos, []);
+    for (const name of ["anon", "authenticated"]) {
+      for (const table of [
+        "nig_private.demo_access",
+        "nig_private.session_scope",
+        "nig_private.active_demos",
+      ]) {
+        const res = await pool.query(
+          "select has_table_privilege($1,$2,'SELECT,INSERT,UPDATE,DELETE') as access",
+          [name, table],
+        );
+        assert.equal(res.rows[0].access, false);
+      }
+      const res = await pool.query(
+        "select has_function_privilege($1,'nig_private.bind_scope(uuid,uuid,text,text)','EXECUTE') as access",
+        [name],
+      );
+      assert.equal(res.rows[0].access, false);
+    }
+    await denied(
+      pool.query("insert into nig_private.demo_access(tenant,uid) values('alpha',$1)", [a.operator.sub]),
+      "23514",
+    );
+    await pool.query(
+      "insert into nig_private.demo_access(tenant,uid) values('nigusina',$1),('aguabucina',$1)",
+      [a.operator.sub],
+    );
+    assert.deepEqual((await call("dashboard", {})).demos, ["nigusina", "aguabucina"]);
+    await denied(rpc(a.operator, "snapshot", panels));
+    await denied(rpc(a.unknown, "snapshot", panels));
+    const ownerResult = await rpc(adminDemo, "snapshot", panels);
+    assert.equal(ownerResult.role, "owner");
+    assert(ownerResult.codes["1"]);
+    const cookResult = await rpc(cookDemo, "snapshot", kds);
+    assert.equal(cookResult.role, "kitchen");
+    assert(!cookResult.codes);
+    await denied(rpc(adminDemo, "snapshot", kds));
+    await denied(rpc(cookDemo, "snapshot", panels));
+    await denied(rpc(adminDemo, "snapshot", { ...panels, slug: "aguabucina" }));
+    await denied(rpc(cookDemo, "snapshot", { ...kds, slug: "aguabucina" }));
+    await denied(rpc(cookDemo, "save", { ...kds, config: {} }));
+    await denied(rpc(cookDemo, "dashboard", { view: "superadmin" }));
+    await denied(rpc(adminDemo, "dashboard", { view: "superadmin" }));
+    await denied(rpc(adminDemo, "member", { ...panels, kind: "staff" }));
+    await denied(rpc(await fresh(), "snapshot", { ...panels, slug: "alpha" }));
+    await enroll(a.unknown.sub, "nigusina", "owner");
+    await denied(rpc(adminDemo, "snapshot", panels));
+    await denied(rpc(cookDemo, "snapshot", kds));
+    assert.deepEqual((await call("dashboard", {})).demos, ["aguabucina"]);
+    const b = await fresh();
+    await rpc(b, "snapshot", { ...kds, slug: "aguabucina" });
+    await pool.query("delete from nig_private.demo_access where tenant='aguabucina'");
+    await denied(rpc(b, "snapshot", { ...kds, slug: "aguabucina" }));
+    await denied(rpc(b, "dashboard", { view: "superadmin" }));
+    console.log(
+      "PASS scoped demo sessions, direct grants denied, tenant isolation, withdrawal and conversion to real ownership",
+    );
     console.log(
       "PASS PostgreSQL",
       (await pool.query("show server_version")).rows[0].server_version,

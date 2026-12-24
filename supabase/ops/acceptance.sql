@@ -9,7 +9,13 @@ with app as (
  select tenant, seat from nig_private.tables where active
 ), operators as (
  select m.tenant,m.kind from nig_private.members m join auth.users u on m.uid=u.id
- where u.email_confirmed_at is not null
+ where u.email_confirmed_at is not null and u.deleted_at is null
+   and (u.banned_until is null or u.banned_until<=now())
+ union all
+ select d.tenant,j.kind from nig_private.active_demos d
+ join auth.users u on u.id=d.uid
+ cross join (values ('owner'),('kitchen')) as j(kind)
+ where u.deleted_at is null and (u.banned_until is null or u.banned_until<=now())
 )
 select
  (select count(*) from app where not (select relrowsecurity from pg_class where oid=('public.'||rel)::regclass)

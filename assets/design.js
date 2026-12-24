@@ -432,6 +432,28 @@ const pages = {
   settings: "Configuración",
   security: "Seguridad",
 };
+function renderDemoAccess(demos) {
+  const list = el("saDemoList");
+  list.replaceChildren();
+  for (const slug of ["nigusina", "aguabucina"]) {
+    if (!Array.isArray(demos) || !demos.includes(slug)) continue;
+    const row = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = slug.toUpperCase();
+    row.append(title);
+    for (const [view, label] of [["admin", "Administración"], ["cocina", "Cocina"]]) {
+      const link = document.createElement("a");
+      link.href = "?" + new URLSearchParams({ r: slug, vista: view });
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = label;
+      link.setAttribute("aria-label", label + " de " + title.textContent + " · nueva pestaña");
+      row.append(link);
+    }
+    list.append(row);
+  }
+  el("saDemos").hidden = list.childElementCount === 0;
+}
 function selectPage(id) {
   for (const b of document.querySelectorAll("[data-sa-page]"))
     b.setAttribute("aria-current", b.dataset.saPage === id ? "page" : "false");

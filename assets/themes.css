@@ -128,6 +128,39 @@ body[data-corporate="white"] {
 #saWelcome {
   justify-content: space-between;
 }
+#saDemos {
+  flex: 1 1 100%;
+  margin: 0;
+}
+#saDemos p {
+  font-size: 14px;
+  color: var(--adm-muted);
+}
+#saDemoList > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid var(--adm-border);
+  align-items: center;
+}
+#saDemoList strong {
+  flex: 1 0 140px;
+  font-size: 15px;
+}
+#saDemoList a {
+  border: 1px solid var(--adm-border);
+  border-radius: 9px;
+  padding: 10px 14px;
+  color: var(--action);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+#saDemoList a:hover {
+  background: var(--action);
+  color: var(--action-ink);
+}
 #saCorporateLogo {
   flex: none;
 }
@@ -997,5 +1030,15 @@ body.testing .section-heading {
   #testNav a {
     padding: 0 3px;
     flex: auto;
+  }
+}
+@media (max-width: 660px) {
+  #saDemoList strong {
+    flex-basis: 100%;
+  }
+  #saDemoList a {
+    flex: 1 1 auto;
+    padding-inline: 8px;
+    text-align: center;
   }
 }

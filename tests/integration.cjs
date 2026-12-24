@@ -463,6 +463,74 @@ async function test() {
   await admin.evaluate(() => CloudSync.logout()).catch(() => {});
   await fetch(auth + "/logout", { method: "POST", headers: { authorization: "Bearer " + owner } });
   assert([401, 403].includes((await get(slug)).status));
+  done("one identity, commercial panel and four independent demo logins");
+  const demos = ["nigusina", "aguabucina"];
+  const demoUser = (await db.query("select id from auth.users where email=$1", [accounts.operator.email]))
+    .rows[0].id;
+  const demoTables = [];
+  try {
+    for (const tenant of demos) {
+      await db.query("begin");
+      try {
+        await db.query(
+          "insert into public.nigusina_restaurants(slug,name,admin_pin) values($1,upper($1),'')",
+          [tenant],
+        );
+        await db.query(
+          `insert into public.nigusina_state(id,payload)
+          select $1,jsonb_set(payload,'{settings,brandName}',to_jsonb(upper($1::text))) from public.nigusina_state where id=$2`,
+          [tenant, slug],
+        );
+        await db.query("select nig_private.sync_seats(id,payload) from public.nigusina_state where id=$1", [
+          tenant,
+        ]);
+        await db.query("insert into nig_private.demo_access(tenant,uid) values($1,$2)", [tenant, demoUser]);
+        await db.query("commit");
+        demoTables.push(tenant);
+      } catch (e) {
+        await db.query("rollback");
+        throw e;
+      }
+    }
+    await section(sa, "overview");
+    await write(sa, "#saRefreshBtn", "dashboard");
+    await sa.waitForSelector("#saDemos:visible");
+    assert.equal(await sa.locator("#saDemoList a").count(), 4);
+    await snapshot(sa, "demo-switcher", 1440);
+    await snapshot(sa, "demo-switcher", 360);
+    for (const tenant of demos) {
+      for (const view of ["admin", "cocina"]) {
+        const href = "?r=" + tenant + "&vista=" + view;
+        const a = sa.locator('#saDemoList a[href="' + href + '"]');
+        assert.equal(await a.getAttribute("rel"), "noopener noreferrer");
+        const screen = await page("/" + href);
+        await login(screen, "operator");
+        const isAdmin = view === "admin";
+        await screen.waitForSelector(isAdmin ? "#adminShell.active" : "#kdsShell.active");
+        assert.equal(
+          await screen.innerText(isAdmin ? "#admHeaderBrand" : "#kdsBrandTitle"),
+          tenant.toUpperCase(),
+        );
+        await screen.evaluate(() => CloudSync.logout()).catch(() => {});
+        await screen.close();
+      }
+    }
+    await write(sa, "#saRefreshBtn", "dashboard");
+    assert(await sa.isVisible("#saDemos"));
+  } finally {
+    for (const tenant of demoTables) {
+      // Restrict cleanup to mock records created here for the current synthetic operator.
+      const res = await db.query(
+        "delete from nig_private.demo_access where tenant=$1 and uid=$2 returning tenant",
+        [tenant, demoUser],
+      );
+      if (res.rowCount === 1) {
+        await db.query("delete from nig_private.tables where tenant=$1", [tenant]);
+        await db.query("delete from public.nigusina_state where id=$1", [tenant]);
+        await db.query("delete from public.nigusina_restaurants where slug=$1", [tenant]);
+      }
+    }
+  }
   assert.deepEqual(errors, []);
   done("complete");
 }

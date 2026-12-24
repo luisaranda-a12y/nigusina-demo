@@ -1,4 +1,4 @@
-// Compose the two reviewed migrations and their release checks. No network I/O.
+// Compose the reviewed migrations and their release checks. No network I/O.
 // Submit the result as ONE transaction. Never split on semicolons or log the SQL.
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
@@ -21,9 +21,21 @@ const canonical = sql("business_snapshot")
   .split("select encode(sha256(bytes)")[0];
 assert(canonical.includes("snapshot as materialized") && !canonical.includes("$1"));
 const fingerprint = canonical + "select encode(sha256(bytes),'hex') from snapshot";
-module.exports = function cutover(checksum, operators) {
+module.exports = function cutover(checksum, operators, demos = []) {
   assert.match(checksum, /^[a-f0-9]{64}$/);
   assert(Array.isArray(operators) && operators.length > 0);
+  assert(Array.isArray(demos) && new Set(demos).size === demos.length);
+  for (const slug of demos) {
+    assert(["nigusina", "aguabucina"].includes(slug));
+    assert(!operators.some((x) => x.tenant === slug));
+  }
+  const demoGrants = demos
+    .map(
+      (slug) => `
+insert into nig_private.demo_access(tenant,uid)
+  select '${slug}',uid from pg_temp.release_roles where kind='commercial';`,
+    )
+    .join("");
   const planned = operators.map(({ emailHash, tenant, kind }) => {
     assert.match(emailHash, /^[a-f0-9]{64}$/);
     assert.match(tenant, /^(\*|[a-z0-9][a-z0-9-]{0,62})$/);
@@ -58,6 +70,7 @@ exception when no_data_found or too_many_rows then raise exception 'unconfirmed 
 end $roles$;
 ${sql("../migrations/20261224015703_tenant_boundary")};
 ${sql("../migrations/20261224035831_retire_legacy_access")};
+${sql("../migrations/20261224192500_demo_sessions")};
 do $apply$
 declare r record;
 begin
@@ -69,6 +82,7 @@ begin
        (select count(distinct access_code) from nig_private.tables where active)
     then raise exception 'assignment mismatch'; end if;
 end $apply$;
+${demoGrants}
 ${checks("acceptance")}
 notify pgrst, 'reload schema';`;
 };

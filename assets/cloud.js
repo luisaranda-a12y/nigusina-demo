@@ -241,7 +241,9 @@ const CloudSync = (() => {
     return r.status === 204 ? true : r.json();
   }
   async function rpc(op, params = {}) {
-    return request("/rest/v1/rpc/nigusina_api", { op, p: { ...context(), ...params } });
+    const result = await request("/rest/v1/rpc/nigusina_api", { op, p: { ...context(), ...params } });
+    if (op === "dashboard" && currentView === "superadmin") renderDemoAccess(result?.demos);
+    return result;
   }
   async function write(op, params) {
     try {
